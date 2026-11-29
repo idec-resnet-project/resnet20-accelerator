@@ -148,7 +148,7 @@ if defined C_SOURCES (
     if errorlevel 1 goto error_elaborate
     set "DPI_FLAGS=-sv_lib dpi"
 )
-call xelab.bat %ELAB_TARGETS% %UVM_FLAGS% %DPI_FLAGS% -s behav_tb %DEBUG_FLAGS% -timescale 1ns/1ps -log elaborate.log
+call xelab.bat --relax %ELAB_TARGETS% %UVM_FLAGS% %DPI_FLAGS% -s behav_tb %DEBUG_FLAGS% -timescale 1ns/1ps -log elaborate.log
 if errorlevel 1 goto error_elaborate
 goto simulate
 

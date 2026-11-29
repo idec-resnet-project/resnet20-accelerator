@@ -36,12 +36,19 @@ assign fmem_rd_addr[1]   = (cstate == OUTPUT) ? output_read_addr : core_in_f_add
 // Addressing
 // --------------------------------
 
-assign core_in_f_addr  = {addr_cin, addr_fcol_slided[ADDR_BITWIDTH-1:0], addr_frow_slided[ADDR_BITWIDTH-1:0]};
-assign core_in_k_addr  = {addr_cout, addr_cin, addr_kcol, addr_krow};
+assign core_in_f_addr  = {addr_cin, addr_fcol_slided[ADDR_BITWIDTH-2:0], addr_frow_slided[ADDR_BITWIDTH-2:0]};
+assign core_in_k_addr  = {addr_cout, addr_cin, addr_kcol[1:0], addr_krow[1:0]};
 assign core_in_b_addr  = {addr_cout};
-assign core_out_f_addr = {addr_oc, addr_ocol, addr_orow};
-assign output_read_addr = dma_result_hk ? {addr_oc_next, addr_ocol_next, addr_orow_next} : core_out_f_addr;
-assign core_residual_addr = {addr_cout, addr_fcol >> ctrl_stride, addr_frow >> ctrl_stride};
+assign core_out_f_addr = {addr_oc, addr_ocol[ADDR_BITWIDTH-2:0], addr_orow[ADDR_BITWIDTH-2:0]};
+assign output_read_addr = dma_result_hk ? {addr_oc_next, addr_ocol_next[ADDR_BITWIDTH-2:0], addr_orow_next[ADDR_BITWIDTH-2:0]} : core_out_f_addr;
+assign core_residual_addr = {addr_cout, addr_fcol[ADDR_BITWIDTH-2:0] >> ctrl_stride, addr_frow[ADDR_BITWIDTH-2:0] >> ctrl_stride};
+
+//assign core_in_f_addr  = {addr_cin, addr_fcol_slided[ADDR_BITWIDTH-1:0], addr_frow_slided[ADDR_BITWIDTH-1:0]};
+//assign core_in_k_addr  = {addr_cout, addr_cin, addr_kcol, addr_krow};
+//assign core_in_b_addr  = {addr_cout};
+//assign core_out_f_addr = {addr_oc, addr_ocol, addr_orow};
+//assign output_read_addr = dma_result_hk ? {addr_oc_next, addr_ocol_next, addr_orow_next} : core_out_f_addr;
+//assign core_residual_addr = {addr_cout, addr_fcol >> ctrl_stride, addr_frow >> ctrl_stride};
 
 // kernel
 assign kmem_wr_enable    = dma_kernel_hk;

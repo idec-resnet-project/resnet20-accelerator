@@ -43,8 +43,8 @@ module tb_axi_bottleneck;
         .AXI_LITE_ADDR_WIDTH        (32),
         .AXI_LITE_DATA_WIDTH        (32),
         .CONFIG_DEFAULT             ('0),
-        .BRAM_FEATRE_CAPACITY       (18),
-        .BRAM_KERNEL_CAPACITY       (24),
+        .BRAM_FEATRE_CAPACITY       (16),
+        .BRAM_KERNEL_CAPACITY       (16),
         .BRAM_BIAS_CAPACITY         (6),
         .ADDR_BITWIDTH               (6)
     ) dut (
@@ -131,7 +131,16 @@ module tb_axi_bottleneck;
     // Watchdog and model cleanup
     // --------------------------------
     initial begin
-        #100000ms;
+        int log_stop_triger = 83000000;
+        int log_scale       = 10000;
+
+        for (int percent = log_scale; percent <= log_stop_triger+1; percent = percent + log_scale) begin
+            #(log_scale * 1ns);
+            $display("[progress] %6.2f%% (%dns)", 100.0 * percent / log_stop_triger, percent);
+                   $fflush();
+        end
+
+        $display("");  // 타임아웃 메시지는 다음 줄에 출력
         $fatal(1, "Simulation watchdog timed out");
     end
 

@@ -9,7 +9,7 @@ import sys
 def synthesis_inputs(root, tb_name):
     tb_dir = root / "tb" / tb_name
     manifest = tb_dir / f"{tb_name}.f"
-    source = (tb_dir / f"{tb_name}.sv").read_text()
+    source = (tb_dir / f"{tb_name}.sv").read_text(encoding="utf-8-sig")
     source = re.sub(r"/\*.*?\*/|//[^\n]*", "", source, flags=re.DOTALL)
     source = re.sub(r"^\s*`(?:ifndef TB_CORE_POST_SYNTHESIS|endif)\s*$", "", source, flags=re.MULTILINE)
     top = "core" if tb_name == "tb_core" else "axi_bottleneck"
@@ -29,7 +29,7 @@ def synthesis_inputs(root, tb_name):
     if top == "axi_bottleneck":
         rtl_dirs.add(root / "rtl/compute")
     sources = []
-    for entry in manifest.read_text().splitlines():
+    for entry in manifest.read_text(encoding="utf-8-sig").splitlines():
         entry = entry.strip()
         if not entry or entry.startswith(("#", "//")):
             continue
