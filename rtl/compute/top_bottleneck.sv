@@ -1,6 +1,7 @@
 module top_bottleneck #(
     // bitwidth 
     parameter integer BITWIDTH                   = 16,
+    parameter integer CONFIG_DATA_BITWIDTH      = 6,
     parameter integer CONFIG_BITWIDTH            = 32,
     parameter integer BITWIDTH_MAC_ITERATION     = 16,
     parameter integer BITWIDTH_POOLING_ITERATION = 16,
@@ -11,7 +12,9 @@ module top_bottleneck #(
     // Buffer address widths. Each RAM stores 2**width words.
     parameter integer BRAM_FEATRE_CAPACITY       = 14,
     parameter integer BRAM_KERNEL_CAPACITY       = 16,
-    parameter integer BRAM_BIAS_CAPACITY         = 6
+    parameter integer BRAM_BIAS_CAPACITY         = 6,
+    parameter integer BRAM_KERNEL_WORDS          = 36864, // max one-layer kernel (3x3x64x64). 0 -> 2**capacity
+    parameter integer ADDR_BITWIDTH             = 3
 )(
     input  wire                       clk,
     input  wire                       nrst,
@@ -40,7 +43,7 @@ module top_bottleneck #(
     input  wire [BITWIDTH-1:0]        dma_bias_data,
     
     // ODMA output
-    output wire                       dma_result_valid,
+    output reg                        dma_result_valid,
     input  wire                       dma_result_ready,
     output wire                       dma_result_last,
     output wire [BITWIDTH-1:0]        dma_result_data
@@ -89,19 +92,39 @@ wire [BITWIDTH-1:0]                   out_data;
 
 // buffer switch
 wire is_fmem0_in;
+wire is_feature_in;
+wire is_zero;
+wire is_skip_connection;
+// dma output 
+reg [BITWIDTH-1:0] dma_result_data_buf;
+wire [BITWIDTH-1:0] dma_result_data_temp;
+wire output_init_flag;
+
+always @(posedge clk or negedge nrst) begin
+    if (!nrst) begin
+        dma_result_data_buf <= 0;
+    end else if ((dma_result_valid & dma_result_ready) | output_init_flag) begin
+        dma_result_data_buf <= dma_result_data_temp;
+    end else begin
+        dma_result_data_buf <= dma_result_data_buf;
+    end
+end
+
 
 // --------------------------------
 // controll
 // --------------------------------
 // ping-pong datapath 
-assign in_data          = fmem_rd_data[is_fmem0_in]; 
-assign fmem_wr_data[0]  = (is_fmem0_in) ? out_data         : dma_feature_data;
-assign fmem_wr_data[1]  = (is_fmem0_in) ? dma_feature_data : out_data;
+assign in_data          = (is_zero) ? '0 : fmem_rd_data[~is_fmem0_in]; 
+assign fmem_wr_data[0]  = (is_feature_in) ? dma_feature_data : out_data;
+assign fmem_wr_data[1]  = (is_feature_in) ? dma_feature_data : out_data;
 
 // DMA datapath
-assign dma_result_data  = fmem_rd_data[~is_fmem0_in];
+assign dma_result_data = dma_result_data_buf; 
+assign dma_result_data_temp  = fmem_rd_data[is_fmem0_in];
 assign kmem_wr_data     = dma_kernel_data;
 assign bmem_wr_data     = dma_bias_data;
+assign rmem_wr_data     = out_data;
 
 // --------------------------------
 // Buffer
@@ -129,7 +152,8 @@ endgenerate
 
 buffer #(
     .DEPTH    (BRAM_KERNEL_CAPACITY),
-    .BITWIDTH (BITWIDTH)
+    .BITWIDTH (BITWIDTH),
+    .WORDS    (BRAM_KERNEL_WORDS)
 ) u_kernel_mem (
     .clka  (clk),
     .wea   (kmem_wr_en),
@@ -181,7 +205,9 @@ controller #(
     .BITWIDTH_GAP_ITERATION     (BITWIDTH_GAP_ITERATION),
     .BRAM_FEATRE_CAPACITY       (BRAM_FEATRE_CAPACITY),
     .BRAM_KERNEL_CAPACITY       (BRAM_KERNEL_CAPACITY),
-    .BRAM_BIAS_CAPACITY          (BRAM_BIAS_CAPACITY)
+    .BRAM_BIAS_CAPACITY          (BRAM_BIAS_CAPACITY),
+    .CONFIG_DATA_BITWIDTH        (CONFIG_DATA_BITWIDTH),
+    .ADDR_BITWIDTH               (ADDR_BITWIDTH)
 ) u_controller (
     .clk               (clk),
     .nrst              (nrst),
@@ -199,9 +225,13 @@ controller #(
     .gap_iteration     (gap_iteration),
     // control
     .is_fmem0_in       (is_fmem0_in),
+    .is_feature_in     (is_feature_in),
+    .output_init_flag  (output_init_flag),
     // I/O
     .in_enable         (in_enable),
     .out_enable        (out_enable),
+    .is_zero           (is_zero),
+    .is_skip_connection (is_skip_connection),
     // DMAs
     .dma_feature_valid (dma_feature_valid),
     .dma_feature_ready (dma_feature_ready),
@@ -258,6 +288,7 @@ core #(
     .in_data           (in_data),
     .kernel_data       (kmem_rd_data),                  
     .bias_data         (bmem_rd_data),
+    .residual_data     (rmem_rd_data),
     // output
     .out_enable        (out_enable),        
     .out_data          (out_data)

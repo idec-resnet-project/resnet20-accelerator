@@ -1,4 +1,14 @@
-// Jihye independent Controller v0.5 (verified: conv1x1 SNR 54.61 dB, integration TB w/ hyunkeon b79596c top+core)
+// Jihye independent Controller v0.7-S1 (multiplier-free read addressing; cycle-equivalent to v0.6)
+//   S1: (a) feature/kernel/residual read addresses built from incremental base registers
+//           (adders only) instead of 2~3 chained multipliers on the negedge->posedge half-cycle path
+//       (b) len_* / mac_iteration / gap_iteration registered at DECODE from next-cycle sizes
+//           (multipliers move to full-cycle register-to-register paths, evaluated once per command)
+//       Port list, FSM, ping-pong and all output values are unchanged.
+// Jihye independent Controller v0.6 (top/core contract @ hyunkeon 80c5964: is_zero, is_skip_connection, residual_data)
+//   v0.5 (verified: conv1x1 SNR 54.61 dB on b79596c) +
+//          (5) padding: is_zero asserted with the in_enable of an out-of-map tap (top feeds 0)
+//          (6) residual: shortcut read from RB (rmem_rd_addr) on the same issue as the last MAC tap,
+//              core latches residual_data with mac_last_input -> no extra shortcut slot
 //   v0.4 + (1) convolution read addressing (nested counters kx->ky->ic->ox->oy->oc)
 //          (2) input-side BRAM read latency alignment (in_enable delayed 1 cycle)
 //          (3) bias read address = oc
@@ -9,7 +19,7 @@
 //   kernel  [oc][ic][ky][kx]
 //   bias    [oc]
 //   result  [oc][y][x]  (core output order)
-// TODO: padding zero-insertion (no is_zero path in top yet), pooling schedule.
+// TODO: pooling schedule.
 module controller #(
     parameter integer CONFIG_BITWIDTH            = 32,
     parameter integer CONFIG_DATA_BITWIDTH       = 6,
@@ -33,6 +43,8 @@ module controller #(
     output wire is_feature_in,
     output wire output_init_flag,
     output wire in_enable,
+    output reg  is_zero,             // top: in_data = is_zero ? 0 : FB data (aligned with in_enable)
+    output wire is_skip_connection,  // = residual command (exported for top/debug)
     input  wire out_enable,
     input  wire dma_feature_valid,
     output wire dma_feature_ready,
@@ -72,24 +84,42 @@ module controller #(
     wire [5:0] conv_ow = ( {26'd0,nw} + (cfg_padding ? 32'd2 : 32'd0) - {26'd0,size_w} ) >> cfg_stride;
 
     // ------------------------------------------------------------------
-    // Lengths
+    // Sizes the registers take at the end of DECODE (one mux level).
+    // Everything that used to be a product of fw/fc/kw/kc/ow/oc is computed
+    // from these and registered on the same edge as fw..oc themselves.
+    // ------------------------------------------------------------------
+    reg  [5:0] fw_n, fc_n, kw_n, kc_n, ow_n, oc_n;
+    always @* begin
+        fw_n = fw; fc_n = fc; kw_n = kw; kc_n = kc; ow_n = ow; oc_n = oc;
+        if (cfg_input_enable) begin
+            fw_n = size_w; fc_n = size_c; ow_n = size_w; oc_n = size_c;
+        end else if (mac_enable) begin
+            kw_n = size_w; kc_n = size_c; fw_n = nw; fc_n = nc; ow_n = conv_ow; oc_n = size_c;
+        end else begin
+            fw_n = nw; fc_n = nc; ow_n = nw; oc_n = nc;
+        end
+    end
+    wire [24:0] feature_count_n = (fw_n+25'd1)*(fw_n+25'd1)*(fc_n+25'd1);
+    wire [24:0] kernel_count_n  = (kw_n+25'd1)*(kw_n+25'd1)*(fc_n+25'd1)*(kc_n+25'd1);
+    wire [24:0] tap_count_n     = (kw_n+25'd1)*(kw_n+25'd1)*(fc_n+25'd1);
+    wire [24:0] output_count_n  = gap_enable ? (oc_n+25'd1) :
+                                 (mac_enable ? (ow_n+25'd1)*(ow_n+25'd1)*(oc_n+25'd1) : feature_count_n);
+    wire [24:0] gap_count_n     = (ow_n+25'd1)*(ow_n+25'd1);
+
+    // ------------------------------------------------------------------
+    // Lengths (registered, valid from the first cycle after DECODE)
     // ------------------------------------------------------------------
     reg [31:0] cnt_feature, cnt_kernel, cnt_bias, cnt_run, cnt_output, cnt_dma_output;
-    wire [31:0] feature_count = (fw+32'd1)*(fw+32'd1)*(fc+32'd1);
-    wire [31:0] kernel_count  = (kw+32'd1)*(kw+32'd1)*(fc+32'd1)*(kc+32'd1);
-    wire [31:0] bias_count    = kc+32'd1;
-    wire [31:0] output_count  = gap_enable ? (oc+32'd1) :
-                               (mac_enable ? (ow+32'd1)*(ow+32'd1)*(oc+32'd1) : feature_count);
-    wire [31:0] tap_count     = (kw+32'd1)*(kw+32'd1)*(fc+32'd1);
-    wire [31:0] gap_count     = (ow+32'd1)*(ow+32'd1);
-    wire [31:0] len_feature = feature_count-1;
-    wire [31:0] len_kernel  = kernel_count-1;
-    wire [31:0] len_bias    = bias_count-1;
-    wire [31:0] len_output  = output_count-1;
+    // widths: 6-bit size fields -> kernel_count <= 64^4 = 2^24, taps <= 2^18, gap <= 2^12
+    reg [23:0] len_feature, len_kernel, len_bias, len_output;
+    reg [17:0] tap_count;
+    reg [12:0] gap_count;
 
-    assign mac_iteration     = mac_enable ? tap_count[BITWIDTH_MAC_ITERATION-1:0] : '0;
+    wire [31:0] tap_count32 = {14'd0, tap_count};
+    wire [31:0] gap_count32 = {19'd0, gap_count};
+    assign mac_iteration     = mac_enable ? tap_count32[BITWIDTH_MAC_ITERATION-1:0] : '0;
     assign pooling_iteration = (ow+32'd1); // PROVISIONAL
-    assign gap_iteration     = gap_enable ? gap_count[BITWIDTH_GAP_ITERATION-1:0] : '0;
+    assign gap_iteration     = gap_enable ? gap_count32[BITWIDTH_GAP_ITERATION-1:0] : '0;
 
     // ------------------------------------------------------------------
     // DMA
@@ -132,7 +162,6 @@ module controller #(
     //   else: linear over the feature map
     // ------------------------------------------------------------------
     reg [5:0] r_kx, r_ky, r_ic, r_ox, r_oy, r_oc;
-    reg       r_res;          // current issue is the residual shortcut slot
     reg [31:0] r_lin;          // non-MAC linear index
     reg       issue_done;
     wire issue = (cstate == RUN) && !issue_done;
@@ -144,24 +173,37 @@ module controller #(
     wire c_oy = (r_oy == ow);
     wire c_oc = (r_oc == oc);
     wire tap_end   = c_kx && c_ky && c_ic;           // last tap of this output pixel
-    wire pix_end   = mac_enable ? ((residual_enable ? r_res : tap_end)) : 1'b1;
+    wire pix_end   = mac_enable ? tap_end : 1'b1;
     wire all_end   = mac_enable ? (pix_end && c_ox && c_oy && c_oc) : (r_lin == len_feature);
 
-    // Address of the current issue
-    wire [2:0]  stride_v = cfg_stride ? 3'd2 : 3'd1;
-    wire signed [9:0] iy = $signed({4'd0, r_oy}) * $signed({7'd0, stride_v}) + $signed({4'd0, r_ky}) - (cfg_padding ? 10'sd1 : 10'sd0);
-    wire signed [9:0] ix = $signed({4'd0, r_ox}) * $signed({7'd0, stride_v}) + $signed({4'd0, r_kx}) - (cfg_padding ? 10'sd1 : 10'sd0);
+    // Address of the current issue (S1: adders only)
+    //   feature  (ic*W + iy)*W + ix   = ch_base + row_w + ix,  row_w = oys_w + ky_w - pad_w
+    //   kernel   oc*taps + tap index  = k_base + k_off           (read order == storage order)
+    //   residual (oc*OW + oy)*OW + ox = o_lin                    (+1 per output pixel)
+    // Address registers only need the BRAM address width: they are only added/subtracted and
+    // then truncated, so the low AW bits are identical to v0.6's 32-bit products.
+    localparam integer AW = (BRAM_KERNEL_CAPACITY > BRAM_FEATRE_CAPACITY) ? BRAM_KERNEL_CAPACITY : BRAM_FEATRE_CAPACITY;
+    reg  [6:0]    c_w;                              // W   = fw+1
+    reg  [AW-1:0] c_ww, c_sw, c_tap;                // W*W, stride*W, taps per output
+    reg  [AW-1:0] ch_base, oys_w, ky_w, k_base, k_off, o_lin;
+
+    wire signed [9:0] oys = cfg_stride ? $signed({3'd0, r_oy, 1'b0}) : $signed({4'd0, r_oy});
+    wire signed [9:0] oxs = cfg_stride ? $signed({3'd0, r_ox, 1'b0}) : $signed({4'd0, r_ox});
+    wire signed [9:0] iy = oys + $signed({4'd0, r_ky}) - (cfg_padding ? 10'sd1 : 10'sd0);
+    wire signed [9:0] ix = oxs + $signed({4'd0, r_kx}) - (cfg_padding ? 10'sd1 : 10'sd0);
     wire        in_pad = (iy < 0) || (ix < 0) || (iy > $signed({4'd0, fw})) || (ix > $signed({4'd0, fw}));
-    wire [31:0] iy_u = in_pad ? 32'd0 : {22'd0, iy};   // TODO: zero insertion for padding
-    wire [31:0] ix_u = in_pad ? 32'd0 : {22'd0, ix};
-    wire [31:0] feat_addr_mac = ({26'd0, r_ic} * (fw+32'd1) + iy_u) * (fw+32'd1) + ix_u;
-    wire [31:0] kern_addr     = (({26'd0, r_oc} * (fc+32'd1) + r_ic) * (kw+32'd1) + r_ky) * (kw+32'd1) + r_kx;
-    wire [31:0] out_index     = ({26'd0, r_oc} * (ow+32'd1) + r_oy) * (ow+32'd1) + r_ox;
-    wire [31:0] feat_addr     = mac_enable ? feat_addr_mac : r_lin;
+    // = iy*W when the tap is inside the map (pad term uses the live cfg_padding/fw, as v0.6 does)
+    wire [AW-1:0] row_w = oys_w + ky_w - (cfg_padding ? {{(AW-7){1'b0}}, c_w} : {AW{1'b0}});
+    // padded tap: address = ch_base (same as v0.6: iy=ix=0), data forced to 0 by is_zero
+    wire [AW-1:0] feat_addr_mac = ch_base + (in_pad ? {AW{1'b0}} : row_w + {{(AW-10){1'b0}}, ix});
+    wire [AW-1:0] kern_addr     = k_base + k_off;
+    wire [AW-1:0] out_index     = o_lin;
+    wire [31:0]   feat_addr     = mac_enable ? {{(32-AW){1'b0}}, feat_addr_mac} : r_lin;
 
     // BRAM data arrives one cycle after the address -> delay in_enable by one cycle.
     reg in_en_q;
     assign in_enable = in_en_q;
+    assign is_skip_connection = residual_enable;
 
     // ------------------------------------------------------------------
     // BRAM control
@@ -243,12 +285,17 @@ module controller #(
             nw <= 0; nc <= 0;
             out_stage <= 2'd0; out_ptr <= '0;
             r_kx <= 0; r_ky <= 0; r_ic <= 0; r_ox <= 0; r_oy <= 0; r_oc <= 0;
-            r_res <= 0; r_lin <= 0; issue_done <= 0; in_en_q <= 0;
+            r_lin <= 0; issue_done <= 0; in_en_q <= 0; is_zero <= 0;
             core_wr <= 1'b0; core_wr_skip <= 1'b0; core_wr_addr <= '0;
             toggle_pending <= 1'b0;
             is_fmem0_in <= 0;
             cnt_feature <= 0; cnt_kernel <= 0; cnt_bias <= 0;
             cnt_run <= 0; cnt_output <= 0; cnt_dma_output <= 0;
+            // values v0.6 produced combinationally from all-zero sizes
+            len_feature <= 0; len_kernel <= 0; len_bias <= 0; len_output <= 0;
+            tap_count <= 18'd1; gap_count <= 13'd1;
+            c_w <= 7'd1; c_ww <= 1; c_sw <= 1; c_tap <= 1;
+            ch_base <= 0; oys_w <= 0; ky_w <= 0; k_base <= 0; k_off <= 0; o_lin <= 0;
         end else begin
             cstate <= nstate;
             if (cstate == IDLE && cfg_enable) begin
@@ -261,25 +308,29 @@ module controller #(
                 size_w <= cfg[15:10]; size_h <= cfg[21:16]; size_c <= cfg[27:22];
             end
             if (cstate == DECODE) begin
+                fw <= fw_n; fc <= fc_n; kw <= kw_n; kc <= kc_n; ow <= ow_n; oc <= oc_n;
                 if (cfg_input_enable) begin
-                    fw <= size_w; fc <= size_c;
-                    ow <= size_w; oc <= size_c;
                     nw <= size_w; nc <= size_c;
-                end else if (mac_enable) begin
-                    kw <= size_w; kc <= size_c;
-                    fw <= nw; fc <= nc;
-                    ow <= conv_ow;
-                    oc <= size_c;
-                    if (!cfg_is_skip) begin
-                        nw <= gap_enable ? 6'd0 : conv_ow;
-                        nc <= size_c;
-                    end
-                end else begin
-                    fw <= nw; fc <= nc;
-                    ow <= nw; oc <= nc;
+                end else if (mac_enable && !cfg_is_skip) begin
+                    nw <= gap_enable ? 6'd0 : conv_ow;
+                    nc <= size_c;
                 end
+                // S1: lengths and address strides, once per command
+                len_feature <= feature_count_n[23:0] - 1'b1;
+                len_kernel  <= kernel_count_n[23:0]  - 1'b1;
+                len_bias    <= {18'd0, kc_n};             // (kc+1)-1
+                len_output  <= output_count_n[23:0]  - 1'b1;
+                tap_count   <= tap_count_n[17:0];
+                gap_count   <= gap_count_n[12:0];
+                c_w   <= {1'b0, fw_n} + 7'd1;
+                c_ww  <= ({{(AW-6){1'b0}}, fw_n} + 1) * ({{(AW-6){1'b0}}, fw_n} + 1);
+                c_sw  <= cfg_stride  ? (({{(AW-6){1'b0}}, fw_n} + 1) << 1) : ({{(AW-6){1'b0}}, fw_n} + 1);
+                c_tap <= tap_count_n[AW-1:0];
             end
-            if (cstate == RUN && nstate != RUN && gap_enable) ow <= 0;
+            if (cstate == RUN && nstate != RUN && gap_enable) begin
+                ow <= 0;
+                gap_count <= 13'd1;                       // (0+1)*(0+1), as v0.6 after ow <= 0
+            end
 
             // Ping-pong: switch after a command that wrote FB (INPUT, main-path
             // RUN, OUTPUT). Delayed one cycle so the last registered write lands first.
@@ -295,25 +346,38 @@ module controller #(
 
             // Issue sequencer
             in_en_q <= issue;
+            is_zero <= issue && mac_enable && in_pad;
             if (cstate != RUN) begin
                 r_kx <= 0; r_ky <= 0; r_ic <= 0; r_ox <= 0; r_oy <= 0; r_oc <= 0;
-                r_res <= 0; r_lin <= 0; issue_done <= 0;
+                r_lin <= 0; issue_done <= 0;
+                ch_base <= 0; oys_w <= 0; ky_w <= 0; k_base <= 0; k_off <= 0; o_lin <= 0;
             end else if (issue) begin
                 if (all_end) issue_done <= 1'b1;
                 if (!mac_enable) begin
                     r_lin <= r_lin + 1;
-                end else if (r_res) begin
-                    r_res <= 1'b0;
                 end else begin
                     r_kx <= c_kx ? 6'd0 : r_kx + 1;
-                    if (c_kx) r_ky <= c_ky ? 6'd0 : r_ky + 1;
-                    if (c_kx && c_ky) r_ic <= c_ic ? 6'd0 : r_ic + 1;
-                    if (tap_end && residual_enable) r_res <= 1'b1;
+                    if (c_kx) begin
+                        r_ky <= c_ky ? 6'd0 : r_ky + 1;
+                        ky_w <= c_ky ? {AW{1'b0}} : ky_w + {{(AW-7){1'b0}}, c_w};
+                    end
+                    if (c_kx && c_ky) begin
+                        r_ic    <= c_ic ? 6'd0 : r_ic + 1;
+                        ch_base <= c_ic ? {AW{1'b0}} : ch_base + c_ww;
+                    end
+                    k_off <= tap_end ? {AW{1'b0}} : k_off + 1'b1;
                 end
                 if (mac_enable && pix_end) begin
-                    r_ox <= c_ox ? 6'd0 : r_ox + 1;
-                    if (c_ox) r_oy <= c_oy ? 6'd0 : r_oy + 1;
-                    if (c_ox && c_oy) r_oc <= c_oc ? 6'd0 : r_oc + 1;
+                    r_ox  <= c_ox ? 6'd0 : r_ox + 1;
+                    o_lin <= all_end ? {AW{1'b0}} : o_lin + 1'b1;
+                    if (c_ox) begin
+                        r_oy  <= c_oy ? 6'd0 : r_oy + 1;
+                        oys_w <= c_oy ? {AW{1'b0}} : oys_w + c_sw;
+                    end
+                    if (c_ox && c_oy) begin
+                        r_oc   <= c_oc ? 6'd0 : r_oc + 1;
+                        k_base <= c_oc ? {AW{1'b0}} : k_base + c_tap;
+                    end
                 end
             end
 
