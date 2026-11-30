@@ -1,4 +1,3 @@
-`timescale 1ns/1ps
 // Same-clock, valid-only stream. Configuration stays stable until drained.
 module pooling #(
     parameter integer BITWIDTH = 16,
@@ -21,7 +20,7 @@ module pooling #(
     wire signed [BITWIDTH-1:0] next_maximum =
         (input_count == 0 || in_data > maximum) ? in_data : maximum;
 
-    always @(posedge clk or negedge nrst) begin
+    always @(negedge clk or negedge nrst) begin
         if (!nrst) begin
             pending_enable <= 0;
             pending_data <= 0;

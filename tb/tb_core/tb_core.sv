@@ -1,11 +1,11 @@
 `timescale 1ns/1ps
 
-module tb_core #(
-    parameter int SKIP_DELAY_CYCLES = 1,
-    parameter int OUTPUT_FRAC_BITS  = 10
-);
-    // Five registered datapath stages with two clocks per stage.
-    localparam int CORE_PIPELINE_CYCLES = 10;
+module tb_core;
+    import model_pkg::*;
+    string data_dir;
+    localparam int OUTPUT_FRAC_BITS  = 10;
+    // MAC, residual/ReLU/pooling, GAP (sum, magnitude, eight divide stages, sign), and boundaries.
+    localparam int CORE_PIPELINE_CYCLES = 3 + 3 * 2 + (2 + 8 + 1) + 4;
     localparam int CORE_FRAC_BITS = 10;
 
     // --------------------------------
@@ -31,6 +31,7 @@ module tb_core #(
     logic signed [15:0] in_data     = 0;
     logic signed [15:0] kernel_data = 0;
     logic signed [15:0] bias_data   = 0;
+    logic signed [15:0] residual_data = 0;
 
     // Output stream
     wire               out_enable;
@@ -57,6 +58,7 @@ module tb_core #(
         .in_data           (in_data),
         .kernel_data       (kernel_data),
         .bias_data         (bias_data),
+        .residual_data     (residual_data),
 
         // Output
         .out_enable        (out_enable),
@@ -66,22 +68,22 @@ module tb_core #(
     // --------------------------------
     // Model, schedule, and checking
     // --------------------------------
-    `include "resnet20_model.svh"
+    `include "core_model.svh"
     `include "data_schedule.svh"
-    `include "resnet20_scoreboard.svh"
-    `include "resnet20_driver.svh"
+    `include "core_scoreboard.svh"
+    `include "core_driver.svh"
 
     // --------------------------------
     // Inference sequence
     // --------------------------------
-    task automatic run_resnet20;
+    task automatic run_model;
         layer_t layer;
 
         for (int i = 0; i < LAYER_COUNT; i++) begin
             layer = layers[i];
             case (layer.op)
                 OP_INPUT: begin
-                    read_hex("vectors/input_q5_10.hex", layer.width * layer.height * layer.cin,
+                    read_tensor_hex({data_dir, "/input_q5_10.hex"}, layer.width * layer.height * layer.cin,
                              feature);
                 end
 
@@ -104,29 +106,29 @@ module tb_core #(
     // Test entry point
     // --------------------------------
     initial begin : test
-        string weight_path;
+        string weight_path, tb_dir;
+        if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
+        data_dir = model_data_dir(tb_dir);
         if (!$value$plusargs("weight_path=%s", weight_path))
-            weight_path = "../../../verification/resnet20/weight.bin";
+            weight_path = {data_dir, "/weight.bin"};
         if ($value$plusargs("input_gap=%d", input_gap) && input_gap < 0)
             $fatal(1, "input_gap must be nonnegative");
-        if (SKIP_DELAY_CYCLES < 1)
-            $fatal(1, "SKIP_DELAY_CYCLES must be positive");
         if (OUTPUT_FRAC_BITS < 0 || OUTPUT_FRAC_BITS > 15)
             $fatal(1, "OUTPUT_FRAC_BITS must be between 0 and 15");
         weights_consumed = 0;
-        $display("[ INFO ] ResNet-20 Q5.10 input_gap=%0d skip_delay=%0d output_frac_bits=%0d",
-                 input_gap, SKIP_DELAY_CYCLES, OUTPUT_FRAC_BITS);
+        $display("[ INFO ] ResNet-20 Q5.10 input_gap=%0d output_frac_bits=%0d",
+                 input_gap, OUTPUT_FRAC_BITS);
 
         read_model(weight_path);
         check_schedule();
 `ifdef TB_CORE_POST_SYNTHESIS
         // The Vivado global startup reset holds the primitives for 100 ns.
-        repeat (11) @(posedge clk);
+        repeat (11) @(negedge clk);
 `endif
         repeat (3) @(negedge clk);
         nrst = 1;
         check_arithmetic();
-        run_resnet20();
+        run_model();
         $write("[ INFO ] Q%0d.%0d logits:", 15 - OUTPUT_FRAC_BITS, OUTPUT_FRAC_BITS);
         for (int i = 0; i < LOGIT_COUNT; i++) begin
             feature[i] = format_logit(feature[i]);
