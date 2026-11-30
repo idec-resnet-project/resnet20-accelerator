@@ -1,20 +1,15 @@
-// Uncomment to use the RTL DUT. The RTL datapath and command status are in progress.
-// `define TB_AXI_BOTTLENECK_USE_RTL
-
-module tb_axi_bottleneck #(
-    parameter int OUTPUT_FRAC_BITS = 10
-);
+module tb_axi_bottleneck;
     import uvm_pkg::*;
     import model_contract_pkg::*;
     import tb_axi_bottleneck_pkg::*;
-    import resnet20_pkg::*;
+    import model_pkg::*;
 
     // --------------------------------
     // Clock and reset
     // --------------------------------
     logic clk = 0;
     wire nrst;
-    always #5 clk = ~clk;
+    always #1 clk = ~clk;
 
     assign nrst = !ctrl.reset_request;
 
@@ -35,11 +30,24 @@ module tb_axi_bottleneck #(
     // --------------------------------
     // DUT port map
     // --------------------------------
-`ifdef TB_AXI_BOTTLENECK_USE_RTL
-    axi_bottleneck dut (
-`else
-    axi_bottleneck_dummy dut (
-`endif
+    // Select the DUT here. The dummy initializes its model backend internally.
+    // axi_bottleneck_dummy dut (
+    axi_bottleneck 
+    #(
+        .CONFIG_DATA_BITWIDTH      (6),
+        .BITWIDTH_MAC_ITERATION     (16),
+        .BITWIDTH_POOLING_ITERATION (16),
+        .BITWIDTH_GAP_ITERATION     (16),
+        .PARALLEL_PC                (1),
+        .PARALLEL_PF                (1),
+        .AXI_LITE_ADDR_WIDTH        (32),
+        .AXI_LITE_DATA_WIDTH        (32),
+        .CONFIG_DEFAULT             ('0),
+        .BRAM_FEATRE_CAPACITY       (16),
+        .BRAM_KERNEL_CAPACITY       (16),
+        .BRAM_BIAS_CAPACITY         (6),
+        .ADDR_BITWIDTH               (6)
+    ) dut (
         .s_axi_aclk            (clk),
         .s_axi_aresetn         (nrst),
 
@@ -101,22 +109,14 @@ module tb_axi_bottleneck #(
     // --------------------------------
     // Model setup and UVM configuration
     // --------------------------------
-`ifndef TB_AXI_BOTTLENECK_USE_RTL
-    model_backend backend;
-`endif
 
     initial begin : configure_test
         model_run_config cfg;
         string tb_dir;
 
-        if (OUTPUT_FRAC_BITS < 0 || OUTPUT_FRAC_BITS > 15)
-            $fatal(1, "OUTPUT_FRAC_BITS must be between 0 and 15");
         if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
-        cfg = build_model_config({tb_dir, "/", MODEL_DATA_SUBDIR}, OUTPUT_FRAC_BITS);
-`ifndef TB_AXI_BOTTLENECK_USE_RTL
-        backend = build_model_backend(cfg.output_frac_bits);
-        dut.set_backend(backend);
-`endif
+        cfg = build_model_config(model_data_dir(tb_dir));
+        cfg.status_poll_gap_cycles = 256;
 
         uvm_config_db#(model_run_config)::set(null, "uvm_test_top", "run_cfg", cfg);
         uvm_config_db#(virtual axi_lite_if)::set(null, "uvm_test_top.env.ctrl*", "vif", ctrl);
@@ -131,13 +131,17 @@ module tb_axi_bottleneck #(
     // Watchdog and model cleanup
     // --------------------------------
     initial begin
-        #100ms;
+        int log_stop_triger = 83000000;
+        int log_scale       = 10000;
+
+        for (int percent = log_scale; percent <= log_stop_triger+1; percent = percent + log_scale) begin
+            #(log_scale * 1ns);
+            $display("[progress] %6.2f%% (%dns)", 100.0 * percent / log_stop_triger, percent);
+                   $fflush();
+        end
+
+        $display("");  // 타임아웃 메시지는 다음 줄에 출력
         $fatal(1, "Simulation watchdog timed out");
     end
 
-`ifndef TB_AXI_BOTTLENECK_USE_RTL
-    final begin
-        if (backend != null) backend.close();
-    end
-`endif
 endmodule
