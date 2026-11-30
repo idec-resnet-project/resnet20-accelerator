@@ -14,7 +14,7 @@ module post_mac #(
     output reg signed [WORD_W-1:0]  data_out
 );
 
-    localparam integer Q_SCALE = 8;
+    localparam integer Q_SCALE = 10;
     localparam integer SIGN_POS = WORD_W + Q_SCALE - 1;
 
     localparam signed [WORD_W-1:0] INT_MAX =

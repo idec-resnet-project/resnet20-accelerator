@@ -23,7 +23,7 @@ module mac_v3
     output reg signed [ACC_W:0]     data_out
 );
 
-    localparam integer Q_SCALE = 8;
+    localparam integer Q_SCALE = 10;
 
 
     //========================================
