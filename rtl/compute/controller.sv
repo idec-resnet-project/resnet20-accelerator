@@ -1,3 +1,10 @@
+// Jihye independent Controller v0.7-S2 (registered feature read address; cycle-equivalent to v0.7-S1)
+//   S2: feature read address (ix, in_pad, ch_base+row_w+ix) is computed from the sequencer's
+//       next-state values and registered on the same negedge as the counters (feat_addr_q).
+//       The negedge->posedge half-cycle path to the FB address pins is now register -> 2 muxes.
+//       Address arithmetic moves to a full-cycle negedge->negedge path.
+//       Assumes cfg_stride / cfg_padding / fw / c_w are stable while RUN (set in IDLE/DECODE).
+//       Synthesis @50 MHz before S2: WNS -2.182 ns, 208 failing endpoints (all FB0/FB1 ADDRB).
 // Jihye independent Controller v0.7-S1 (multiplier-free read addressing; cycle-equivalent to v0.6)
 //   S1: (a) feature/kernel/residual read addresses built from incremental base registers
 //           (adders only) instead of 2~3 chained multipliers on the negedge->posedge half-cycle path
@@ -192,13 +199,51 @@ module controller #(
     wire signed [9:0] iy = oys + $signed({4'd0, r_ky}) - (cfg_padding ? 10'sd1 : 10'sd0);
     wire signed [9:0] ix = oxs + $signed({4'd0, r_kx}) - (cfg_padding ? 10'sd1 : 10'sd0);
     wire        in_pad = (iy < 0) || (ix < 0) || (iy > $signed({4'd0, fw})) || (ix > $signed({4'd0, fw}));
-    // = iy*W when the tap is inside the map (pad term uses the live cfg_padding/fw, as v0.6 does)
-    wire [AW-1:0] row_w = oys_w + ky_w - (cfg_padding ? {{(AW-7){1'b0}}, c_w} : {AW{1'b0}});
-    // padded tap: address = ch_base (same as v0.6: iy=ix=0), data forced to 0 by is_zero
-    wire [AW-1:0] feat_addr_mac = ch_base + (in_pad ? {AW{1'b0}} : row_w + {{(AW-10){1'b0}}, ix});
+    // in_pad of the current issue only drives is_zero (negedge->negedge). The address uses the
+    // registered copy below: row_w = iy*W inside the map; padded tap -> address = ch_base,
+    // data forced to 0 by is_zero.
     wire [AW-1:0] kern_addr     = k_base + k_off;
     wire [AW-1:0] out_index     = o_lin;
-    wire [31:0]   feat_addr     = mac_enable ? {{(32-AW){1'b0}}, feat_addr_mac} : r_lin;
+
+    // S2: next-state values of the registers the feature address depends on
+    //     (same update rules as the issue sequencer below, which now loads these)
+    reg  [5:0]    kx_n, ky_n, ic_n, ox_n, oy_n;
+    reg  [AW-1:0] ch_base_n, oys_w_n, ky_w_n;
+    always @* begin
+        kx_n = r_kx; ky_n = r_ky; ic_n = r_ic; ox_n = r_ox; oy_n = r_oy;
+        ch_base_n = ch_base; oys_w_n = oys_w; ky_w_n = ky_w;
+        if (cstate != RUN) begin
+            kx_n = 0; ky_n = 0; ic_n = 0; ox_n = 0; oy_n = 0;
+            ch_base_n = 0; oys_w_n = 0; ky_w_n = 0;
+        end else if (issue && mac_enable) begin
+            kx_n = c_kx ? 6'd0 : r_kx + 1;
+            if (c_kx) begin
+                ky_n   = c_ky ? 6'd0 : r_ky + 1;
+                ky_w_n = c_ky ? {AW{1'b0}} : ky_w + {{(AW-7){1'b0}}, c_w};
+            end
+            if (c_kx && c_ky) begin
+                ic_n      = c_ic ? 6'd0 : r_ic + 1;
+                ch_base_n = c_ic ? {AW{1'b0}} : ch_base + c_ww;
+            end
+            if (pix_end) begin
+                ox_n = c_ox ? 6'd0 : r_ox + 1;
+                if (c_ox) begin
+                    oy_n    = c_oy ? 6'd0 : r_oy + 1;
+                    oys_w_n = c_oy ? {AW{1'b0}} : oys_w + c_sw;
+                end
+            end
+        end
+    end
+    // feature address of the next cycle's issue (same formula as feat_addr_mac on *_n)
+    wire signed [9:0] oys_n = cfg_stride ? $signed({3'd0, oy_n, 1'b0}) : $signed({4'd0, oy_n});
+    wire signed [9:0] oxs_n = cfg_stride ? $signed({3'd0, ox_n, 1'b0}) : $signed({4'd0, ox_n});
+    wire signed [9:0] iy_n  = oys_n + $signed({4'd0, ky_n}) - (cfg_padding ? 10'sd1 : 10'sd0);
+    wire signed [9:0] ix_n  = oxs_n + $signed({4'd0, kx_n}) - (cfg_padding ? 10'sd1 : 10'sd0);
+    wire        in_pad_n    = (iy_n < 0) || (ix_n < 0) || (iy_n > $signed({4'd0, fw})) || (ix_n > $signed({4'd0, fw}));
+    wire [AW-1:0] row_w_n   = oys_w_n + ky_w_n - (cfg_padding ? {{(AW-7){1'b0}}, c_w} : {AW{1'b0}});
+    wire [AW-1:0] feat_addr_mac_n = ch_base_n + (in_pad_n ? {AW{1'b0}} : row_w_n + {{(AW-10){1'b0}}, ix_n});
+    reg  [AW-1:0] feat_addr_q;                      // == feat_addr_mac of the current cycle (in RUN)
+    wire [31:0]   feat_addr     = mac_enable ? {{(32-AW){1'b0}}, feat_addr_q} : r_lin;
 
     // BRAM data arrives one cycle after the address -> delay in_enable by one cycle.
     reg in_en_q;
@@ -296,6 +341,7 @@ module controller #(
             tap_count <= 18'd1; gap_count <= 13'd1;
             c_w <= 7'd1; c_ww <= 1; c_sw <= 1; c_tap <= 1;
             ch_base <= 0; oys_w <= 0; ky_w <= 0; k_base <= 0; k_off <= 0; o_lin <= 0;
+            feat_addr_q <= 0;
         end else begin
             cstate <= nstate;
             if (cstate == IDLE && cfg_enable) begin
@@ -347,33 +393,23 @@ module controller #(
             // Issue sequencer
             in_en_q <= issue;
             is_zero <= issue && mac_enable && in_pad;
+            // S2: feature-address registers load their next-state values every cycle
+            r_kx <= kx_n; r_ky <= ky_n; r_ic <= ic_n; r_ox <= ox_n; r_oy <= oy_n;
+            ch_base <= ch_base_n; oys_w <= oys_w_n; ky_w <= ky_w_n;
+            feat_addr_q <= feat_addr_mac_n;
             if (cstate != RUN) begin
-                r_kx <= 0; r_ky <= 0; r_ic <= 0; r_ox <= 0; r_oy <= 0; r_oc <= 0;
+                r_oc <= 0;
                 r_lin <= 0; issue_done <= 0;
-                ch_base <= 0; oys_w <= 0; ky_w <= 0; k_base <= 0; k_off <= 0; o_lin <= 0;
+                k_base <= 0; k_off <= 0; o_lin <= 0;
             end else if (issue) begin
                 if (all_end) issue_done <= 1'b1;
                 if (!mac_enable) begin
                     r_lin <= r_lin + 1;
                 end else begin
-                    r_kx <= c_kx ? 6'd0 : r_kx + 1;
-                    if (c_kx) begin
-                        r_ky <= c_ky ? 6'd0 : r_ky + 1;
-                        ky_w <= c_ky ? {AW{1'b0}} : ky_w + {{(AW-7){1'b0}}, c_w};
-                    end
-                    if (c_kx && c_ky) begin
-                        r_ic    <= c_ic ? 6'd0 : r_ic + 1;
-                        ch_base <= c_ic ? {AW{1'b0}} : ch_base + c_ww;
-                    end
                     k_off <= tap_end ? {AW{1'b0}} : k_off + 1'b1;
                 end
                 if (mac_enable && pix_end) begin
-                    r_ox  <= c_ox ? 6'd0 : r_ox + 1;
                     o_lin <= all_end ? {AW{1'b0}} : o_lin + 1'b1;
-                    if (c_ox) begin
-                        r_oy  <= c_oy ? 6'd0 : r_oy + 1;
-                        oys_w <= c_oy ? {AW{1'b0}} : oys_w + c_sw;
-                    end
                     if (c_ox && c_oy) begin
                         r_oc   <= c_oc ? 6'd0 : r_oc + 1;
                         k_base <= c_oc ? {AW{1'b0}} : k_base + c_tap;
