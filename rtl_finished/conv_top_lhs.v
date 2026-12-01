@@ -24,9 +24,9 @@
 //////////////////////////////////////////////////////////////////////////////////
 
 
-module conv_top
+module core
 #(
-    parameter integer WORD_W = 16,
+    parameter integer BITWIDTH = 16,
     parameter integer BITWIDTH_MAC_ITERATION     = 16,
     parameter integer BITWIDTH_POOLING_ITERATION = 16,
     parameter integer BITWIDTH_GAP_ITERATION     = 16,
@@ -50,26 +50,26 @@ module conv_top
 
     // input
     input  wire                                  in_enable,
-    input  wire [PARALLEL_PC*WORD_W-1:0]         in_data,
-    input  wire [PARALLEL_PC*WORD_W-1:0]         kernel_data,
-    input  wire [PARALLEL_PC*WORD_W-1:0]         bias_data,
-    input  wire [PARALLEL_PC*WORD_W-1:0]         residual_data,
+    input  wire [PARALLEL_PC*BITWIDTH-1:0]         in_data,
+    input  wire [PARALLEL_PC*BITWIDTH-1:0]         kernel_data,
+    input  wire [PARALLEL_PC*BITWIDTH-1:0]         bias_data,
+    input  wire [PARALLEL_PC*BITWIDTH-1:0]         residual_data,
     // resi data 는 외부(컨트롤러)에서 받음 : MAC 윈도우 마지막 입력 클럭에 유효
     // MAC 결과와의 정렬은 내부 residual_data_capture FIFO 가 담당
 
     // output
     output reg                                   out_enable,
-    output reg  [WORD_W-1:0]                     out_data
+    output reg  [BITWIDTH-1:0]                     out_data
 );
 
     //=======================================================================
     // data
     //=======================================================================
-    wire [PARALLEL_PC*WORD_W-1:0] mac_out;
-    wire [PARALLEL_PC*WORD_W-1:0] ReLU_out;
-    wire [PARALLEL_PC*WORD_W-1:0] residual_out;
-    wire [WORD_W-1:0]             pooling_out;
-    wire [PARALLEL_PC*WORD_W-1:0] residual_skip;      // MAC 결과와 정렬된 residual (packed)
+    wire [PARALLEL_PC*BITWIDTH-1:0] mac_out;
+    wire [PARALLEL_PC*BITWIDTH-1:0] ReLU_out;
+    wire [PARALLEL_PC*BITWIDTH-1:0] residual_out;
+    wire [BITWIDTH-1:0]             pooling_out;
+    wire [PARALLEL_PC*BITWIDTH-1:0] residual_skip;      // MAC 결과와 정렬된 residual (packed)
     wire                          residual_overflow;  // 디버그용 (FIFO 넘침, sticky)
 
 
@@ -107,7 +107,7 @@ module conv_top
             residual_enable_reg     <= 1'b0;
             pooling_enable_reg      <= 1'b0;
             gap_enable_reg          <= 1'b0;            
-            out_data                <= {WORD_W{1'b0}};
+            out_data                <= {BITWIDTH{1'b0}};
             out_enable              <= 1'b0;
         end
         else
@@ -160,7 +160,7 @@ module conv_top
     //=======================================================================
     residual_data_capture
     #(
-        .WORD_W(WORD_W),
+        .WORD_W(BITWIDTH),
         .BITWIDTH_MAC_ITERATION(BITWIDTH_MAC_ITERATION),
         .BITWIDTH_POOLING_ITERATION(BITWIDTH_POOLING_ITERATION),
         .BITWIDTH_GAP_ITERATION(BITWIDTH_GAP_ITERATION),
@@ -191,8 +191,8 @@ module conv_top
 
         mac_packed
         #(
-            .WORD_W   (WORD_W),
-            .ACC_W    (WORD_W*2+1),
+            .WORD_W   (BITWIDTH),
+            .ACC_W    (BITWIDTH*2+1),
             .ITER_CNT (BITWIDTH_MAC_ITERATION)
         )
         uut_mac
@@ -202,18 +202,18 @@ module conv_top
             .enable    (mac_enable_reg),
             .valid_in  (mac_valid_in),
             .iter      (mac_iteration),
-            .fmap_in   (in_data[i*WORD_W +: WORD_W]),
-            .weight_in (kernel_data[i*WORD_W +: WORD_W]),
-            .bias_in   (bias_data[i*WORD_W +: WORD_W]),
+            .fmap_in   (in_data[i*BITWIDTH +: BITWIDTH]),
+            .weight_in (kernel_data[i*BITWIDTH +: BITWIDTH]),
+            .bias_in   (bias_data[i*BITWIDTH +: BITWIDTH]),
             .valid_out (valid_out_mac[i]),
-            .data_out  (mac_out[i*WORD_W +: WORD_W])
+            .data_out  (mac_out[i*BITWIDTH +: BITWIDTH])
         );
 
 
 
         residual_packed
         #(
-            .WORD_W (WORD_W)
+            .WORD_W (BITWIDTH)
         )
         uut_residual
         (
@@ -221,15 +221,15 @@ module conv_top
             .rst_n     (nrst),
             .enable    (residual_enable_reg),
             .valid_in  (residual_valid_in),
-            .data_in   (mac_out[i*WORD_W +: WORD_W]),
-            .data_skip (residual_skip[i*WORD_W +: WORD_W]),
+            .data_in   (mac_out[i*BITWIDTH +: BITWIDTH]),
+            .data_skip (residual_skip[i*BITWIDTH +: BITWIDTH]),
             .valid_out (valid_out_residual[i]),
-            .data_out  (residual_out[i*WORD_W +: WORD_W])
+            .data_out  (residual_out[i*BITWIDTH +: BITWIDTH])
         );
 
         ReLU_packed
         #(
-            .WORD_W (WORD_W)
+            .WORD_W (BITWIDTH)
         )
         uut_ReLU
         (
@@ -237,9 +237,9 @@ module conv_top
             .rst_n     (nrst),
             .enable    (relu_enable_reg),
             .valid_in  (relu_valid_in),
-            .data_in   (residual_out[i*WORD_W +: WORD_W]),
+            .data_in   (residual_out[i*BITWIDTH +: BITWIDTH]),
             .valid_out (valid_out_relu[i]),
-            .data_out  (ReLU_out[i*WORD_W +: WORD_W])
+            .data_out  (ReLU_out[i*BITWIDTH +: BITWIDTH])
         );
     end
     endgenerate
@@ -249,8 +249,8 @@ module conv_top
     //=======================================================================
     pooling_packed
     #(
-        .WORD_W       (WORD_W),
-        .ACC_W        (WORD_W*2+1),
+        .WORD_W       (BITWIDTH),
+        .ACC_W        (BITWIDTH*2+1),
         .MAX_ITER_CNT (BITWIDTH_POOLING_ITERATION),
         .AVG_ITER_CNT (BITWIDTH_GAP_ITERATION)
     )
@@ -263,7 +263,7 @@ module conv_top
         .valid_in   (pooling_valid_in),
         .max_iter   (pooling_iteration),
         .avg_iter   (gap_iteration),
-        .data_in    (ReLU_out[WORD_W-1:0]),
+        .data_in    (ReLU_out[BITWIDTH-1:0]),
         .valid_out  (valid_out_pooling),
         .data_out   (pooling_out)
     );
