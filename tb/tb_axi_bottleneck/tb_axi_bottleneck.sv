@@ -1,4 +1,6 @@
 module tb_axi_bottleneck;
+    import "DPI-C" function real c_timer();
+    
     import uvm_pkg::*;
     import model_contract_pkg::*;
     import tb_axi_bottleneck_pkg::*;
@@ -9,7 +11,7 @@ module tb_axi_bottleneck;
     // --------------------------------
     logic clk = 0;
     wire nrst;
-    always #1 clk = ~clk;
+    always #10 clk = ~clk;
 
     assign nrst = !ctrl.reset_request;
 
@@ -131,13 +133,18 @@ module tb_axi_bottleneck;
     // Watchdog and model cleanup
     // --------------------------------
     initial begin
-        int log_stop_triger = 83000000;
-        int log_scale       = 10000;
+        int log_stop_triger = 830000000;
+        int log_scale       = 10000000;
+        real st, et, eta_s, eta_m, eta_h;
 
+        st = c_timer();
         for (int percent = log_scale; percent <= log_stop_triger+1; percent = percent + log_scale) begin
             #(log_scale * 1ns);
-            $display("[progress] %6.2f%% (%dns)", 100.0 * percent / log_stop_triger, percent);
-                   $fflush();
+            
+            et = c_timer();
+            eta_s = (et - st) * (log_stop_triger - percent) / percent / 60;
+
+            $display("[progress] %6.2f%% (%dns) | remain %.1f min (total %.1fmin)", 100.0 * percent / log_stop_triger, percent, eta_s, (et - st)/60);                   $fflush();
         end
 
         $display("");  // 타임아웃 메시지는 다음 줄에 출력
