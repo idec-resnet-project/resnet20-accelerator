@@ -78,6 +78,11 @@ module mac_v3
                 rem  <= rem - 1'b1;
             end
         end
+        else if (!take)
+        begin
+            busy <= 1'b0;
+           // rem  <= {ITER_CNT{1'b0}};
+        end
     end
 
     //=======================================================================
