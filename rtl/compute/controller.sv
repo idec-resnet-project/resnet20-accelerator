@@ -8,13 +8,13 @@
 //   MUX is in top_bottleneck.sv.
 //
 // Flow per command
-//   IDLE -> DECODE -> (IN_FEATURE | IN_KERNEL -> IN_BIAS) -> RUN -> (OUTPUT) -> IDLE
+//   IDLE -> DECODE (2 cycles) -> (IN_FEATURE | IN_KERNEL -> IN_BIAS) -> RUN -> (OUTPUT) -> IDLE
 //
 // Code map (same numbering as the Notion code analysis page)
 //   [1] Ports / parameters
 //   [2] Config  : latch command bits (IDLE + cfg_enable), fix sizes in DECODE
-//   [3] Length  : len_* / tap_count / gap_count, once per command in DECODE
-//                 (all multipliers are here); RUN issue sequencer (6 nested counters)
+//   [3] Length  : len_* / tap_count / gap_count, once per command in DECODE (2 cycles,
+//                 all multipliers are here); RUN issue sequencer (6 nested counters)
 //   [4] FSM     : next state (one-hot, 2-process)
 //   [5] Counter : cnt_* per state (+1 on handshake / issue / out_enable)
 //   [6] DMA     : ready = current state, handshake, result stream (TLAST in unused)
@@ -28,14 +28,18 @@
 //   bias    [oc]
 //   result  [oc][y][x]  (core output order)
 //
-// Timing (50 MHz, OOC place & route: WNS +0.220 ns)
+// Timing (50 MHz; v0.5 OOC place & route: WNS +0.220 ns, worst path = DECODE multiply)
 //   - Registers here are negedge, BRAM/core are posedge -> controller -> BRAM
 //     is a half-cycle (10 ns) path. The feature read address is computed from the
 //     counters' next-state values and registered (feat_addr_q), so only
 //     register -> mux -> BRAM is left on that path.
-//   - Remaining worst path: DECODE length multiply (len_kernel).
+//   - DECODE takes 2 cycles (+1 cycle per command): cycle 1 registers the sizes and
+//     the partial products (squares, Cin*Cout), cycle 2 one multiply each for the
+//     lengths. No path has more than one multiplier.
 //
-// Verified: ResNet-20 full TB SNR 52.40 dB (core team conv_top), stepbystep 4/4 PASS
+// Verified: v0.5 ResNet-20 full TB SNR 52.40 dB (core team conv_top), stepbystep 4/4 PASS
+//           DECODE 2-cycle version: transaction-order equivalent to v0.5 (30 commands,
+//           78.7M events, with/without DMA stalls); team TB and Vivado pending
 // History : Notion "Jihye's Controller" (v0.1 ~ v0.5)
 // TODO    : pooling schedule, TLAST check / ERROR entry
 // =============================================================================
@@ -120,12 +124,20 @@ module controller #(
             fw_n = nw; fc_n = nc; ow_n = nw; oc_n = nc;
         end
     end
-    wire [24:0] feature_count_n = (fw_n+25'd1)*(fw_n+25'd1)*(fc_n+25'd1);
-    wire [24:0] kernel_count_n  = (kw_n+25'd1)*(kw_n+25'd1)*(fc_n+25'd1)*(kc_n+25'd1);
-    wire [24:0] tap_count_n     = (kw_n+25'd1)*(kw_n+25'd1)*(fc_n+25'd1);
-    wire [24:0] output_count_n  = gap_enable ? (oc_n+25'd1) :
-                                 (mac_enable ? (ow_n+25'd1)*(ow_n+25'd1)*(oc_n+25'd1) : feature_count_n);
-    wire [24:0] gap_count_n     = (ow_n+25'd1)*(ow_n+25'd1);
+    // [3] DECODE cycle 1: partial products of the *_n sizes (one multiplier each)
+    reg         dec_ph;                              // 0 = DECODE cycle 1, 1 = cycle 2
+    reg  [12:0] sq_f, sq_k, sq_o, cc;                // W*W, K*K, OW*OW, Cin*Cout (<= 64*64)
+    wire [31:0] sq_f32 = {19'd0, sq_f};               // width-safe copy for any AW
+    wire [12:0] sq_f_n = ({7'd0,fw_n}+13'd1)*({7'd0,fw_n}+13'd1);
+    wire [12:0] sq_k_n = ({7'd0,kw_n}+13'd1)*({7'd0,kw_n}+13'd1);
+    wire [12:0] sq_o_n = ({7'd0,ow_n}+13'd1)*({7'd0,ow_n}+13'd1);
+    wire [12:0] cc_n   = ({7'd0,fc_n}+13'd1)*({7'd0,kc_n}+13'd1);
+    // [3] DECODE cycle 2: fw..oc and the partial products are registered (one multiplier each)
+    wire [24:0] feature_count_2 = {12'd0,sq_f} * ({19'd0,fc}+25'd1);
+    wire [24:0] kernel_count_2  = {12'd0,sq_k} * {12'd0,cc};
+    wire [24:0] tap_count_2     = {12'd0,sq_k} * ({19'd0,fc}+25'd1);
+    wire [24:0] output_count_2  = gap_enable ? ({19'd0,oc}+25'd1) :
+                                 (mac_enable ? {12'd0,sq_o} * ({19'd0,oc}+25'd1) : feature_count_2);
 
     // ------------------------------------------------------------------
     // [3] Lengths (registered, valid from the first cycle after DECODE)
@@ -313,7 +325,8 @@ module controller #(
         case (cstate)
             IDLE: if (cfg_enable) nstate = DECODE;
             DECODE: begin
-                if (cfg_input_enable) nstate = IN_FEATURE;
+                if (!dec_ph) nstate = DECODE;          // stay for cycle 2
+                else if (cfg_input_enable) nstate = IN_FEATURE;
                 else if (mac_enable) nstate = IN_KERNEL;
                 else nstate = RUN;
             end
@@ -358,6 +371,7 @@ module controller #(
             c_w <= 7'd1; c_ww <= 1; c_sw <= 1; c_tap <= 1;
             ch_base <= 0; oys_w <= 0; ky_w <= 0; k_base <= 0; k_off <= 0; o_lin <= 0;
             feat_addr_q <= 0;
+            dec_ph <= 1'b0; sq_f <= 13'd1; sq_k <= 13'd1; sq_o <= 13'd1; cc <= 13'd1;
         end else begin
             cstate <= nstate;
             // [2] latch the command bits once per command
@@ -370,8 +384,9 @@ module controller #(
                 cfg_stride <= cfg[8]; cfg_padding <= cfg[9];
                 size_w <= cfg[15:10]; size_h <= cfg[21:16]; size_c <= cfg[27:22];
             end
-            // [2] sizes, [3] lengths
-            if (cstate == DECODE) begin
+            // [2] sizes, [3] lengths (DECODE cycle 1 / cycle 2)
+            dec_ph <= (cstate == DECODE) && !dec_ph;
+            if (cstate == DECODE && !dec_ph) begin
                 fw <= fw_n; fc <= fc_n; kw <= kw_n; kc <= kc_n; ow <= ow_n; oc <= oc_n;
                 if (cfg_input_enable) begin
                     nw <= size_w; nc <= size_c;
@@ -379,17 +394,20 @@ module controller #(
                     nw <= gap_enable ? 6'd0 : conv_ow;
                     nc <= size_c;
                 end
-                // [3] lengths and [8] address strides, once per command
-                len_feature <= feature_count_n[23:0] - 1'b1;
-                len_kernel  <= kernel_count_n[23:0]  - 1'b1;
-                len_bias    <= {18'd0, kc_n};             // (kc+1)-1
-                len_output  <= output_count_n[23:0]  - 1'b1;
-                tap_count   <= tap_count_n[17:0];
-                gap_count   <= gap_count_n[12:0];
+                sq_f <= sq_f_n; sq_k <= sq_k_n; sq_o <= sq_o_n; cc <= cc_n;
+                // [8] address strides that need no multiplier
                 c_w   <= {1'b0, fw_n} + 7'd1;
-                c_ww  <= ({{(AW-6){1'b0}}, fw_n} + 1) * ({{(AW-6){1'b0}}, fw_n} + 1);
                 c_sw  <= cfg_stride  ? (({{(AW-6){1'b0}}, fw_n} + 1) << 1) : ({{(AW-6){1'b0}}, fw_n} + 1);
-                c_tap <= tap_count_n[AW-1:0];
+            end
+            if (cstate == DECODE && dec_ph) begin
+                len_feature <= feature_count_2[23:0] - 1'b1;
+                len_kernel  <= kernel_count_2[23:0]  - 1'b1;
+                len_bias    <= {18'd0, kc};               // (kc+1)-1
+                len_output  <= output_count_2[23:0]  - 1'b1;
+                tap_count   <= tap_count_2[17:0];
+                gap_count   <= sq_o;
+                c_ww  <= sq_f32[AW-1:0];
+                c_tap <= tap_count_2[AW-1:0];
             end
             if (cstate == RUN && nstate != RUN && gap_enable) begin
                 ow <= 0;
