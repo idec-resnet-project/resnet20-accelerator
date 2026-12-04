@@ -10,18 +10,20 @@
 // Flow per command
 //   IDLE -> DECODE -> (IN_FEATURE | IN_KERNEL -> IN_BIAS) -> RUN -> (OUTPUT) -> IDLE
 //
-// Code map
-//   [1] Ports, state / response encoding
-//   [2] DECODE  : sizes and lengths, computed once per command (all multipliers are here)
-//   [3] DMA in  : ready = current state, handshakes counted (TLAST unused: end = count == len)
-//   [4] DMA out : result stream, BRAM read address runs one word ahead
-//   [5] RUN     : 6 nested counters kx -> ky -> ic -> ox -> oy -> oc, one issue per cycle
-//   [6] Address : incremental read addresses (adders only); feature address registered
-//   [7] BRAM    : write/read enables, ping-pong (write FB[is], core reads FB[~is])
-//   [8] FSM     : response, next state, registers
+// Code map (same numbering as the Notion code analysis page)
+//   [1] Ports / parameters
+//   [2] Config  : latch command bits (IDLE + cfg_enable), fix sizes in DECODE
+//   [3] Length  : len_* / tap_count / gap_count, once per command in DECODE
+//                 (all multipliers are here); RUN issue sequencer (6 nested counters)
+//   [4] FSM     : next state (one-hot, 2-process)
+//   [5] Counter : cnt_* per state (+1 on handshake / issue / out_enable)
+//   [6] DMA     : ready = current state, handshake, result stream (TLAST in unused)
+//   [7] Core    : *_enable, *_iteration, in_enable (1-cycle delayed), is_zero
+//   [8] BRAM    : write enable/address, ping-pong, read addresses (adders only)
+//   [9] Response: cfg_response
 //
 // Memory layout (dense, same order as the DMA stream)
-//   feature [ic][y][x]  addr = (ic*W + y)*W + x   (no gaps between maps)
+//   feature [ic][y][x]  addr = (ic*W + y)*W + x   (no gaps)
 //   kernel  [oc][ic][ky][kx]                       (max 36,864 words, 32K + 4K in buffer.v)
 //   bias    [oc]
 //   result  [oc][y][x]  (core output order)
@@ -35,8 +37,9 @@
 //
 // Verified: ResNet-20 full TB SNR 52.40 dB (core team conv_top), stepbystep 4/4 PASS
 // History : Notion "Jihye's Controller" (v0.1 ~ v0.5)
-// TODO    : pooling schedule
+// TODO    : pooling schedule, TLAST check / ERROR entry
 // =============================================================================
+// [1] Ports / parameters
 module controller #(
     parameter integer CONFIG_BITWIDTH            = 32,
     parameter integer CONFIG_DATA_BITWIDTH       = 6,
@@ -85,7 +88,7 @@ module controller #(
     output wire rmem_wr_enable,
     output wire [BRAM_FEATRE_CAPACITY-1:0] rmem_wr_addr, rmem_rd_addr
 );
-    // [1] One-hot states and cfg_response codes
+    // [4] One-hot states, [9] response codes
     localparam [7:0] IDLE = 8'h01, DECODE = 8'h02,
         IN_FEATURE = 8'h04, IN_KERNEL = 8'h08,
         IN_BIAS = 8'h10, RUN = 8'h20, OUTPUT = 8'h40, ERROR = 8'h80;
@@ -102,9 +105,9 @@ module controller #(
     wire [5:0] conv_ow = ( {26'd0,nw} + (cfg_padding ? 32'd2 : 32'd0) - {26'd0,size_w} ) >> cfg_stride;
 
     // ------------------------------------------------------------------
-    // [2] DECODE: sizes this command will use (one mux level).
-    //     Products of these sizes (lengths, taps, strides) are computed from
-    //     them and registered at the end of DECODE, once per command.
+    // [2] Sizes this command will use, loaded into fw..oc at the end of DECODE.
+    // [3] Products of these sizes (counts, taps) are computed from them and
+    //     registered at the end of DECODE, once per command.
     // ------------------------------------------------------------------
     reg  [5:0] fw_n, fc_n, kw_n, kc_n, ow_n, oc_n;
     always @* begin
@@ -125,7 +128,7 @@ module controller #(
     wire [24:0] gap_count_n     = (ow_n+25'd1)*(ow_n+25'd1);
 
     // ------------------------------------------------------------------
-    // [2] Lengths (registered, valid from the first cycle after DECODE)
+    // [3] Lengths (registered, valid from the first cycle after DECODE)
     // ------------------------------------------------------------------
     reg [31:0] cnt_feature, cnt_kernel, cnt_bias, cnt_run, cnt_output, cnt_dma_output;
     // widths: 6-bit size fields -> kernel_count <= 64^4 = 2^24, taps <= 2^18, gap <= 2^12
@@ -140,7 +143,7 @@ module controller #(
     assign gap_iteration     = gap_enable ? gap_count32[BITWIDTH_GAP_ITERATION-1:0] : '0;
 
     // ------------------------------------------------------------------
-    // [3] DMA input
+    // [6] DMA input (ready = state)
     // ------------------------------------------------------------------
     assign dma_feature_ready = (cstate == IN_FEATURE);
     assign dma_kernel_ready  = (cstate == IN_KERNEL);
@@ -154,7 +157,7 @@ module controller #(
     reg  hk_feature_p, hk_kernel_p, hk_bias_p, hk_output_p;
     assign is_feature_in = (cstate == IN_FEATURE);
 
-    // [4] Result stream. top_bottleneck registers TDATA (posedge) on
+    // [6] Result stream. top_bottleneck registers TDATA (posedge) on
     // (handshake | output_init_flag) from FB[is_fmem0_in] doutb, so the read
     // address runs one word ahead of the word being presented.
     //   stage 0 : addr 0 issued            (BRAM fetches word 0)
@@ -175,7 +178,7 @@ module controller #(
     wire [BRAM_FEATRE_CAPACITY-1:0] out_rd_addr = out_load ? out_ptr + 1'b1 : out_ptr;
 
     // ------------------------------------------------------------------
-    // [5] RUN issue sequencer (one issue per cycle)
+    // [3] RUN issue sequencer (one issue per cycle)
     //   MAC : for oc, for oy, for ox, { for ic, for ky, for kx : tap } [+ shortcut slot]
     //   else: linear over the feature map
     // ------------------------------------------------------------------
@@ -194,7 +197,7 @@ module controller #(
     wire pix_end   = mac_enable ? tap_end : 1'b1;
     wire all_end   = mac_enable ? (pix_end && c_ox && c_oy && c_oc) : (r_lin == len_feature);
 
-    // [6] Address of the current issue (adders only)
+    // [8] Read address of the current issue (adders only)
     //   feature  (ic*W + iy)*W + ix   = ch_base + row_w + ix,  row_w = oys_w + ky_w - pad_w
     //   kernel   oc*taps + tap index  = k_base + k_off           (read order == storage order)
     //   residual (oc*OW + oy)*OW + ox = o_lin                    (+1 per output pixel)
@@ -216,9 +219,9 @@ module controller #(
     wire [AW-1:0] kern_addr     = k_base + k_off;
     wire [AW-1:0] out_index     = o_lin;
 
-    // [6] Next-state values of the counters / bases the feature address depends on.
+    // [8] Next-state values of the counters / bases the feature address depends on.
     //     The issue sequencer loads these every cycle, so the feature address of the
-    //     next issue can be computed here and registered (feat_addr_q).
+    //     next issue is computed here and registered (feat_addr_q).
     reg  [5:0]    kx_n, ky_n, ic_n, ox_n, oy_n;
     reg  [AW-1:0] ch_base_n, oys_w_n, ky_w_n;
     always @* begin
@@ -257,13 +260,13 @@ module controller #(
     reg  [AW-1:0] feat_addr_q;                      // == feat_addr_mac of the current cycle (in RUN)
     wire [31:0]   feat_addr     = mac_enable ? {{(32-AW){1'b0}}, feat_addr_q} : r_lin;
 
-    // BRAM data arrives one cycle after the address -> delay in_enable by one cycle.
+    // [7] BRAM data arrives one cycle after the address -> delay in_enable by one cycle.
     reg in_en_q;
     assign in_enable = in_en_q;
     assign is_skip_connection = residual_enable;
 
     // ------------------------------------------------------------------
-    // [7] BRAM control
+    // [8] BRAM control
     //   writes (DMA feature or core result) -> FB[is_fmem0_in]
     //   core reads FB[~is_fmem0_in], result DMA reads FB[is_fmem0_in]
     // ------------------------------------------------------------------
@@ -290,7 +293,7 @@ module controller #(
     assign rmem_rd_addr   = out_index[BRAM_FEATRE_CAPACITY-1:0];
 
     // ------------------------------------------------------------------
-    // [8] Response
+    // [9] Response
     // ------------------------------------------------------------------
     always @* begin
         case (cstate)
@@ -303,7 +306,7 @@ module controller #(
     end
 
     // ------------------------------------------------------------------
-    // [8] Next state
+    // [4] FSM next state
     // ------------------------------------------------------------------
     always @* begin
         nstate = cstate;
@@ -327,7 +330,8 @@ module controller #(
     end
 
     // ------------------------------------------------------------------
-    // [8] Registers (negedge, active-low async reset)
+    // Registers (negedge, active-low async reset)
+    //   [2] config, [3] lengths / sequencer, [5] counters, [8] addresses / ping-pong
     // ------------------------------------------------------------------
     always @(negedge clk or negedge nrst) begin
         if (!nrst) begin
@@ -356,6 +360,7 @@ module controller #(
             feat_addr_q <= 0;
         end else begin
             cstate <= nstate;
+            // [2] latch the command bits once per command
             if (cstate == IDLE && cfg_enable) begin
                 seen_command <= 1'b1;
                 cfg_input_enable <= cfg[0]; cfg_output_enable <= cfg[1];
@@ -365,6 +370,7 @@ module controller #(
                 cfg_stride <= cfg[8]; cfg_padding <= cfg[9];
                 size_w <= cfg[15:10]; size_h <= cfg[21:16]; size_c <= cfg[27:22];
             end
+            // [2] sizes, [3] lengths
             if (cstate == DECODE) begin
                 fw <= fw_n; fc <= fc_n; kw <= kw_n; kc <= kc_n; ow <= ow_n; oc <= oc_n;
                 if (cfg_input_enable) begin
@@ -373,7 +379,7 @@ module controller #(
                     nw <= gap_enable ? 6'd0 : conv_ow;
                     nc <= size_c;
                 end
-                // [2] lengths and address strides, once per command
+                // [3] lengths and [8] address strides, once per command
                 len_feature <= feature_count_n[23:0] - 1'b1;
                 len_kernel  <= kernel_count_n[23:0]  - 1'b1;
                 len_bias    <= {18'd0, kc_n};             // (kc+1)-1
@@ -390,22 +396,22 @@ module controller #(
                 gap_count <= 13'd1;                       // (0+1)*(0+1) after ow <= 0
             end
 
-            // Ping-pong: switch after a command that wrote FB (INPUT, main-path
+            // [8] Ping-pong: switch after a command that wrote FB (INPUT, main-path
             // RUN, OUTPUT). Delayed one cycle so the last registered write lands first.
             toggle_pending <= (cstate == IN_FEATURE && nstate == IDLE) ||
                               (cstate == RUN    && nstate == IDLE && !cfg_is_skip) ||
                               (cstate == OUTPUT && nstate == IDLE && !cfg_is_skip);
             if (toggle_pending) is_fmem0_in <= ~is_fmem0_in;
 
-            // Core result write (registered: aligns with out_data on next posedge)
+            // [8] Core result write (registered: aligns with out_data on next posedge)
             core_wr      <= (cstate == RUN) && out_enable;
             core_wr_skip <= cfg_is_skip;
             core_wr_addr <= cnt_output[BRAM_FEATRE_CAPACITY-1:0];
 
-            // Issue sequencer
+            // [3] Issue sequencer, [7] core input timing
             in_en_q <= issue;
             is_zero <= issue && mac_enable && in_pad;
-            // [5][6] counters and feature-address registers load their next-state values
+            // [8] counters and feature-address registers load their next-state values
             r_kx <= kx_n; r_ky <= ky_n; r_ic <= ic_n; r_ox <= ox_n; r_oy <= oy_n;
             ch_base <= ch_base_n; oys_w <= oys_w_n; ky_w <= ky_w_n;
             feat_addr_q <= feat_addr_mac_n;
@@ -429,7 +435,7 @@ module controller #(
                 end
             end
 
-            // Output stream stages
+            // [6] Output stream stages
             if (cstate != OUTPUT) begin
                 out_stage <= 2'd0; out_ptr <= '0;
             end else begin
@@ -437,6 +443,7 @@ module controller #(
                 if (out_load_p) out_ptr <= out_ptr + 1'b1;
             end
 
+            // [5] Counters: 0 outside own state, +1 per handshake / issue / out_enable
             cnt_feature    <= cstate != IN_FEATURE ? 0 : cnt_feature + (hk_feature_p ? 1 : 0);
             cnt_kernel     <= cstate != IN_KERNEL  ? 0 : cnt_kernel  + (hk_kernel_p  ? 1 : 0);
             cnt_bias       <= cstate != IN_BIAS    ? 0 : cnt_bias    + (hk_bias_p    ? 1 : 0);
