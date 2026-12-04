@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<session version="1.0">
+<refactoring comment="Rename resource &apos;application/src/dummy/img.h&apos; to &apos;ref_IO.h&apos;" description="Rename resource &apos;img.h&apos;" flags="7" id="org.eclipse.ltk.core.refactoring.rename.resource" input="src/dummy/img.h" name="ref_IO.h" stamp="1796281410792" updateReferences="true"/>
+</session>

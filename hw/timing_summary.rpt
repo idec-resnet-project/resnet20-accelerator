@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
-| Date         : Thu Dec  3 01:03:32 2026
+| Date         : Fri Dec  4 10:11:13 2026
 | Host         : dongtan76 running 64-bit major release  (build 9200)
 | Command      : report_timing_summary -file C:/Users/idec/Desktop/chohyunkeon/github/resnet20-accelerator/hw/timing_summary.rpt
 | Design       : block_design_wrapper
@@ -136,7 +136,7 @@ Table of Contents
 
     WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
     -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-      1.777        0.000                      0                20351        0.026        0.000                      0                20351        8.750        0.000                       0                  7856  
+      0.949        0.000                      0                20353        0.021        0.000                      0                20353        8.750        0.000                       0                  7856  
 
 
 All user specified timing constraints are met.
@@ -159,7 +159,7 @@ clk_fpga_0  {0.000 10.000}     20.000          50.000
 
 Clock             WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
 -----             -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------     --------     --------  ----------------------  --------------------  
-clk_fpga_0          1.777        0.000                      0                19578        0.026        0.000                      0                19578        8.750        0.000                       0                  7856  
+clk_fpga_0          0.949        0.000                      0                19580        0.021        0.000                      0                19580        8.750        0.000                       0                  7856  
 
 
 ------------------------------------------------------------------------------------------------
@@ -178,7 +178,7 @@ From Clock    To Clock          WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS
 
 Path Group         From Clock         To Clock               WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints  
 ----------         ----------         --------               -------      -------  ---------------------  -------------------      -------      -------  ---------------------  -------------------  
-**async_default**  clk_fpga_0         clk_fpga_0               8.546        0.000                      0                  773        0.605        0.000                      0                  773  
+**async_default**  clk_fpga_0         clk_fpga_0               7.717        0.000                      0                  773        0.639        0.000                      0                  773  
 
 
 ------------------------------------------------------------------------------------------------
@@ -191,27 +191,27 @@ Path Group         From Clock         To Clock               WNS(ns)      TNS(ns
 From Clock:  clk_fpga_0
   To Clock:  clk_fpga_0
 
-Setup :            0  Failing Endpoints,  Worst Slack        1.777ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.026ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        0.949ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.021ns,  Total Violation        0.000ns
 PW    :            0  Failing Endpoints,  Worst Slack        8.750ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             1.777ns  (required time - arrival time)
-  Source:                 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_kw_reg[1]/C
+Slack (MET) :             0.949ns  (required time - arrival time)
+  Source:                 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_kw_reg[2]/C
                             (rising edge-triggered cell FDCE clocked by clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
-  Destination:            block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[4]/D
+  Destination:            block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[3]/D
                             (rising edge-triggered cell FDCE clocked by clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
   Path Group:             clk_fpga_0
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            20.000ns  (clk_fpga_0 rise@20.000ns - clk_fpga_0 rise@0.000ns)
-  Data Path Delay:        17.818ns  (logic 11.700ns (65.664%)  route 6.118ns (34.336%))
-  Logic Levels:           12  (CARRY4=5 DSP48E1=2 LUT3=1 LUT5=1 LUT6=3)
-  Clock Path Skew:        -0.134ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    2.664ns = ( 22.664 - 20.000 ) 
-    Source Clock Delay      (SCD):    3.028ns
+  Data Path Delay:        18.718ns  (logic 11.799ns (63.036%)  route 6.919ns (36.964%))
+  Logic Levels:           13  (CARRY4=5 DSP48E1=2 LUT3=1 LUT4=1 LUT5=1 LUT6=3)
+  Clock Path Skew:        -0.063ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.757ns = ( 22.757 - 20.000 ) 
+    Source Clock Delay      (SCD):    3.049ns
     Clock Pessimism Removal (CPR):    0.230ns
   Clock Uncertainty:      0.302ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
@@ -226,43 +226,45 @@ Slack (MET) :             1.777ns  (required time - arrival time)
     PS7_X0Y0             PS7                          0.000     0.000 r  block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           1.193     1.193    block_design_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101     1.294 r  block_design_i/processing_system7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7857, routed)        1.734     3.028    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/s_axi_aclk
-    SLICE_X29Y29         FDCE                                         r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_kw_reg[1]/C
+                         net (fo=7857, routed)        1.755     3.049    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X17Y7          FDCE                                         r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_kw_reg[2]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X29Y29         FDCE (Prop_fdce_C_Q)         0.456     3.484 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_kw_reg[1]/Q
-                         net (fo=32, routed)          1.033     4.517    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_kw_reg_n_0_[1]
-    SLICE_X29Y28         LUT3 (Prop_lut3_I1_O)        0.150     4.667 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_i_3/O
-                         net (fo=2, routed)           0.817     5.484    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_i_3_n_0
-    SLICE_X29Y29         LUT6 (Prop_lut6_I0_O)        0.332     5.816 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_i_6/O
-                         net (fo=1, routed)           0.000     5.816    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_i_6_n_0
-    SLICE_X29Y29         CARRY4 (Prop_carry4_S[0]_O[2])
-                                                      0.547     6.363 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0/O[2]
-                         net (fo=4, routed)           0.474     6.837    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_n_5
-    SLICE_X30Y29         LUT5 (Prop_lut5_I3_O)        0.295     7.132 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__0_i_1/O
-                         net (fo=1, routed)           0.327     7.459    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__0_i_1_n_0
-    SLICE_X28Y29         CARRY4 (Prop_carry4_DI[1]_CO[3])
-                                                      0.714     8.173 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__0/CO[3]
-                         net (fo=1, routed)           0.000     8.173    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__0_n_0
-    SLICE_X28Y30         CARRY4 (Prop_carry4_CI_O[1])
-                                                      0.334     8.507 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__1/O[1]
-                         net (fo=2, routed)           0.944     9.451    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__1_n_6
-    DSP48_X2Y12          DSP48E1 (Prop_dsp48e1_B[12]_P[20])
-                                                      3.835    13.286 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/P[20]
-                         net (fo=1, routed)           0.862    14.148    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1_n_85
-    DSP48_X2Y13          DSP48E1 (Prop_dsp48e1_A[20]_P[16])
-                                                      3.841    17.989 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel/P[16]
-                         net (fo=1, routed)           1.094    19.083    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel_n_89
-    SLICE_X36Y32         LUT6 (Prop_lut6_I0_O)        0.124    19.207 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/i__carry__0_i_3/O
-                         net (fo=1, routed)           0.000    19.207    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/i__carry__0_i_3_n_0
-    SLICE_X36Y32         CARRY4 (Prop_carry4_S[1]_CO[3])
-                                                      0.533    19.740 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate2_inferred__0/i__carry__0/CO[3]
-                         net (fo=1, routed)           0.000    19.740    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate2_inferred__0/i__carry__0_n_0
-    SLICE_X36Y33         CARRY4 (Prop_carry4_CI_CO[2])
-                                                      0.229    19.969 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate2_inferred__0/i__carry__1/CO[2]
-                         net (fo=2, routed)           0.567    20.536    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate21_out
-    SLICE_X39Y31         LUT6 (Prop_lut6_I1_O)        0.310    20.846 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate[4]_i_1/O
-                         net (fo=1, routed)           0.000    20.846    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate[4]
-    SLICE_X39Y31         FDCE                                         r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[4]/D
+    SLICE_X17Y7          FDCE (Prop_fdce_C_Q)         0.456     3.505 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_kw_reg[2]/Q
+                         net (fo=26, routed)          0.899     4.404    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_kw_reg_n_0_[2]
+    SLICE_X16Y5          LUT3 (Prop_lut3_I2_O)        0.150     4.554 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_i_3/O
+                         net (fo=2, routed)           0.816     5.370    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_i_3_n_0
+    SLICE_X16Y6          LUT6 (Prop_lut6_I0_O)        0.355     5.725 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_i_6/O
+                         net (fo=1, routed)           0.000     5.725    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_i_6_n_0
+    SLICE_X16Y6          CARRY4 (Prop_carry4_S[0]_O[2])
+                                                      0.544     6.269 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0/O[2]
+                         net (fo=4, routed)           0.972     7.241    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__0_carry__0_n_5
+    SLICE_X17Y8          LUT5 (Prop_lut5_I3_O)        0.329     7.570 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__0_i_2/O
+                         net (fo=1, routed)           0.336     7.906    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__0_i_2_n_0
+    SLICE_X16Y8          CARRY4 (Prop_carry4_DI[0]_CO[3])
+                                                      0.758     8.664 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__0/CO[3]
+                         net (fo=1, routed)           0.000     8.664    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__0_n_0
+    SLICE_X16Y9          CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.219     8.883 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__1/O[0]
+                         net (fo=2, routed)           0.856     9.739    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel2__46_carry__1_n_7
+    DSP48_X0Y3           DSP48E1 (Prop_dsp48e1_B[11]_P[20])
+                                                      3.827    13.566 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/P[20]
+                         net (fo=1, routed)           0.861    14.427    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1_n_85
+    DSP48_X0Y2           DSP48E1 (Prop_dsp48e1_A[20]_P[16])
+                                                      3.841    18.268 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel/P[16]
+                         net (fo=1, routed)           1.218    19.485    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel_n_89
+    SLICE_X12Y5          LUT6 (Prop_lut6_I1_O)        0.124    19.609 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/i__carry__0_i_3/O
+                         net (fo=1, routed)           0.000    19.609    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/i__carry__0_i_3_n_0
+    SLICE_X12Y5          CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533    20.142 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate2_inferred__0/i__carry__0/CO[3]
+                         net (fo=1, routed)           0.000    20.142    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate2_inferred__0/i__carry__0_n_0
+    SLICE_X12Y6          CARRY4 (Prop_carry4_CI_CO[2])
+                                                      0.229    20.371 f  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate2_inferred__0/i__carry__1/CO[2]
+                         net (fo=2, routed)           0.345    20.717    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate21_out
+    SLICE_X11Y6          LUT4 (Prop_lut4_I3_O)        0.310    21.027 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate[3]_i_2/O
+                         net (fo=1, routed)           0.616    21.643    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate[3]_i_2_n_0
+    SLICE_X13Y11         LUT6 (Prop_lut6_I0_O)        0.124    21.767 r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate[3]_i_1/O
+                         net (fo=1, routed)           0.000    21.767    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate[3]
+    SLICE_X13Y11         FDCE                                         r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[3]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_fpga_0 rise edge)
@@ -270,16 +272,16 @@ Slack (MET) :             1.777ns  (required time - arrival time)
     PS7_X0Y0             PS7                          0.000    20.000 r  block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           1.088    21.088    block_design_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    21.179 r  block_design_i/processing_system7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7857, routed)        1.485    22.664    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/s_axi_aclk
-    SLICE_X39Y31         FDCE                                         r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[4]/C
-                         clock pessimism              0.230    22.894    
-                         clock uncertainty           -0.302    22.592    
-    SLICE_X39Y31         FDCE (Setup_fdce_C_D)        0.031    22.623    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[4]
+                         net (fo=7857, routed)        1.577    22.757    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X13Y11         FDCE                                         r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[3]/C
+                         clock pessimism              0.230    22.986    
+                         clock uncertainty           -0.302    22.684    
+    SLICE_X13Y11         FDCE (Setup_fdce_C_D)        0.032    22.716    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[3]
   -------------------------------------------------------------------
-                         required time                         22.623    
-                         arrival time                         -20.846    
+                         required time                         22.716    
+                         arrival time                         -21.767    
   -------------------------------------------------------------------
-                         slack                                  1.777    
+                         slack                                  0.949    
 
 
 
@@ -287,20 +289,20 @@ Slack (MET) :             1.777ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.026ns  (arrival time - required time)
-  Source:                 block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/S_AXI_AADDR_Q_reg[22]/C
+Slack (MET) :             0.021ns  (arrival time - required time)
+  Source:                 block_design_i/axi_dma_2/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_ADDR_CNTL/sig_next_addr_reg_reg[20]/C
                             (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
-  Destination:            block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/next_mi_addr_reg[22]/D
+  Destination:            block_design_i/axi_mem_intercon/s02_couplers/auto_us/inst/gen_upsizer.gen_full_upsizer.axi_upsizer_inst/si_register_slice_inst/ar.ar_pipe/m_payload_i_reg[20]/D
                             (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
   Path Group:             clk_fpga_0
   Path Type:              Hold (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk_fpga_0 rise@0.000ns - clk_fpga_0 rise@0.000ns)
-  Data Path Delay:        0.413ns  (logic 0.251ns (60.813%)  route 0.162ns (39.187%))
-  Logic Levels:           2  (CARRY4=1 LUT5=1)
-  Clock Path Skew:        0.252ns (DCD - SCD - CPR)
-    Destination Clock Delay (DCD):    1.210ns
-    Source Clock Delay      (SCD):    0.928ns
-    Clock Pessimism Removal (CPR):    0.030ns
+  Data Path Delay:        0.306ns  (logic 0.148ns (48.366%)  route 0.158ns (51.634%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.266ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    1.195ns
+    Source Clock Delay      (SCD):    0.894ns
+    Clock Pessimism Removal (CPR):    0.035ns
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
@@ -309,17 +311,12 @@ Slack (MET) :             0.026ns  (arrival time - required time)
     PS7_X0Y0             PS7                          0.000     0.000 r  block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           0.310     0.310    block_design_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026     0.336 r  block_design_i/processing_system7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7857, routed)        0.592     0.928    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/aclk
-    SLICE_X27Y49         FDRE                                         r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/S_AXI_AADDR_Q_reg[22]/C
+                         net (fo=7857, routed)        0.558     0.894    block_design_i/axi_dma_2/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_ADDR_CNTL/m_axi_mm2s_aclk
+    SLICE_X50Y44         FDRE                                         r  block_design_i/axi_dma_2/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_ADDR_CNTL/sig_next_addr_reg_reg[20]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X27Y49         FDRE (Prop_fdre_C_Q)         0.141     1.069 r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/S_AXI_AADDR_Q_reg[22]/Q
-                         net (fo=2, routed)           0.162     1.230    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/S_AXI_AADDR_Q[22]
-    SLICE_X26Y50         LUT5 (Prop_lut5_I4_O)        0.045     1.275 r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/next_mi_addr[23]_i_3/O
-                         net (fo=1, routed)           0.000     1.275    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/next_mi_addr[23]_i_3_n_0
-    SLICE_X26Y50         CARRY4 (Prop_carry4_S[2]_O[2])
-                                                      0.065     1.340 r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/next_mi_addr_reg[23]_i_1/O[2]
-                         net (fo=1, routed)           0.000     1.340    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/p_0_in[22]
-    SLICE_X26Y50         FDRE                                         r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/next_mi_addr_reg[22]/D
+    SLICE_X50Y44         FDRE (Prop_fdre_C_Q)         0.148     1.042 r  block_design_i/axi_dma_2/U0/I_PRMRY_DATAMOVER/GEN_MM2S_FULL.I_MM2S_FULL_WRAPPER/I_ADDR_CNTL/sig_next_addr_reg_reg[20]/Q
+                         net (fo=1, routed)           0.158     1.200    block_design_i/axi_mem_intercon/s02_couplers/auto_us/inst/gen_upsizer.gen_full_upsizer.axi_upsizer_inst/si_register_slice_inst/ar.ar_pipe/D[20]
+    SLICE_X49Y43         FDRE                                         r  block_design_i/axi_mem_intercon/s02_couplers/auto_us/inst/gen_upsizer.gen_full_upsizer.axi_upsizer_inst/si_register_slice_inst/ar.ar_pipe/m_payload_i_reg[20]/D
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_fpga_0 rise edge)
@@ -327,15 +324,15 @@ Slack (MET) :             0.026ns  (arrival time - required time)
     PS7_X0Y0             PS7                          0.000     0.000 r  block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           0.337     0.337    block_design_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029     0.366 r  block_design_i/processing_system7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7857, routed)        0.844     1.210    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/aclk
-    SLICE_X26Y50         FDRE                                         r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/next_mi_addr_reg[22]/C
-                         clock pessimism             -0.030     1.180    
-    SLICE_X26Y50         FDRE (Hold_fdre_C_D)         0.134     1.314    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/next_mi_addr_reg[22]
+                         net (fo=7857, routed)        0.829     1.195    block_design_i/axi_mem_intercon/s02_couplers/auto_us/inst/gen_upsizer.gen_full_upsizer.axi_upsizer_inst/si_register_slice_inst/ar.ar_pipe/out
+    SLICE_X49Y43         FDRE                                         r  block_design_i/axi_mem_intercon/s02_couplers/auto_us/inst/gen_upsizer.gen_full_upsizer.axi_upsizer_inst/si_register_slice_inst/ar.ar_pipe/m_payload_i_reg[20]/C
+                         clock pessimism             -0.035     1.160    
+    SLICE_X49Y43         FDRE (Hold_fdre_C_D)         0.019     1.179    block_design_i/axi_mem_intercon/s02_couplers/auto_us/inst/gen_upsizer.gen_full_upsizer.axi_upsizer_inst/si_register_slice_inst/ar.ar_pipe/m_payload_i_reg[20]
   -------------------------------------------------------------------
-                         required time                         -1.314    
-                         arrival time                           1.340    
+                         required time                         -1.179    
+                         arrival time                           1.200    
   -------------------------------------------------------------------
-                         slack                                  0.026    
+                         slack                                  0.021    
 
 
 
@@ -348,10 +345,10 @@ Waveform(ns):       { 0.000 10.000 }
 Period(ns):         20.000
 Sources:            { block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0] }
 
-Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location      Pin
-Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.944         20.000      17.056     RAMB36_X4Y6   block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0/CLKARDCLK
-Low Pulse Width   Slow    RAMD32/CLK          n/a            1.250         10.000      8.750      SLICE_X14Y34  block_design_i/axi_dma_3/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_0_5/RAMA/CLK
-High Pulse Width  Slow    RAMD32/CLK          n/a            1.250         10.000      8.750      SLICE_X14Y34  block_design_i/axi_dma_3/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_0_5/RAMA/CLK
+Check Type        Corner  Lib Pin             Reference Pin  Required(ns)  Actual(ns)  Slack(ns)  Location     Pin
+Min Period        n/a     RAMB36E1/CLKARDCLK  n/a            2.944         20.000      17.056     RAMB36_X1Y3  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0/CLKARDCLK
+Low Pulse Width   Slow    RAMD32/CLK          n/a            1.250         10.000      8.750      SLICE_X6Y33  block_design_i/axi_dma_3/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_0_5/RAMA/CLK
+High Pulse Width  Slow    RAMD32/CLK          n/a            1.250         10.000      8.750      SLICE_X6Y33  block_design_i/axi_dma_3/U0/I_PRMRY_DATAMOVER/GEN_S2MM_FULL.I_S2MM_FULL_WRAPPER/GEN_ENABLE_INDET_BTT_SF.I_INDET_BTT/I_XD_FIFO/NON_BLK_MEM.I_SYNC_FIFOGEN_FIFO/xpm_fifo_instance.xpm_fifo_sync_inst/xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_0_15_0_5/RAMA/CLK
 
 
 
@@ -360,26 +357,26 @@ Path Group:  **async_default**
 From Clock:  clk_fpga_0
   To Clock:  clk_fpga_0
 
-Setup :            0  Failing Endpoints,  Worst Slack        8.546ns,  Total Violation        0.000ns
-Hold  :            0  Failing Endpoints,  Worst Slack        0.605ns,  Total Violation        0.000ns
+Setup :            0  Failing Endpoints,  Worst Slack        7.717ns,  Total Violation        0.000ns
+Hold  :            0  Failing Endpoints,  Worst Slack        0.639ns,  Total Violation        0.000ns
 ---------------------------------------------------------------------------------------------------
 
 
 Max Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             8.546ns  (required time - arrival time)
+Slack (MET) :             7.717ns  (required time - arrival time)
   Source:                 block_design_i/rst_ps7_0_50M/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/C
                             (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
-  Destination:            block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/to_residual/registered_stream.data_reg[16]/CLR
+  Destination:            block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/rmem_rd_addr_buf_reg[0][4]/CLR
                             (recovery check against rising-edge clock clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
   Path Group:             **async_default**
   Path Type:              Recovery (Max at Slow Process Corner)
   Requirement:            20.000ns  (clk_fpga_0 rise@20.000ns - clk_fpga_0 rise@0.000ns)
-  Data Path Delay:        10.451ns  (logic 0.642ns (6.143%)  route 9.809ns (93.857%))
+  Data Path Delay:        11.490ns  (logic 0.580ns (5.048%)  route 10.910ns (94.952%))
   Logic Levels:           1  (LUT1=1)
-  Clock Path Skew:        -0.296ns (DCD - SCD + CPR)
-    Destination Clock Delay (DCD):    2.727ns = ( 22.727 - 20.000 ) 
-    Source Clock Delay      (SCD):    3.138ns
+  Clock Path Skew:        -0.086ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.731ns = ( 22.732 - 20.000 ) 
+    Source Clock Delay      (SCD):    2.932ns
     Clock Pessimism Removal (CPR):    0.115ns
   Clock Uncertainty:      0.302ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
     Total System Jitter     (TSJ):    0.071ns
@@ -394,14 +391,14 @@ Slack (MET) :             8.546ns  (required time - arrival time)
     PS7_X0Y0             PS7                          0.000     0.000 r  block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           1.193     1.193    block_design_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.101     1.294 r  block_design_i/processing_system7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7857, routed)        1.844     3.138    block_design_i/rst_ps7_0_50M/U0/slowest_sync_clk
-    SLICE_X32Y104        FDRE                                         r  block_design_i/rst_ps7_0_50M/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/C
+                         net (fo=7857, routed)        1.638     2.932    block_design_i/rst_ps7_0_50M/U0/slowest_sync_clk
+    SLICE_X33Y71         FDRE                                         r  block_design_i/rst_ps7_0_50M/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X32Y104        FDRE (Prop_fdre_C_Q)         0.518     3.656 r  block_design_i/rst_ps7_0_50M/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/Q
-                         net (fo=49, routed)          3.554     7.210    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_gap/s_axi_aresetn
-    SLICE_X52Y61         LUT1 (Prop_lut1_I0_O)        0.124     7.334 f  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_gap/FSM_onehot_wstate[0]_i_1/O
-                         net (fo=710, routed)         6.256    13.589    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/to_residual/registered_stream.valid_reg_0
-    SLICE_X68Y18         FDCE                                         f  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/to_residual/registered_stream.data_reg[16]/CLR
+    SLICE_X33Y71         FDRE (Prop_fdre_C_Q)         0.456     3.388 r  block_design_i/rst_ps7_0_50M/U0/ACTIVE_LOW_PR_OUT_DFF[0].FDRE_PER_N/Q
+                         net (fo=47, routed)          3.737     7.125    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_gap/s_axi_aresetn
+    SLICE_X14Y21         LUT1 (Prop_lut1_I0_O)        0.124     7.249 f  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_gap/FSM_onehot_wstate[0]_i_1/O
+                         net (fo=710, routed)         7.174    14.422    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/rmem_rd_addr_buf_reg[2][6]_0
+    SLICE_X61Y12         FDCE                                         f  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/rmem_rd_addr_buf_reg[0][4]/CLR
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_fpga_0 rise edge)
@@ -409,16 +406,16 @@ Slack (MET) :             8.546ns  (required time - arrival time)
     PS7_X0Y0             PS7                          0.000    20.000 r  block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           1.088    21.088    block_design_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091    21.179 r  block_design_i/processing_system7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7857, routed)        1.548    22.727    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/to_residual/s_axi_aclk
-    SLICE_X68Y18         FDCE                                         r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/to_residual/registered_stream.data_reg[16]/C
-                         clock pessimism              0.115    22.842    
-                         clock uncertainty           -0.302    22.540    
-    SLICE_X68Y18         FDCE (Recov_fdce_C_CLR)     -0.405    22.135    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/to_residual/registered_stream.data_reg[16]
+                         net (fo=7857, routed)        1.552    22.732    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X61Y12         FDCE                                         r  block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/rmem_rd_addr_buf_reg[0][4]/C
+                         clock pessimism              0.115    22.846    
+                         clock uncertainty           -0.302    22.544    
+    SLICE_X61Y12         FDCE (Recov_fdce_C_CLR)     -0.405    22.139    block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/rmem_rd_addr_buf_reg[0][4]
   -------------------------------------------------------------------
-                         required time                         22.135    
-                         arrival time                         -13.589    
+                         required time                         22.139    
+                         arrival time                         -14.422    
   -------------------------------------------------------------------
-                         slack                                  8.546    
+                         slack                                  7.717    
 
 
 
@@ -426,20 +423,20 @@ Slack (MET) :             8.546ns  (required time - arrival time)
 
 Min Delay Paths
 --------------------------------------------------------------------------------------
-Slack (MET) :             0.605ns  (arrival time - required time)
-  Source:                 block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.rst_wr_reg2_inst/arststages_ff_reg[1]/C
-                            (rising edge-triggered cell FDPE clocked by clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
-  Destination:            block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwss.wsts/ram_full_fb_i_reg/CLR
+Slack (MET) :             0.639ns  (arrival time - required time)
+  Source:                 block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.gcc_rst.sckt_wr_rst_cc_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
+  Destination:            block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_reg/CLR
                             (removal check against rising-edge clock clk_fpga_0  {rise@0.000ns fall@10.000ns period=20.000ns})
   Path Group:             **async_default**
   Path Type:              Removal (Min at Fast Process Corner)
   Requirement:            0.000ns  (clk_fpga_0 rise@0.000ns - clk_fpga_0 rise@0.000ns)
-  Data Path Delay:        0.574ns  (logic 0.227ns (39.537%)  route 0.347ns (60.463%))
+  Data Path Delay:        0.588ns  (logic 0.186ns (31.632%)  route 0.402ns (68.368%))
   Logic Levels:           1  (LUT3=1)
-  Clock Path Skew:        0.036ns (DCD - SCD - CPR)
+  Clock Path Skew:        0.016ns (DCD - SCD - CPR)
     Destination Clock Delay (DCD):    1.191ns
-    Source Clock Delay      (SCD):    0.891ns
-    Clock Pessimism Removal (CPR):    0.264ns
+    Source Clock Delay      (SCD):    0.893ns
+    Clock Pessimism Removal (CPR):    0.282ns
 
     Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
   -------------------------------------------------------------------    -------------------
@@ -448,14 +445,14 @@ Slack (MET) :             0.605ns  (arrival time - required time)
     PS7_X0Y0             PS7                          0.000     0.000 r  block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           0.310     0.310    block_design_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026     0.336 r  block_design_i/processing_system7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7857, routed)        0.555     0.891    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.rst_wr_reg2_inst/dest_clk
-    SLICE_X37Y57         FDPE                                         r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.rst_wr_reg2_inst/arststages_ff_reg[1]/C
+                         net (fo=7857, routed)        0.557     0.893    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/clk
+    SLICE_X37Y52         FDRE                                         r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.gcc_rst.sckt_wr_rst_cc_reg[0]/C
   -------------------------------------------------------------------    -------------------
-    SLICE_X37Y57         FDPE (Prop_fdpe_C_Q)         0.128     1.019 f  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.rst_wr_reg2_inst/arststages_ff_reg[1]/Q
-                         net (fo=3, routed)           0.133     1.152    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.rst_wr_reg2
-    SLICE_X37Y56         LUT3 (Prop_lut3_I2_O)        0.099     1.251 f  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/gpregsm1.curr_fwft_state[1]_i_2/O
-                         net (fo=32, routed)          0.214     1.465    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwss.wsts/AR[0]
-    SLICE_X34Y56         FDCE                                         f  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwss.wsts/ram_full_fb_i_reg/CLR
+    SLICE_X37Y52         FDRE (Prop_fdre_C_Q)         0.141     1.034 f  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.gcc_rst.sckt_wr_rst_cc_reg[0]/Q
+                         net (fo=2, routed)           0.168     1.202    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/ngwrdrst.grst.g7serrst.gnsckt_wrst.gcc_rst.sckt_wr_rst_cc[0]
+    SLICE_X37Y52         LUT3 (Prop_lut3_I1_O)        0.045     1.247 f  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/gpregsm1.curr_fwft_state[1]_i_2/O
+                         net (fo=33, routed)          0.234     1.481    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_reg_0
+    SLICE_X38Y52         FDCE                                         f  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_reg/CLR
   -------------------------------------------------------------------    -------------------
 
                          (clock clk_fpga_0 rise edge)
@@ -463,15 +460,15 @@ Slack (MET) :             0.605ns  (arrival time - required time)
     PS7_X0Y0             PS7                          0.000     0.000 r  block_design_i/processing_system7_0/inst/PS7_i/FCLKCLK[0]
                          net (fo=1, routed)           0.337     0.337    block_design_i/processing_system7_0/inst/FCLK_CLK_unbuffered[0]
     BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029     0.366 r  block_design_i/processing_system7_0/inst/buffer_fclk_clk_0.FCLK_CLK_0_BUFG/O
-                         net (fo=7857, routed)        0.825     1.191    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwss.wsts/clk
-    SLICE_X34Y56         FDCE                                         r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwss.wsts/ram_full_fb_i_reg/C
-                         clock pessimism             -0.264     0.927    
-    SLICE_X34Y56         FDCE (Remov_fdce_C_CLR)     -0.067     0.860    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.wr/gwss.wsts/ram_full_fb_i_reg
+                         net (fo=7857, routed)        0.825     1.191    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/clk
+    SLICE_X38Y52         FDCE                                         r  block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_reg/C
+                         clock pessimism             -0.282     0.909    
+    SLICE_X38Y52         FDCE (Remov_fdce_C_CLR)     -0.067     0.842    block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_reg
   -------------------------------------------------------------------
-                         required time                         -0.860    
-                         arrival time                           1.465    
+                         required time                         -0.842    
+                         arrival time                           1.481    
   -------------------------------------------------------------------
-                         slack                                  0.605    
+                         slack                                  0.639    
 
 
 

@@ -1,0 +1,17 @@
+#ifndef __CONFIGURE_H
+#define __CONFIGURE_H
+
+#include <stdint.h>
+
+typedef struct {
+    uint8_t op;
+    uint8_t width;
+    uint8_t height;
+    uint8_t cin;
+    uint8_t cout;
+    uint8_t kernel_size;
+    uint8_t stride;
+    uint8_t padding;
+} resnet20_instruction_t;
+
+#endif

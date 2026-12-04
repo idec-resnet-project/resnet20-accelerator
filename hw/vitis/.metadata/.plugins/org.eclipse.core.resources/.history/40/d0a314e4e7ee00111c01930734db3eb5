@@ -1,0 +1,20 @@
+#include <stdio.h>
+#include "platform.h"
+#include "xil_printf.h"
+
+#include "configure.h"
+#include "dummy/ref_IO.h"
+#include "model/model.h"
+#include "model/resnet20.h"
+
+int rst;
+
+int main()
+{
+    init_platform();
+
+    rst = run_model();
+
+    cleanup_platform();
+    return 0;
+}

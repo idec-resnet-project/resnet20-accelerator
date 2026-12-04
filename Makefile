@@ -1,9 +1,12 @@
 ################################
 # Setup
 ################################
+UART_COM ?= COM3
+
 # PATH
 PATH_TASK ?= $(CURDIR)/utiles
 PATH_LOG ?= $(CURDIR)/hw/log
+XSCT ?= $(or $(wildcard C:/Xilinx/Vitis/2022.2/bin/xsct.bat),xsct.bat)
 
 # Options
 UI ?= batch # batch or gui
@@ -12,54 +15,44 @@ UI ?= batch # batch or gui
 BOARD_FILE ?= fpga/zedboard/board_file/board.xml
 
 ################################
+# clean
+################################
+clean:
+	cmd.exe /d /c call "$(PATH_TASK)/clean.bat"
+
+################################
 # Block design
 ################################
 .PHONY: bd_init bd_clean bd_generate_bitstream
 
-bd_clean:
-ifeq ($(OS),Windows_NT)
-	cmd.exe /d /c call "$(PATH_TASK)/bd_clear.bat"
-else
-	@echo "Skipping bd_clear on this platform."
-endif
-
-bd_init:
-ifeq ($(OS),Windows_NT)
-	cmd.exe /d /c call "$(PATH_TASK)/bd_init.bat"
-else
-	@echo "Skipping bd_init on this platform."
-endif
-
-bd_open: bd_init
+bd_open: 
 	vivado -mode $(UI) -journal "$(PATH_LOG)/bd.jou" -log "$(PATH_LOG)/bd.log" -source "$(PATH_TASK)/bd_create.tcl" -tclargs "$(BOARD_FILE)"
-	${MAKE} bd_clean
+	${MAKE} clean
 
-bd_generate_bitstream: bd_init
+bd_generate_bitstream: 
 	vivado -mode $(UI) -journal "$(PATH_LOG)/bd_gen_bitstrean.jou" -log "$(PATH_LOG)/bd_gen_bitstrean.log" -source $(PATH_TASK)/bd_generate_bitstream.tcl -tclargs "$(BOARD_FILE)"
-	${MAKE} bd_clean
+	${MAKE} clean
 
 ################################
 # Vitis
 ################################
-ifeq ($(OS),Windows_NT)
-XSCT ?= $(or $(wildcard C:/Xilinx/Vitis/2022.2/bin/xsct.bat),xsct.bat)
-else
-XSCT ?= xsct
-endif
 
-.PHONY: vitis_open
+.PHONY: vitis_open vitis_debug vitis_boot
 vitis_open:
-ifeq ($(OS),Windows_NT)
 	cmd.exe /d /c call "$(XSCT)" "$(PATH_TASK)/vitis_open.tcl"
-else
-	"$(XSCT)" "$(PATH_TASK)/vitis_open.tcl"
-endif
+	${MAKE} clean
+
+vitis_boot:
+	cmd.exe /d /c call "$(XSCT)" "$(PATH_TASK)/vitis_boot.tcl"
+	${MAKE} clean
 
 vitis_debug:
-	vitis -mode $(UI) -journal "$(PATH_LOG)/vitis_debug.jou" -log "$(PATH_LOG)/vitis_debug.log" -source "$(PATH_TASK)/vitis_debug.tcl" -tclargs "$(BOARD_FILE)"
-
+	cmd.exe /d /c call "$(PATH_TASK)/uart_open.bat" "$(or $(PORT),$(UART_COM))"
+	cmd.exe /d /c call "$(XSCT)" "$(PATH_TASK)/vitis_debug.tcl"
+	${MAKE} clean
+	
 ################################
 # ALL
 ################################
 
-all_onboard: bd_generate_bitstream
+all: bd_generate_bitstream vitis_boot vitis_debug

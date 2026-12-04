@@ -1,0 +1,8 @@
+#ifndef __MODEL__
+#define __MODEL__
+
+#include "../configure.h"
+
+instruction_t
+
+#endif

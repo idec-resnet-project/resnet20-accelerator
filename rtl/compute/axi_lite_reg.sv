@@ -47,7 +47,7 @@ module axi_lite_reg #(
 //------------------------Parameter----------------------
 localparam
     //register address
-    ADDR_CONFIG 				    = 32'h60000000,
+    ADDR_CONFIG 				    = DEFAULT,
 
     //Write Channel state 
     WRIDLE                  = 2'd0,
