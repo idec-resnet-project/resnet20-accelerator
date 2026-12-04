@@ -17,10 +17,10 @@
         "AXI_LITE_ADDR_WIDTH": [ { "value": "32", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "AXI_LITE_DATA_WIDTH": [ { "value": "32", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "CONFIG_DEFAULT": [ { "value": "0x40000000", "value_src": "user", "resolve_type": "user", "format": "bitString", "usage": "all" } ],
-        "BRAM_FEATRE_CAPACITY": [ { "value": "14", "resolve_type": "user", "format": "long", "usage": "all" } ],
-        "BRAM_KERNEL_CAPACITY": [ { "value": "14", "resolve_type": "user", "format": "long", "usage": "all" } ],
+        "BRAM_FEATRE_CAPACITY": [ { "value": "16", "value_src": "user", "resolve_type": "user", "format": "long", "usage": "all" } ],
+        "BRAM_KERNEL_CAPACITY": [ { "value": "16", "value_src": "user", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "BRAM_BIAS_CAPACITY": [ { "value": "6", "resolve_type": "user", "format": "long", "usage": "all" } ],
-        "ADDR_BITWIDTH": [ { "value": "3", "resolve_type": "user", "format": "long", "usage": "all" } ],
+        "ADDR_BITWIDTH": [ { "value": "6", "value_src": "user", "resolve_type": "user", "format": "long", "usage": "all" } ],
         "Component_Name": [ { "value": "block_design_axi_bottleneck_0_1", "resolve_type": "user", "usage": "all" } ]
       },
       "model_parameters": {
@@ -33,10 +33,10 @@
         "AXI_LITE_ADDR_WIDTH": [ { "value": "32", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "AXI_LITE_DATA_WIDTH": [ { "value": "32", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "CONFIG_DEFAULT": [ { "value": "0x40000000", "resolve_type": "generated", "format": "bitString", "usage": "all" } ],
-        "BRAM_FEATRE_CAPACITY": [ { "value": "14", "resolve_type": "generated", "format": "long", "usage": "all" } ],
-        "BRAM_KERNEL_CAPACITY": [ { "value": "14", "resolve_type": "generated", "format": "long", "usage": "all" } ],
+        "BRAM_FEATRE_CAPACITY": [ { "value": "16", "resolve_type": "generated", "format": "long", "usage": "all" } ],
+        "BRAM_KERNEL_CAPACITY": [ { "value": "16", "resolve_type": "generated", "format": "long", "usage": "all" } ],
         "BRAM_BIAS_CAPACITY": [ { "value": "6", "resolve_type": "generated", "format": "long", "usage": "all" } ],
-        "ADDR_BITWIDTH": [ { "value": "3", "resolve_type": "generated", "format": "long", "usage": "all" } ]
+        "ADDR_BITWIDTH": [ { "value": "6", "resolve_type": "generated", "format": "long", "usage": "all" } ]
       },
       "project_parameters": {
         "ARCHITECTURE": [ { "value": "zynq" } ],

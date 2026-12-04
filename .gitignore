@@ -15,6 +15,7 @@ out/
 *.gen/
 *.sim/
 *.ip_user_files/
+make db_open
 
 *.jou
 *.log

@@ -2787,6 +2787,15 @@
         "xci_path": "ip\\block_design_axi_bottleneck_0_1\\block_design_axi_bottleneck_0_1.xci",
         "inst_hier_path": "axi_bottleneck_0",
         "parameters": {
+          "ADDR_BITWIDTH": {
+            "value": "6"
+          },
+          "BRAM_FEATRE_CAPACITY": {
+            "value": "16"
+          },
+          "BRAM_KERNEL_CAPACITY": {
+            "value": "16"
+          },
           "CONFIG_DEFAULT": {
             "value": "0x40000000"
           }

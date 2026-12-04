@@ -52,8 +52,8 @@
 
 (* X_CORE_INFO = "axi_bottleneck,Vivado 2022.2" *)
 (* CHECK_LICENSE_TYPE = "block_design_axi_bottleneck_0_1,axi_bottleneck,{}" *)
-(* CORE_GENERATION_INFO = "block_design_axi_bottleneck_0_1,axi_bottleneck,{x_ipProduct=Vivado 2022.2,x_ipVendor=xilinx.com,x_ipLibrary=module_ref,x_ipName=axi_bottleneck,x_ipVersion=1.0,x_ipCoreRevision=1,x_ipLanguage=VERILOG,x_ipSimLanguage=MIXED,CONFIG_DATA_BITWIDTH=6,BITWIDTH_MAC_ITERATION=16,BITWIDTH_POOLING_ITERATION=16,BITWIDTH_GAP_ITERATION=16,PARALLEL_PC=1,PARALLEL_PF=1,AXI_LITE_ADDR_WIDTH=32,AXI_LITE_DATA_WIDTH=32,CONFIG_DEFAULT=0x40000000,BRAM_FEATRE_CAPACITY=14,BRAM_KERNEL_CAPACITY=14,BRAM_BIAS_CAPACITY=6,ADDR_\
-BITWIDTH=3}" *)
+(* CORE_GENERATION_INFO = "block_design_axi_bottleneck_0_1,axi_bottleneck,{x_ipProduct=Vivado 2022.2,x_ipVendor=xilinx.com,x_ipLibrary=module_ref,x_ipName=axi_bottleneck,x_ipVersion=1.0,x_ipCoreRevision=1,x_ipLanguage=VERILOG,x_ipSimLanguage=MIXED,CONFIG_DATA_BITWIDTH=6,BITWIDTH_MAC_ITERATION=16,BITWIDTH_POOLING_ITERATION=16,BITWIDTH_GAP_ITERATION=16,PARALLEL_PC=1,PARALLEL_PF=1,AXI_LITE_ADDR_WIDTH=32,AXI_LITE_DATA_WIDTH=32,CONFIG_DEFAULT=0x40000000,BRAM_FEATRE_CAPACITY=16,BRAM_KERNEL_CAPACITY=16,BRAM_BIAS_CAPACITY=6,ADDR_\
+BITWIDTH=6}" *)
 (* IP_DEFINITION_SOURCE = "module_ref" *)
 (* DowngradeIPIdentifiedWarnings = "yes" *)
 module block_design_axi_bottleneck_0_1 (
@@ -192,10 +192,10 @@ output wire m_axis_output_tlast;
     .AXI_LITE_ADDR_WIDTH(32),
     .AXI_LITE_DATA_WIDTH(32),
     .CONFIG_DEFAULT(32'H40000000),
-    .BRAM_FEATRE_CAPACITY(14),
-    .BRAM_KERNEL_CAPACITY(14),
+    .BRAM_FEATRE_CAPACITY(16),
+    .BRAM_KERNEL_CAPACITY(16),
     .BRAM_BIAS_CAPACITY(6),
-    .ADDR_BITWIDTH(3)
+    .ADDR_BITWIDTH(6)
   ) inst (
     .s_axi_aclk(s_axi_aclk),
     .s_axi_aresetn(s_axi_aresetn),

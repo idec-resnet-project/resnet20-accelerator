@@ -190,10 +190,10 @@ output wire m_axis_output_tlast;
     .AXI_LITE_ADDR_WIDTH(32),
     .AXI_LITE_DATA_WIDTH(32),
     .CONFIG_DEFAULT(32'H40000000),
-    .BRAM_FEATRE_CAPACITY(14),
-    .BRAM_KERNEL_CAPACITY(14),
+    .BRAM_FEATRE_CAPACITY(16),
+    .BRAM_KERNEL_CAPACITY(16),
     .BRAM_BIAS_CAPACITY(6),
-    .ADDR_BITWIDTH(3)
+    .ADDR_BITWIDTH(6)
   ) inst (
     .s_axi_aclk(s_axi_aclk),
     .s_axi_aresetn(s_axi_aresetn),
