@@ -1,41 +1,61 @@
-#include <math.h>
-#include <stdio.h>
+#include <stdint.h>
 
 #include "platform.h"
-#include "xil_printf.h"
+#include "xparameters.h"
 #include "xstatus.h"
+#include "xuartps_hw.h"
 
-#include "configure.h"
-#include "dummy/ref_IO.h"
 #include "model/model.h"
-#include "model/resnet20.h"
-#include "utile/SNR.h"
+
+enum {
+    CHANNEL_COUNT = 3,
+    PIXELS_PER_CHANNEL = 32 * 32,
+    IMAGE_BYTES = CHANNEL_COUNT * PIXELS_PER_CHANNEL
+};
+
+static void receive_image(uint8_t image[IMAGE_BYTES])
+{
+    for (int i = 0; i < IMAGE_BYTES; ++i)
+        image[i] = XUartPs_RecvByte(STDIN_BASEADDRESS);
+}
+
+static void normalize_image(const uint8_t image[IMAGE_BYTES], int16_t input[IMAGE_BYTES])
+{
+    static const double mean[CHANNEL_COUNT] = {0.4914, 0.4822, 0.4465};
+    static const double stddev[CHANNEL_COUNT] = {0.2023, 0.1994, 0.2010};
+
+    for (int ch = 0; ch < CHANNEL_COUNT; ++ch) {
+        for (int pixel = 0; pixel < PIXELS_PER_CHANNEL; ++pixel) {
+            int i = ch * PIXELS_PER_CHANNEL + pixel;
+            double scaled = (image[i] / 255.0 - mean[ch]) / stddev[ch] * 1024.0;
+            input[i] = (int16_t)(scaled + (scaled < 0.0 ? -0.5 : 0.5));
+        }
+    }
+}
 
 int main(void)
 {
-    int16_t rst[MODEL_OUTPUT_COUNT];
-    xil_printf("[main] init FPGA platform...\r\n");
+    static uint8_t image[IMAGE_BYTES];
+    static int16_t input[IMAGE_BYTES] __attribute__((aligned(32)));
+    int16_t output[MODEL_OUTPUT_COUNT];
+
     init_platform();
+    XUartPs_SendByte(STDOUT_BASEADDRESS, 's');
 
+    for (;;) {
+        receive_image(image);
+        normalize_image(image, input);
+        if (run_model(input, output) != XST_SUCCESS) {
+            XUartPs_SendByte(STDOUT_BASEADDRESS, 'E');
+            cleanup_platform();
+            return 1;
+        }
 
-    xil_printf("[main] Run Testbench (model: %s)...\r\n", MODEL_NAME);
-    if (run_model(ref_input, rst) != XST_SUCCESS) {
-        puts("FAIL");
-        cleanup_platform();
-        return 1;
+        int predicted = 0;
+        for (int i = 1; i < MODEL_OUTPUT_COUNT; ++i) {
+            if (output[i] > output[predicted])
+                predicted = i;
+        }
+        XUartPs_SendByte(STDOUT_BASEADDRESS, '0' + predicted);
     }
-
-    double snr_db = calculate_snr_db(rst, ref_output);
-    int passed = snr_db >= SNR_PASS_DB;
-    if (isfinite(snr_db)) {
-        int hundredths = (int)(fabs(snr_db) * 100.0 + 0.5);
-        xil_printf("[main] SNR: %s%d.%02d dB\r\n", snr_db < 0.0 ? "-" : "",
-                   hundredths / 100, hundredths % 100);
-    } else {
-        const char *value = isnan(snr_db) ? "NaN" : (snr_db < 0.0 ? "-inf" : "+inf");
-        xil_printf("[main] SNR: %s dB\r\n", value);
-    }
-    xil_printf("[main] result: %s (%d)\r\n", passed ? "PASS" : "FAIL", passed);
-    cleanup_platform();
-    return passed ? 0 : 1;
 }

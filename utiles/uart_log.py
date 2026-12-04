@@ -14,7 +14,7 @@ def main():
     parser.add_argument("--output", type=Path, default="hw/uart.log")
     args = parser.parse_args()
     try:
-        with serial.Serial(args.port, args.baud) as uart, args.output.open("ab", buffering=0) as log:
+        with serial.Serial(args.port, args.baud) as uart, args.output.open("wb", buffering=0) as log:
             print(f"UART ready: {args.port} -> {args.output.resolve()}", flush=True)
             while True:
                 data = uart.read(uart.in_waiting or 1)

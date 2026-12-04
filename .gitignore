@@ -6,10 +6,23 @@ build/
 dist/
 out/
 /.metadata/
+/hw/log/*
+!/hw/log/.gitkeep
+/hw/aie_primitive.json
 # ==============================
 # Vivado
 # ==============================
 .Xil/
+/.gen/
+/.srcs/
+/hw/block_design/hdl/
+/hw/block_design/hw_handoff/
+/hw/block_design/ip/
+/hw/block_design/ipshared/
+/hw/block_design/sim/
+/hw/block_design/synth/
+/hw/block_design/block_design_ooc.xdc
+/hw/block_design/block_design.bxml
 *.cache/
 *.runs/
 *.gen/
@@ -23,6 +36,8 @@ make db_open
 *.bit
 *.ltx
 *.wdb
+!/hw/block_design.bit
+!/hw/uart.log
 
 # ==============================
 # Simulation
@@ -34,9 +49,17 @@ xsim.dir/
 # ==============================
 # Vitis / Embedded
 # ==============================
+/hw/vitis/.metadata/.lock
+/hw/vitis/.metadata/.plugins/org.eclipse.cdt.core/*.pdom
+/hw/vitis/.metadata/.plugins/org.eclipse.core.resources/.history/
+/hw/vitis/.analytics
+/hw/vitis/RemoteSystemsTempFiles/
+/hw/vitis/platform/.log/
+/hw/vitis/platform/logs/
 Debug/
 Release/
 *.elf
+!/hw/vitis/platform/zynq_fsbl/fsbl.elf
 *.map
 *.o
 
