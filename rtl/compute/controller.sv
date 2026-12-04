@@ -1,32 +1,42 @@
-// Jihye independent Controller v0.7-S2 (registered feature read address; cycle-equivalent to v0.7-S1)
-//   S2: feature read address (ix, in_pad, ch_base+row_w+ix) is computed from the sequencer's
-//       next-state values and registered on the same negedge as the counters (feat_addr_q).
-//       The negedge->posedge half-cycle path to the FB address pins is now register -> 2 muxes.
-//       Address arithmetic moves to a full-cycle negedge->negedge path.
-//       Assumes cfg_stride / cfg_padding / fw / c_w are stable while RUN (set in IDLE/DECODE).
-//       Synthesis @50 MHz before S2: WNS -2.182 ns, 208 failing endpoints (all FB0/FB1 ADDRB).
-// Jihye independent Controller v0.7-S1 (multiplier-free read addressing; cycle-equivalent to v0.6)
-//   S1: (a) feature/kernel/residual read addresses built from incremental base registers
-//           (adders only) instead of 2~3 chained multipliers on the negedge->posedge half-cycle path
-//       (b) len_* / mac_iteration / gap_iteration registered at DECODE from next-cycle sizes
-//           (multipliers move to full-cycle register-to-register paths, evaluated once per command)
-//       Port list, FSM, ping-pong and all output values are unchanged.
-// Jihye independent Controller v0.6 (top/core contract @ hyunkeon 80c5964: is_zero, is_skip_connection, residual_data)
-//   v0.5 (verified: conv1x1 SNR 54.61 dB on b79596c) +
-//          (5) padding: is_zero asserted with the in_enable of an out-of-map tap (top feeds 0)
-//          (6) residual: shortcut read from RB (rmem_rd_addr) on the same issue as the last MAC tap,
-//              core latches residual_data with mac_last_input -> no extra shortcut slot
-//   v0.4 + (1) convolution read addressing (nested counters kx->ky->ic->ox->oy->oc)
-//          (2) input-side BRAM read latency alignment (in_enable delayed 1 cycle)
-//          (3) bias read address = oc
-//          (4) port/ping-pong contract of top_bottleneck @ hyunkeon b79596c
-//              (is_feature_in, output_init_flag, write->FB[is], read->FB[~is])
-// Memory layout (dense, same as DMA stream order):
-//   feature [ic][y][x]  addr = (ic*W + y)*W + x
-//   kernel  [oc][ic][ky][kx]
+// =============================================================================
+// controller.sv  -  ResNet-20 accelerator controller (Jihye, v0.5 final)
+// Branch: feat/memory-jihye-1.0.0
+//
+// Role
+//   Takes one 32-bit config command (PS -> axi_lite_reg) and drives the control
+//   signals and BRAM addresses for that layer. It never touches data; the data
+//   MUX is in top_bottleneck.sv.
+//
+// Flow per command
+//   IDLE -> DECODE -> (IN_FEATURE | IN_KERNEL -> IN_BIAS) -> RUN -> (OUTPUT) -> IDLE
+//
+// Code map
+//   [1] Ports, state / response encoding
+//   [2] DECODE  : sizes and lengths, computed once per command (all multipliers are here)
+//   [3] DMA in  : ready = current state, handshakes counted (TLAST unused: end = count == len)
+//   [4] DMA out : result stream, BRAM read address runs one word ahead
+//   [5] RUN     : 6 nested counters kx -> ky -> ic -> ox -> oy -> oc, one issue per cycle
+//   [6] Address : incremental read addresses (adders only); feature address registered
+//   [7] BRAM    : write/read enables, ping-pong (write FB[is], core reads FB[~is])
+//   [8] FSM     : response, next state, registers
+//
+// Memory layout (dense, same order as the DMA stream)
+//   feature [ic][y][x]  addr = (ic*W + y)*W + x   (no gaps between maps)
+//   kernel  [oc][ic][ky][kx]                       (max 36,864 words, 32K + 4K in buffer.v)
 //   bias    [oc]
 //   result  [oc][y][x]  (core output order)
-// TODO: pooling schedule.
+//
+// Timing (50 MHz, OOC place & route: WNS +0.220 ns)
+//   - Registers here are negedge, BRAM/core are posedge -> controller -> BRAM
+//     is a half-cycle (10 ns) path. The feature read address is computed from the
+//     counters' next-state values and registered (feat_addr_q), so only
+//     register -> mux -> BRAM is left on that path.
+//   - Remaining worst path: DECODE length multiply (len_kernel).
+//
+// Verified: ResNet-20 full TB SNR 52.40 dB (core team conv_top), stepbystep 4/4 PASS
+// History : Notion "Jihye's Controller" (v0.1 ~ v0.5)
+// TODO    : pooling schedule
+// =============================================================================
 module controller #(
     parameter integer CONFIG_BITWIDTH            = 32,
     parameter integer CONFIG_DATA_BITWIDTH       = 6,
@@ -75,6 +85,7 @@ module controller #(
     output wire rmem_wr_enable,
     output wire [BRAM_FEATRE_CAPACITY-1:0] rmem_wr_addr, rmem_rd_addr
 );
+    // [1] One-hot states and cfg_response codes
     localparam [7:0] IDLE = 8'h01, DECODE = 8'h02,
         IN_FEATURE = 8'h04, IN_KERNEL = 8'h08,
         IN_BIAS = 8'h10, RUN = 8'h20, OUTPUT = 8'h40, ERROR = 8'h80;
@@ -91,9 +102,9 @@ module controller #(
     wire [5:0] conv_ow = ( {26'd0,nw} + (cfg_padding ? 32'd2 : 32'd0) - {26'd0,size_w} ) >> cfg_stride;
 
     // ------------------------------------------------------------------
-    // Sizes the registers take at the end of DECODE (one mux level).
-    // Everything that used to be a product of fw/fc/kw/kc/ow/oc is computed
-    // from these and registered on the same edge as fw..oc themselves.
+    // [2] DECODE: sizes this command will use (one mux level).
+    //     Products of these sizes (lengths, taps, strides) are computed from
+    //     them and registered at the end of DECODE, once per command.
     // ------------------------------------------------------------------
     reg  [5:0] fw_n, fc_n, kw_n, kc_n, ow_n, oc_n;
     always @* begin
@@ -114,7 +125,7 @@ module controller #(
     wire [24:0] gap_count_n     = (ow_n+25'd1)*(ow_n+25'd1);
 
     // ------------------------------------------------------------------
-    // Lengths (registered, valid from the first cycle after DECODE)
+    // [2] Lengths (registered, valid from the first cycle after DECODE)
     // ------------------------------------------------------------------
     reg [31:0] cnt_feature, cnt_kernel, cnt_bias, cnt_run, cnt_output, cnt_dma_output;
     // widths: 6-bit size fields -> kernel_count <= 64^4 = 2^24, taps <= 2^18, gap <= 2^12
@@ -129,7 +140,7 @@ module controller #(
     assign gap_iteration     = gap_enable ? gap_count32[BITWIDTH_GAP_ITERATION-1:0] : '0;
 
     // ------------------------------------------------------------------
-    // DMA
+    // [3] DMA input
     // ------------------------------------------------------------------
     assign dma_feature_ready = (cstate == IN_FEATURE);
     assign dma_kernel_ready  = (cstate == IN_KERNEL);
@@ -143,7 +154,7 @@ module controller #(
     reg  hk_feature_p, hk_kernel_p, hk_bias_p, hk_output_p;
     assign is_feature_in = (cstate == IN_FEATURE);
 
-    // Result stream. top_bottleneck registers TDATA (posedge) on
+    // [4] Result stream. top_bottleneck registers TDATA (posedge) on
     // (handshake | output_init_flag) from FB[is_fmem0_in] doutb, so the read
     // address runs one word ahead of the word being presented.
     //   stage 0 : addr 0 issued            (BRAM fetches word 0)
@@ -164,7 +175,7 @@ module controller #(
     wire [BRAM_FEATRE_CAPACITY-1:0] out_rd_addr = out_load ? out_ptr + 1'b1 : out_ptr;
 
     // ------------------------------------------------------------------
-    // RUN issue sequencer (one issue per cycle)
+    // [5] RUN issue sequencer (one issue per cycle)
     //   MAC : for oc, for oy, for ox, { for ic, for ky, for kx : tap } [+ shortcut slot]
     //   else: linear over the feature map
     // ------------------------------------------------------------------
@@ -183,12 +194,12 @@ module controller #(
     wire pix_end   = mac_enable ? tap_end : 1'b1;
     wire all_end   = mac_enable ? (pix_end && c_ox && c_oy && c_oc) : (r_lin == len_feature);
 
-    // Address of the current issue (S1: adders only)
+    // [6] Address of the current issue (adders only)
     //   feature  (ic*W + iy)*W + ix   = ch_base + row_w + ix,  row_w = oys_w + ky_w - pad_w
     //   kernel   oc*taps + tap index  = k_base + k_off           (read order == storage order)
     //   residual (oc*OW + oy)*OW + ox = o_lin                    (+1 per output pixel)
     // Address registers only need the BRAM address width: they are only added/subtracted and
-    // then truncated, so the low AW bits are identical to v0.6's 32-bit products.
+    // then truncated, so the low AW bits equal the full-width products.
     localparam integer AW = (BRAM_KERNEL_CAPACITY > BRAM_FEATRE_CAPACITY) ? BRAM_KERNEL_CAPACITY : BRAM_FEATRE_CAPACITY;
     reg  [6:0]    c_w;                              // W   = fw+1
     reg  [AW-1:0] c_ww, c_sw, c_tap;                // W*W, stride*W, taps per output
@@ -205,8 +216,9 @@ module controller #(
     wire [AW-1:0] kern_addr     = k_base + k_off;
     wire [AW-1:0] out_index     = o_lin;
 
-    // S2: next-state values of the registers the feature address depends on
-    //     (same update rules as the issue sequencer below, which now loads these)
+    // [6] Next-state values of the counters / bases the feature address depends on.
+    //     The issue sequencer loads these every cycle, so the feature address of the
+    //     next issue can be computed here and registered (feat_addr_q).
     reg  [5:0]    kx_n, ky_n, ic_n, ox_n, oy_n;
     reg  [AW-1:0] ch_base_n, oys_w_n, ky_w_n;
     always @* begin
@@ -251,7 +263,7 @@ module controller #(
     assign is_skip_connection = residual_enable;
 
     // ------------------------------------------------------------------
-    // BRAM control
+    // [7] BRAM control
     //   writes (DMA feature or core result) -> FB[is_fmem0_in]
     //   core reads FB[~is_fmem0_in], result DMA reads FB[is_fmem0_in]
     // ------------------------------------------------------------------
@@ -278,7 +290,7 @@ module controller #(
     assign rmem_rd_addr   = out_index[BRAM_FEATRE_CAPACITY-1:0];
 
     // ------------------------------------------------------------------
-    // Response
+    // [8] Response
     // ------------------------------------------------------------------
     always @* begin
         case (cstate)
@@ -291,7 +303,7 @@ module controller #(
     end
 
     // ------------------------------------------------------------------
-    // Next state
+    // [8] Next state
     // ------------------------------------------------------------------
     always @* begin
         nstate = cstate;
@@ -315,7 +327,7 @@ module controller #(
     end
 
     // ------------------------------------------------------------------
-    // Registers (negedge, active-low async reset)
+    // [8] Registers (negedge, active-low async reset)
     // ------------------------------------------------------------------
     always @(negedge clk or negedge nrst) begin
         if (!nrst) begin
@@ -336,7 +348,7 @@ module controller #(
             is_fmem0_in <= 0;
             cnt_feature <= 0; cnt_kernel <= 0; cnt_bias <= 0;
             cnt_run <= 0; cnt_output <= 0; cnt_dma_output <= 0;
-            // values v0.6 produced combinationally from all-zero sizes
+            // reset values = lengths of an all-zero size
             len_feature <= 0; len_kernel <= 0; len_bias <= 0; len_output <= 0;
             tap_count <= 18'd1; gap_count <= 13'd1;
             c_w <= 7'd1; c_ww <= 1; c_sw <= 1; c_tap <= 1;
@@ -361,7 +373,7 @@ module controller #(
                     nw <= gap_enable ? 6'd0 : conv_ow;
                     nc <= size_c;
                 end
-                // S1: lengths and address strides, once per command
+                // [2] lengths and address strides, once per command
                 len_feature <= feature_count_n[23:0] - 1'b1;
                 len_kernel  <= kernel_count_n[23:0]  - 1'b1;
                 len_bias    <= {18'd0, kc_n};             // (kc+1)-1
@@ -375,7 +387,7 @@ module controller #(
             end
             if (cstate == RUN && nstate != RUN && gap_enable) begin
                 ow <= 0;
-                gap_count <= 13'd1;                       // (0+1)*(0+1), as v0.6 after ow <= 0
+                gap_count <= 13'd1;                       // (0+1)*(0+1) after ow <= 0
             end
 
             // Ping-pong: switch after a command that wrote FB (INPUT, main-path
@@ -393,7 +405,7 @@ module controller #(
             // Issue sequencer
             in_en_q <= issue;
             is_zero <= issue && mac_enable && in_pad;
-            // S2: feature-address registers load their next-state values every cycle
+            // [5][6] counters and feature-address registers load their next-state values
             r_kx <= kx_n; r_ky <= ky_n; r_ic <= ic_n; r_ox <= ox_n; r_oy <= oy_n;
             ch_base <= ch_base_n; oys_w <= oys_w_n; ky_w <= ky_w_n;
             feat_addr_q <= feat_addr_mac_n;
