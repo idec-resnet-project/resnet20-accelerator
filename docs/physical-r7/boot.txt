@@ -1,0 +1,19 @@
+FSBL: offset=0x1700 size=0x1f6f4 load=0x0 entry=0x0 checksum=OK
+PL bitstream: offset=0x20e00 size=0x3dbb00 load=0x0 entry=0x0 checksum=OK
+ARM firmware: offset=0x3fc900 size=0x88974 load=0x1001000 entry=0x1001000 checksum=OK
+PASS: BootROM and three partition headers; matched all initialized ELF PT_LOAD bytes (FSBL=101404, firmware=559476) and 4045564 PL bytes.
+XSA/compiled project SHA256 ps7_init.c f2294dae9de58decc66dece05587c07bb2b6209a92eb0d513e677a4b015c7f8e
+XSA/compiled project SHA256 ps7_init.h ed1f7096af410975c2d76dec4ce35614ed0938d9ca239967b815594f895091c4
+BOOT_FSBL_OK {'PCW_SD0_PERIPHERAL_ENABLE': '1', 'PCW_SD0_SD0_IO': 'MIO 40 .. 45', 'PCW_DDR_RAM_HIGHADDR': '0x1FFFFFFF', 'PCW_UIPARAM_DDR_PARTNO': 'MT41J128M16 HA-15E', 'PCW_UART1_UART1_IO': 'MIO 48 .. 49'}
+toy: rows=5 words(feature,kernel,bias,result)=192,276,15,3 weight bytes=582
+resnet20: rows=30 words(feature,kernel,bias,result)=3072,270896,794,10 weight bytes=543380
+PASS: 35 commands, exact signed 16-bit payload lengths, RX before FC, current IOC + idle, alignment, logits/top1/timing; 12 injected failures including stuck reset
+toy: rows=5 words(feature,kernel,bias,result)=192,276,15,3 weight bytes=582
+resnet20: rows=30 words(feature,kernel,bias,result)=3072,270896,794,10 weight bytes=543380
+ARM ELF entry 0x01001000, 566400 file bytes, exact aligned DDR packet payload checked
+0835C69826B40CD97756502D8D09D8ED4C17CAE13C838EA3D2E253A11D15ECA7  BOOT.BIN
+7AC96A1AFA6F1DA61C8383116C8CA2EC3F1F760EA5F12699828A0F43082D428B  fsbl.elf
+D2DF368DD9F3E1A1F1747D42AD6B55C02F6381CA7A0BBCA48BEC152C9DF25DD8  zed.xsa
+BB0A5913C1C439AA9CD0DA32BC7C2C1CEE3F254806F0F14E89C4C56F31AB3279  zed.bit
+336EE2D13E843B5FE55D5797A36FB6688D9E5F06208BB095BC23656DC5773B5B  inference.elf
+E8AAC39D2094A0B8F663539C17ABBBBBA2CC97F5A1C8919B8EC3C5B44D47B3D8  ps7_init.tcl

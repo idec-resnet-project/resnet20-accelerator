@@ -1,0 +1,6 @@
+toy: rows=5 words(feature,kernel,bias,result)=192,276,15,3 weight bytes=582
+resnet20: rows=30 words(feature,kernel,bias,result)=3072,270896,794,10 weight bytes=543380
+PASS: 35 commands, exact signed 16-bit payload lengths, RX before FC, current IOC + idle, alignment, logits/top1/timing; 12 injected failures including stuck reset
+toy: rows=5 words(feature,kernel,bias,result)=192,276,15,3 weight bytes=582
+resnet20: rows=30 words(feature,kernel,bias,result)=3072,270896,794,10 weight bytes=543380
+ARM ELF entry 0x01001000, 566400 file bytes, exact aligned DDR packet payload checked

@@ -1,9 +1,3 @@
-../libs/model_contract_pkg.sv
-../libs/models/resnet20/model_pkg.sv
-../libs/rtl/mac.v
-../libs/rtl/residual.v
-../libs/rtl/relu.v
-../libs/rtl/pooling.v
-../libs/rtl/general_average_pooling.v
-../libs/rtl/core.v
-tb_core.sv
+-Itb/tb_core/include
+-f rtl/profile.f
+tb/tb_core/tb_core.sv

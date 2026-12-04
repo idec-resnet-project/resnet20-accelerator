@@ -1,5 +1,7 @@
+// 모델 추론용 UVM 환경을 실제 AXI 병목 블록에 연결하는 최상위 테스트벤치다.
 module tb_axi_bottleneck;
-    localparam int OUTPUT_FRAC_BITS = 10;
+    import "DPI-C" function real c_timer();
+    
     import uvm_pkg::*;
     import model_contract_pkg::*;
     import tb_axi_bottleneck_pkg::*;
@@ -10,13 +12,14 @@ module tb_axi_bottleneck;
     // --------------------------------
     logic clk = 0;
     wire nrst;
-    always #1 clk = ~clk;
+    always #10 clk = ~clk;
 
     assign nrst = !ctrl.reset_request;
 
     // --------------------------------
     // Bus interfaces
     // --------------------------------
+    // 레지스터 설정·상태 조회는 AXI-Lite가 맡고, 특징값·커널·바이어스 입력과 결과 출력은 개별 스트림으로 나눈다.
     axi_lite_if ctrl         (clk, nrst);
     axis_if     feature_axis (clk, nrst);
     axis_if     kernel_axis  (clk, nrst);
@@ -32,8 +35,23 @@ module tb_axi_bottleneck;
     // DUT port map
     // --------------------------------
     // Select the DUT here. The dummy initializes its model backend internally.
-    // axi_bottleneck_dummy #(.OUTPUT_FRAC_BITS(OUTPUT_FRAC_BITS)) dut (
-    axi_bottleneck dut (
+    // axi_bottleneck_dummy dut (
+    axi_bottleneck 
+    #(
+        .CONFIG_DATA_BITWIDTH      (6),
+        .BITWIDTH_MAC_ITERATION     (16),
+        .BITWIDTH_POOLING_ITERATION (16),
+        .BITWIDTH_GAP_ITERATION     (16),
+        .PARALLEL_PC                (1),
+        .PARALLEL_PF                (1),
+        .AXI_LITE_ADDR_WIDTH        (32),
+        .AXI_LITE_DATA_WIDTH        (32),
+        .CONFIG_DEFAULT             ('0),
+        .BRAM_FEATRE_CAPACITY       (16),
+        .BRAM_KERNEL_CAPACITY       (16),
+        .BRAM_BIAS_CAPACITY         (6),
+        .ADDR_BITWIDTH               (6)
+    ) dut (
         .s_axi_aclk            (clk),
         .s_axi_aresetn         (nrst),
 
@@ -100,11 +118,13 @@ module tb_axi_bottleneck;
         model_run_config cfg;
         string tb_dir;
 
-        if (OUTPUT_FRAC_BITS < 0 || OUTPUT_FRAC_BITS > 15)
-            $fatal(1, "OUTPUT_FRAC_BITS must be between 0 and 15");
+        // 모델 데이터 경로에서 실행 구성을 만들고 상태 레지스터를 매 클록 대신 256주기 간격으로 조회하도록 설정한다.
         if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
-        cfg = build_model_config(model_data_dir(tb_dir), OUTPUT_FRAC_BITS);
+        cfg = build_model_config(model_data_dir(tb_dir));
+        cfg.clock_period_ns = 20;
+        cfg.status_poll_gap_cycles = 256;
 
+        // UVM 에이전트는 이 인터페이스로 DUT를 구동·관측한다. 스코어보드는 전송 수와 TLAST, 결과 로짓의 SNR을 검사한다.
         uvm_config_db#(model_run_config)::set(null, "uvm_test_top", "run_cfg", cfg);
         uvm_config_db#(virtual axi_lite_if)::set(null, "uvm_test_top.env.ctrl*", "vif", ctrl);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.feature*", "vif", feature_axis);
@@ -118,7 +138,22 @@ module tb_axi_bottleneck;
     // Watchdog and model cleanup
     // --------------------------------
     initial begin
-        #100000ms;
+        int log_stop_triger = 900000000;
+        int log_scale       = 10000000;
+        real st, et, eta_s, eta_m, eta_h;
+
+        // 진행률은 기능 판정이 아니다. 정해 둔 시뮬레이션 시간 안에 테스트가 끝나지 않으면 실패한다.
+        st = c_timer();
+        for (int percent = log_scale; percent <= log_stop_triger+1; percent = percent + log_scale) begin
+            #(log_scale * 1ns);
+            
+            et = c_timer();
+            eta_s = (et - st) * (log_stop_triger - percent) / percent / 60;
+
+            $display("[progress] %6.2f%% (%dns) | remain %.1f min (total %.1fmin)", 100.0 * percent / log_stop_triger, percent, eta_s, (et - st)/60);                   $fflush();
+        end
+
+        $display("");  // 타임아웃 메시지는 다음 줄에 출력
         $fatal(1, "Simulation watchdog timed out");
     end
 

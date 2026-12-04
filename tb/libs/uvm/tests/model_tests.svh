@@ -34,6 +34,10 @@
             @(negedge env.ctrl.driver.vif.clk);
             env.ctrl.driver.vif.reset_request = 1;
             repeat (4) @(posedge env.ctrl.driver.vif.clk);
+`ifdef TB_CORE_POST_SYNTHESIS
+            // Xilinx primitives remain under global startup reset for 100 ns.
+            #100ns;
+`endif
             @(negedge env.ctrl.driver.vif.clk);
             env.ctrl.driver.vif.reset_request = 0;
         endtask
@@ -44,13 +48,18 @@
             if (state != 0) test_fatal("RESET", $sformatf("Unexpected status %08h", state));
         endtask
 
-        task run_phase(uvm_phase phase);
-            phase.raise_objection(this);
+        task run_inference();
             reset_dut();
             check_reset();
             seq.start(null);
             if (env.streams[RESULT].monitor.stall_cycles == 0)
                 test_fatal("NO_STALL", "Inference did not exercise result backpressure");
+            env.streams[RESULT].driver.check_result_drain();
+        endtask
+
+        task run_phase(uvm_phase phase);
+            phase.raise_objection(this);
+            run_inference();
             phase.drop_objection(this);
         endtask
         function void final_phase(uvm_phase phase);

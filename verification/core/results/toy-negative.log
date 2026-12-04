@@ -1,0 +1,16 @@
+[ INFO ] toy Q5.10 input_gap=0 output_frac_bits=10
+[ PASS ] schedule addressing and padding
+[ PASS ] bias sampled once and signed ties (2 exact words)
+[ PASS ] MAC saturation (2 exact words)
+[ PASS ] skip timing and residual saturation (2 exact words)
+[ FLOW ] projection (64 words, 233 cycles)
+[ FLOW ] conv_relu (64 words, 1769 cycles)
+[ FLOW ] residual_gap (4 words, 2409 cycles)
+[ FLOW ] fc (3 words, 53 cycles)
+[ PERF ] toy model cycles=4464 (includes configuration, bubbles and drains)
+[ PASS ] toy consumed 582 weight bytes
+[ INFO ] Q5.10 logits: 753 -573 506
+[ PASS ] logit SNR = 59.52 dB (minimum 50.00 dB)
+[46000000] %Fatal: core_scoreboard.svh:147: Assertion failed in tb_core.check_exact_logits.unnamedblk6: Exact logit 0: expected 752, got 753
+%Error: tb/tb_core/include\core_scoreboard.svh:147: Verilog $stop
+Aborting...

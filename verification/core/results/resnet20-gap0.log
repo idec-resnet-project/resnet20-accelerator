@@ -1,0 +1,37 @@
+[ INFO ] resnet20 Q5.10 input_gap=0 output_frac_bits=10
+[ PASS ] schedule addressing and padding
+[ PASS ] bias sampled once and signed ties (2 exact words)
+[ PASS ] MAC saturation (2 exact words)
+[ PASS ] skip timing and residual saturation (2 exact words)
+[ FLOW ] stem (16384 words, 442409 cycles)
+[ FLOW ] layer1.0.conv1 (16384 words, 2359337 cycles)
+[ FLOW ] layer1.0.conv2 (16384 words, 2375721 cycles)
+[ FLOW ] layer1.1.conv1 (16384 words, 2359337 cycles)
+[ FLOW ] layer1.1.conv2 (16384 words, 2375721 cycles)
+[ FLOW ] layer1.2.conv1 (16384 words, 2359337 cycles)
+[ FLOW ] layer1.2.conv2 (16384 words, 2375721 cycles)
+[ FLOW ] layer2.0.projection (8192 words, 131113 cycles)
+[ FLOW ] layer2.0.conv1 (8192 words, 1179689 cycles)
+[ FLOW ] layer2.0.conv2 (8192 words, 2367529 cycles)
+[ FLOW ] layer2.1.conv1 (8192 words, 2359337 cycles)
+[ FLOW ] layer2.1.conv2 (8192 words, 2367529 cycles)
+[ FLOW ] layer2.2.conv1 (8192 words, 2359337 cycles)
+[ FLOW ] layer2.2.conv2 (8192 words, 2367529 cycles)
+[ FLOW ] layer3.0.projection (4096 words, 131113 cycles)
+[ FLOW ] layer3.0.conv1 (4096 words, 1179689 cycles)
+[ FLOW ] layer3.0.conv2 (4096 words, 2363433 cycles)
+[ FLOW ] layer3.1.conv1 (4096 words, 2359337 cycles)
+[ FLOW ] layer3.1.conv2 (4096 words, 2363433 cycles)
+[ FLOW ] layer3.2.conv1 (4096 words, 2359337 cycles)
+[ FLOW ] layer3.2.conv2 (64 words, 2363433 cycles)
+[ FLOW ] fc (10 words, 681 cycles)
+[ PERF ] resnet20 model cycles=40900102 (includes configuration, bubbles and drains)
+[ PASS ] resnet20 consumed 543380 weight bytes
+[ INFO ] Q5.10 logits: -4206 -1441 1780 6336 -1278 -612 -2693 326 565 1232
+[ PASS ] logit SNR = 54.12 dB (minimum 50.00 dB)
+[ PASS ] resnet20 exact logits 10/10
+[ PASS ] ALL TESTS PASSED
+- tb/tb_core\tb_core.sv:153: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.49
+- Verilator: $finish at 409ms; walltime 11.452 s; speed 0.000 s/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 5 MB

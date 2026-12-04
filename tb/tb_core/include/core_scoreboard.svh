@@ -72,14 +72,16 @@
 
     task automatic finish_compare;
         repeat (CORE_PIPELINE_CYCLES + 1) begin
-            @(posedge clk);
+            @(negedge clk);
             in_enable = 0;
         end
+        #1ps; // Let the final negedge observer finish before checking its counters.
         if (received != expected_count || queued != expected_count)
             $fatal(1, "%s: received %0d, scheduled %0d, expected %0d",
                    compare_name, received, queued, expected_count);
         comparing = 0;
-        $display("[ PASS ] %s (%0d words, %0d cycles)", compare_name, received, elapsed);
+        if (check_directed) $display("[ PASS ] %s (%0d exact words)", compare_name, received);
+        else $display("[ FLOW ] %s (%0d words, %0d cycles)", compare_name, received, elapsed);
     endtask
 
     // --------------------------------
@@ -105,7 +107,7 @@
     task automatic check_logit_snr;
         localparam real MIN_SNR_DB = 50.0;
         localparam real OUTPUT_SCALE = 2.0 ** OUTPUT_FRAC_BITS;
-        int fd;
+        int fd, sample;
         real reference, error_value, signal_power, error_power, snr_db;
         string extra;
 
@@ -113,10 +115,11 @@
         if (!fd) $fatal(1, "Cannot open float reference logits");
         signal_power = 0.0;
         error_power = 0.0;
-        for (int i = 0; i < LOGIT_COUNT; i++) begin
+        for (int i = 0; i < logit_count; i++) begin
             if ($fscanf(fd, "%f", reference) != 1)
                 $fatal(1, "Missing or invalid float reference logit %0d", i);
-            error_value = reference - ($itor(int'(feature[i])) / OUTPUT_SCALE);
+            sample = int'(feature[i]);
+            error_value = reference - ($itor(sample) / OUTPUT_SCALE);
             signal_power += reference * reference;
             error_power += error_value * error_value;
         end
@@ -128,8 +131,22 @@
             $display("[ PASS ] logit SNR = inf dB (minimum %.2f dB)", MIN_SNR_DB);
         end else begin
             snr_db = 10.0 * $log10(signal_power / error_power);
-            if (snr_db < MIN_SNR_DB)
+            if (!(snr_db >= MIN_SNR_DB))
                 $fatal(1, "Logit SNR %.2f dB is below %.2f dB", snr_db, MIN_SNR_DB);
             $display("[ PASS ] logit SNR = %.2f dB (minimum %.2f dB)", snr_db, MIN_SNR_DB);
         end
+    endtask
+
+    task automatic check_exact_logits;
+        int fd, want;
+        string extra;
+        fd = $fopen(exact_path, "r");
+        if (!fd) $fatal(1, "Cannot open %s", exact_path);
+        for (int i = 0; i < logit_count; i++) begin
+            if ($fscanf(fd, "%d", want) != 1) $fatal(1, "Missing exact logit %0d", i);
+            if (int'(feature[i]) !== want) $fatal(1, "Exact logit %0d: expected %0d, got %0d", i, want, feature[i]);
+        end
+        if ($fscanf(fd, "%s", extra) == 1) $fatal(1, "Extra exact logits");
+        $fclose(fd);
+        $display("[ PASS ] %s exact logits %0d/%0d", model_name, logit_count, logit_count);
     endtask

@@ -1,0 +1,6 @@
+the_ROM_image:
+{
+    [bootloader] fsbl.elf
+    zed.bit
+    inference.elf
+}

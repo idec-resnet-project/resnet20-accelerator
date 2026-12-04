@@ -1,5 +1,6 @@
 module tb_axi_bottleneck_partial;
-    localparam int OUTPUT_FRAC_BITS = 10;
+    import "DPI-C" function real c_timer();
+
     import uvm_pkg::*;
     import model_contract_pkg::*;
     import tb_axi_bottleneck_pkg::*;
@@ -32,8 +33,23 @@ module tb_axi_bottleneck_partial;
     // DUT port map
     // --------------------------------
     // Select the DUT here. The dummy initializes its model backend internally.
-    // axi_bottleneck_dummy #(.OUTPUT_FRAC_BITS(OUTPUT_FRAC_BITS)) dut (
-    axi_bottleneck dut (
+    // axi_bottleneck_dummy dut (
+    axi_bottleneck 
+    #(
+        .CONFIG_DATA_BITWIDTH      (6),
+        .BITWIDTH_MAC_ITERATION     (16),
+        .BITWIDTH_POOLING_ITERATION (16),
+        .BITWIDTH_GAP_ITERATION     (16),
+        .PARALLEL_PC                (1),
+        .PARALLEL_PF                (1),
+        .AXI_LITE_ADDR_WIDTH        (32),
+        .AXI_LITE_DATA_WIDTH        (32),
+        .CONFIG_DEFAULT             ('0),
+        .BRAM_FEATRE_CAPACITY       (18),
+        .BRAM_KERNEL_CAPACITY       (24),
+        .BRAM_BIAS_CAPACITY         (6),
+        .ADDR_BITWIDTH               (6)
+    ) dut (
         .s_axi_aclk            (clk),
         .s_axi_aresetn         (nrst),
 
@@ -101,7 +117,7 @@ module tb_axi_bottleneck_partial;
         string tb_dir;
 
         if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
-        cfg = build_model_config(model_data_dir(tb_dir), OUTPUT_FRAC_BITS);
+        cfg = build_model_config(model_data_dir(tb_dir));
 
         uvm_config_db#(model_run_config)::set(null, "uvm_test_top", "run_cfg", cfg);
         uvm_config_db#(virtual axi_lite_if)::set(null, "uvm_test_top.env.ctrl*", "vif", ctrl);
@@ -116,7 +132,21 @@ module tb_axi_bottleneck_partial;
     // Watchdog
     // --------------------------------
     initial begin
-        #10000ms;
+        int log_stop_triger = 83000000;
+        int log_scale       = 1000000;
+        real st, et, eta_s, eta_m, eta_h;
+
+        st = c_timer();
+        for (int percent = log_scale; percent <= log_stop_triger+1; percent = percent + log_scale) begin
+            #(log_scale * 1ns);
+            
+            et = c_timer();
+            eta_s = (et - st) * (log_stop_triger - percent) / percent / 60;
+
+            $display("[progress] %6.2f%% (%dns) | remain %.1f min (total %.1fmin)", 100.0 * percent / log_stop_triger, percent, eta_s, (et - st)/60);                   $fflush();
+        end
+
+        $display("");  // 타임아웃 메시지는 다음 줄에 출력
         $fatal(1, "Simulation watchdog timed out");
     end
 

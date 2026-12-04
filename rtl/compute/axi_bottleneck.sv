@@ -1,20 +1,26 @@
+// ============================================================================
+// AXI wrapper: AXI-Lite command/status register + AXI-Stream DMA ports.
+// Port list matches tb/libs/uvm/axi_bottleneck_small_tb.svh (toy TB).
+// ============================================================================
+// AXI-Lite는 명령과 상태를 주고받고, 실제 입력과 결과는 별도의 AXI-Stream으로 전송한다.
 module axi_bottleneck #(
-    // bitwidth 
     localparam integer BITWIDTH                   = 16,
+    parameter integer  CONFIG_DATA_BITWIDTH       = 6,
     parameter integer  BITWIDTH_MAC_ITERATION     = 16,
     parameter integer  BITWIDTH_POOLING_ITERATION = 16,
     parameter integer  BITWIDTH_GAP_ITERATION     = 16,
     // parallelism
     parameter integer  PARALLEL_PC                = 1,
     parameter integer  PARALLEL_PF                = 1,
-    // AXI4-Lite  
+    // AXI4-Lite
     parameter integer  AXI_LITE_ADDR_WIDTH        = 32,
-    parameter integer AXI_LITE_DATA_WIDTH         = 32,
+    parameter integer  AXI_LITE_DATA_WIDTH        = 32,
     parameter [31:0]   CONFIG_DEFAULT             = '0,
     // Buffer address widths. Each RAM stores 2**width words.
-    parameter integer BRAM_FEATRE_CAPACITY        = 14,
-    parameter integer BRAM_KERNEL_CAPACITY        = 16,
-    parameter integer BRAM_BIAS_CAPACITY          = 6
+    parameter integer  BRAM_FEATRE_CAPACITY       = 14,
+    parameter integer  BRAM_KERNEL_CAPACITY       = 16,
+    parameter integer  BRAM_BIAS_CAPACITY         = 6,
+    parameter integer  ADDR_BITWIDTH              = 3
 )(
     input  wire                             s_axi_aclk,
     input  wire                             s_axi_aresetn,
@@ -45,19 +51,16 @@ module axi_bottleneck #(
     input  wire                             s_axis_feature_tvalid,
     input  wire                             s_axis_feature_tlast,
     output wire                             s_axis_feature_tready,
-
     // IDMA kernel
     input  wire [BITWIDTH-1:0]              s_axis_kernel_tdata,
     input  wire                             s_axis_kernel_tvalid,
     input  wire                             s_axis_kernel_tlast,
     output wire                             s_axis_kernel_tready,
-
     // IDMA bias
     input  wire [BITWIDTH-1:0]              s_axis_bias_tdata,
     input  wire                             s_axis_bias_tvalid,
     input  wire                             s_axis_bias_tlast,
     output wire                             s_axis_bias_tready,
-
     // ODMA
     output wire [BITWIDTH-1:0]              m_axis_output_tdata,
     output wire [BITWIDTH/8-1:0]            m_axis_output_tkeep,
@@ -65,23 +68,41 @@ module axi_bottleneck #(
     input  wire                             m_axis_output_tready,
     output wire                             m_axis_output_tlast
 );
-    // ----------------------------------------
-    // DMA control
-    // ----------------------------------------
     assign m_axis_output_tkeep = '1;
 
+    // Reset consumers, including the BRAMs, still sample reset only on the clock edge.
+    // 외부 리셋을 두 번 샘플링한 뒤 레지스터와 연산부에 같은 리셋을 공급한다.
+    (* ASYNC_REG = "TRUE" *) reg [1:0] io_sync = 2'b00;
+    // 리셋 표시는 즉시 내리고 해제만 두 클럭 늦춰야, 정지 중이던 출력이 초기화 전에 다시 보이지 않는다.
+    always @(posedge s_axi_aclk or negedge s_axi_aresetn)
+        if (!s_axi_aresetn) io_sync <= 2'b00;
+        else io_sync <= {io_sync[0], 1'b1};
+    // BRAM 제어에는 비동기 clear가 없는 별도 2단째 FF만 사용한다. 두 경로의 해제 에지는 같다.
+    (* ASYNC_REG = "TRUE", DONT_TOUCH = "TRUE" *) reg rst_n_sync = 1'b0;
+    always @(posedge s_axi_aclk) rst_n_sync <= io_sync[0];
+    wire result_valid;
+    assign m_axis_output_tvalid = io_sync[1] && result_valid;
+    wire feature_ready, kernel_ready, bias_ready;
+    // 해제 직전까지 남은 ready가 실제로 수락하지 않은 입력 전송으로 보이지 않게 한다.
+    assign s_axis_feature_tready = rst_n_sync && feature_ready;
+    assign s_axis_kernel_tready  = rst_n_sync && kernel_ready;
+    assign s_axis_bias_tready    = rst_n_sync && bias_ready;
+
     // ----------------------------------------
-    // axi-lite register
+    // AXI-Lite command / status register
     // ----------------------------------------
     wire [AXI_LITE_DATA_WIDTH-1:0] cfg;
+    wire                           cfg_enable;
+    wire [3:0]                     cfg_response;
 
+    // 명령 쓰기는 cfg와 한 클럭 펄스로 전달하고, 상태 읽기는 컨트롤러의 cfg_response를 돌려준다.
     axi_lite_reg #(
         .AXI_LITE_ADDR_WIDTH (AXI_LITE_ADDR_WIDTH),
         .AXI_LITE_DATA_WIDTH (AXI_LITE_DATA_WIDTH),
         .DEFAULT             (CONFIG_DEFAULT)
     ) u_axi_lite_reg (
         .s_axi_aclk    (s_axi_aclk),
-        .s_axi_aresetn (s_axi_aresetn),
+        .s_axi_aresetn (rst_n_sync),
         .s_axi_awaddr  (s_axi_awaddr),
         .s_axi_awprot  (s_axi_awprot),
         .s_axi_awvalid (s_axi_awvalid),
@@ -101,13 +122,15 @@ module axi_bottleneck #(
         .s_axi_rresp   (s_axi_rresp),
         .s_axi_rvalid  (s_axi_rvalid),
         .s_axi_rready  (s_axi_rready),
-        .cfg_data      (cfg)
+        .cfg_data      (cfg),
+        .cfg_write     (cfg_enable),
+        .cfg_status    (cfg_response)
     );
 
     // ----------------------------------------
     // Top
     // ----------------------------------------
-
+    // feature·kernel·bias는 각각 입력 스트림으로 받고, 결과 스트림은 수신 측 ready에 맞춰 내보낸다.
     top_bottleneck #(
         .BITWIDTH                   (BITWIDTH),
         .CONFIG_BITWIDTH            (AXI_LITE_DATA_WIDTH),
@@ -118,25 +141,30 @@ module axi_bottleneck #(
         .PARALLEL_PF                (PARALLEL_PF),
         .BRAM_FEATRE_CAPACITY       (BRAM_FEATRE_CAPACITY),
         .BRAM_KERNEL_CAPACITY       (BRAM_KERNEL_CAPACITY),
-        .BRAM_BIAS_CAPACITY          (BRAM_BIAS_CAPACITY)
+        .BRAM_BIAS_CAPACITY         (BRAM_BIAS_CAPACITY),
+        .CONFIG_DATA_BITWIDTH       (CONFIG_DATA_BITWIDTH),
+        .ADDR_BITWIDTH              (ADDR_BITWIDTH)
     ) u_top_bottleneck (
         .clk               (s_axi_aclk),
-        .nrst              (s_axi_aresetn),
+        .nrst              (rst_n_sync),
         .cfg               (cfg),
-        .dma_feature_valid (s_axis_feature_tvalid),
-        .dma_feature_ready (s_axis_feature_tready),
+        .cfg_enable        (cfg_enable),
+        .cfg_response      (cfg_response),
+        .end_of_file       (),
+        .dma_feature_valid (rst_n_sync && s_axis_feature_tvalid),
+        .dma_feature_ready (feature_ready),
         .dma_feature_last  (s_axis_feature_tlast),
         .dma_feature_data  (s_axis_feature_tdata),
-        .dma_kernel_valid  (s_axis_kernel_tvalid),
-        .dma_kernel_ready  (s_axis_kernel_tready),
+        .dma_kernel_valid  (rst_n_sync && s_axis_kernel_tvalid),
+        .dma_kernel_ready  (kernel_ready),
         .dma_kernel_last   (s_axis_kernel_tlast),
         .dma_kernel_data   (s_axis_kernel_tdata),
-        .dma_bias_valid    (s_axis_bias_tvalid),
-        .dma_bias_ready    (s_axis_bias_tready),
+        .dma_bias_valid    (rst_n_sync && s_axis_bias_tvalid),
+        .dma_bias_ready    (bias_ready),
         .dma_bias_last     (s_axis_bias_tlast),
         .dma_bias_data     (s_axis_bias_tdata),
-        .dma_result_valid  (m_axis_output_tvalid),
-        .dma_result_ready  (m_axis_output_tready),
+        .dma_result_valid  (result_valid),
+        .dma_result_ready  (io_sync[1] && m_axis_output_tready),
         .dma_result_last   (m_axis_output_tlast),
         .dma_result_data   (m_axis_output_tdata)
     );

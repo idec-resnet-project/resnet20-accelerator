@@ -1,0 +1,5 @@
+input 1 8 8 3 0 0 1 0 0
+projection 192 8 8 3 4 1 2 0 0
+conv_relu 80 8 8 3 4 3 2 1 16
+residual_gap 116 4 4 4 4 3 1 1 128
+fc 66 1 1 4 3 1 1 0 276

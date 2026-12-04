@@ -12,9 +12,9 @@
     // --------------------------------
     // Layer descriptors and tensor buffers
     // --------------------------------
-    layer_t layers[0:LAYER_COUNT-1];
-    string layer_name[0:LAYER_COUNT-1];
-    word_t weights[0:WEIGHT_WORDS-1];
+    layer_t layers[0:29];
+    string layer_name[0:29];
+    word_t weights[0:271689];
     word_t feature[0:MAX_TENSOR_WORDS-1];
     word_t shortcut[0:MAX_TENSOR_WORDS-1];
     int weights_consumed;
@@ -26,10 +26,10 @@
         int fd, lo, hi, offset;
         string name, extra;
         layer_t layer;
-        fd = $fopen({data_dir, "/layers.txt"}, "r");
+        fd = $fopen(manifest_path, "r");
         if (!fd) $fatal(1, "Cannot open model layers.txt");
         offset = 0;
-        for (int i = 0; i < LAYER_COUNT; i++) begin
+        for (int i = 0; i < layer_count; i++) begin
             if ($fscanf(fd, "%s %d %d %d %d %d %d %d %d %d", name, layer.op,
                         layer.width, layer.height, layer.cin, layer.cout, layer.size,
                         layer.stride, layer.pad, layer.weight_base) != 10)
@@ -40,13 +40,13 @@
             layers[i] = layer;
             layer_name[i] = name;
         end
-        if (offset != WEIGHT_WORDS || $fscanf(fd, "%s", extra) == 1)
+        if (offset != weight_words || $fscanf(fd, "%s", extra) == 1)
             $fatal(1, "Layer manifest length or total weight count mismatch");
         $fclose(fd);
 
         fd = $fopen(weight_path, "rb");
         if (!fd) $fatal(1, "Cannot open %s", weight_path);
-        for (int i = 0; i < WEIGHT_WORDS; i++) begin
+        for (int i = 0; i < weight_words; i++) begin
             lo = $fgetc(fd);
             hi = $fgetc(fd);
             if (lo < 0 || hi < 0) $fatal(1, "Truncated weight.bin at word %0d", i);

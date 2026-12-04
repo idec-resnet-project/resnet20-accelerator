@@ -1,0 +1,40 @@
+R7 수정본의 가속기 RTL과 독립 R6 재생기를 사용했다. AXI UVM 성능은 docs/perf.md에 별도로 기록했다.
+[toy]
+commands=5 kernel_words=276 bias_words=15 cycles=4965 output_stalls=6
+raw= 752 -573 506
+hex= 02f0 fdc3 01fa
+SNR=65.20 dB top1=0 reference_top1=0
+R2_EXACT=PASS mismatched_words=0
+
+[resnet20]
+commands=30 kernel_words=270896 bias_words=794 cycles=41248174 output_stalls=20
+raw= -4206 -1441 1780 6336 -1278 -612 -2693 326 565 1232
+hex= ef92 fa5f 06f4 18c0 fb02 fd9c f57b 0146 0235 04d0
+SNR=54.12 dB top1=3 reference_top1=3
+R2_EXACT=PASS mismatched_words=0
+
+[mirror]
+commands=30 kernel_words=270896 bias_words=794 cycles=41248174 output_stalls=20
+raw= -3043 -1727 2335 8268 57 -1167 -2888 469 -2155 -142
+hex= f41d f941 091f 204c 0039 fb71 f4b8 01d5 f795 ff72
+SNR=58.47 dB top1=3 reference_top1=3
+R2_EXACT=PASS mismatched_words=0
+
+EDGE n=1 a=511 b=1 bias=0 expected=0 actual=0 hex=0000
+EDGE n=1 a=512 b=1 bias=0 expected=1 actual=1 hex=0001
+EDGE n=1 a=-511 b=1 bias=0 expected=0 actual=0 hex=0000
+EDGE n=1 a=-512 b=1 bias=0 expected=-1 actual=-1 hex=ffff
+EDGE n=1 a=512 b=1 bias=32767 expected=32767 actual=32767 hex=7fff
+EDGE n=1 a=-512 b=1 bias=-32768 expected=-32768 actual=-32768 hex=8000
+EDGE n=7 a=-32768 b=-32768 bias=0 expected=32767 actual=32767 hex=7fff
+EDGE n=8 a=-32768 b=-32768 bias=0 expected=32767 actual=32767 hex=7fff
+EDGE n=9 a=-32768 b=32767 bias=0 expected=-32768 actual=-32768 hex=8000
+SUMMARY cases=9 mismatches=0
+window 0 expected=32767 actual=32767 hex=7fff
+window 1 expected=-32768 actual=-32768 hex=8000
+window 2 expected=-2 actual=-2 hex=fffe
+window 3 expected=-1 actual=-1 hex=ffff
+window 4 expected=1 actual=1 hex=0001
+window 5 expected=32767 actual=32767 hex=7fff
+window 6 expected=-32768 actual=-32768 hex=8000
+PASS: width=48 output=16 windows=7 taps=196609 bubbles=198

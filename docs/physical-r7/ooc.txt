@@ -1,0 +1,39 @@
+ooc  |  100 MHz  |  xc7z020clg484-1
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+Report directory: C:/work/r7v2/o/fpga/zedboard/_gen/ooc/ooc.runs/impl_1
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+      0.630        0.000                      0                 5507        0.099        0.000                      0                 5507        4.020        0.000                       0                  1887  
+
+1. checking no_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (157)
+6. checking no_output_delay (59)
+       # of routable nets..................... :        2953 :
+           # of fully routed nets............. :        2953 :
+       # of nets with routing errors.......... :           0 :
+
+Utilization (utilization.rpt)
+| Slice LUTs                 | 1634 |     0 |          0 |     53200 |  3.07 |
+| Slice Registers            | 1699 |     0 |          0 |    106400 |  1.60 |
+| Slice Registers                            | 1699 |     0 |          0 |    106400 |  1.60 |
+| Block RAM Tile    | 56.5 |     0 |          0 |       140 | 40.36 |
+| DSPs           |    1 |     0 |          0 |       220 |  0.45 |
+
+Vivado estimate
+| Total On-Chip Power (W)  | 0.250        |
+| Dynamic (W)              | 0.143        |
+| Device Static (W)        | 0.108        |
+| Confidence Level         | Medium       |
+
+DRC
+             Checks found: 2
+| DPOP-2 | Warning  | MREG Output pipelining | 1      |
+| ZPS7-1 | Warning  | PS7 block required     | 1      |
+
+SHA256 of Vivado source reports
+E81EC9ABC69F3BACD7A7B77E538147C24CC8C58855170E462B8C1275D4999A3A  axi_bottleneck_timing_summary_routed.rpt
+04E8E986CDB8237775F528070364BF28538830BDCB003EDFD373A64E4EEC6229  utilization.rpt
+EE4B66942D30B219E3D738A18A9296937461A61CFB00DD0644F11EF6985A080D  axi_bottleneck_power_routed.rpt
+64963B8F70E3A67091B687FD8FBC22189A80999D6B6C0FB1AB21F1600A9CF772  axi_bottleneck_drc_routed.rpt
+E3D80068C1A3735C316BD2EAB960B014FB8CFE9B8383A55F5EFC9BB7E5D91653  axi_bottleneck_route_status.rpt

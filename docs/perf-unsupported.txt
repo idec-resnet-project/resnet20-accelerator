@@ -1,0 +1,5 @@
+partial | [ FATAL ] [STALE_STATUS] New INPUT retained old status before receiving data
+conv1x1 | [ FATAL ] [TX_FAILED] KERNEL transfer did not finish
+conv3x3 | [ FATAL ] [STALE_STATUS] New INPUT retained old status before receiving data
+conv3x3stride | [ FATAL ] [STALE_STATUS] New INPUT retained old status before receiving data
+stepbystep | [ FATAL ] [TX_FAILED] KERNEL transfer did not finish

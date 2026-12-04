@@ -1,0 +1,19 @@
+[ INFO ] toy Q5.10 input_gap=2 output_frac_bits=10
+[ PASS ] schedule addressing and padding
+[ PASS ] bias sampled once and signed ties (2 exact words)
+[ PASS ] MAC saturation (2 exact words)
+[ PASS ] skip timing and residual saturation (2 exact words)
+[ FLOW ] projection (64 words, 617 cycles)
+[ FLOW ] conv_relu (64 words, 5225 cycles)
+[ FLOW ] residual_gap (4 words, 7145 cycles)
+[ FLOW ] fc (3 words, 77 cycles)
+[ PERF ] toy model cycles=13064 (includes configuration, bubbles and drains)
+[ PASS ] toy consumed 582 weight bytes
+[ INFO ] Q5.10 logits: 752 -573 506
+[ PASS ] logit SNR = 65.20 dB (minimum 50.00 dB)
+[ PASS ] toy exact logits 3/3
+[ PASS ] ALL TESTS PASSED
+- tb/tb_core\tb_core.sv:153: Verilog $finish
+- S i m u l a t i o n   R e p o r t: Verilator 5.49
+- Verilator: $finish at 132us; walltime 0.004 s; speed 0.000 s/s
+- Verilator: cpu 0.000 s on 1 threads; allocated 5 MB

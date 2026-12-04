@@ -1,0 +1,19 @@
+같은 fabric_tb.sv를 수정 전후 RTL에 연결해 비교한 XSim 2025.1 기록.
+현재 소스에서 재현: pwsh -File fpga/zedboard/test.ps1
+
+[old]
+FAIL B/AR snapshot: got 10c001c0 expected 00c001c0
+FAIL B/AR snapshot: got 10c001c0 expected 00c001c0
+FAIL B/AR snapshot: got 10c001c0 expected 00c001c0
+FAIL reset assert: VALID=1
+FAIL reset sampled low: VALID=1
+FAIL reset release: VALID=1
+FAIL reset restart: VALID=1
+FAIL reset restart: VALID=1
+FAIL B/AR snapshot: got 10c001c0 expected 00c001c0
+FAIL B/AR snapshot: got 10c001c0 expected 00c001c0
+FAIL B/AR snapshot: got 10c001c0 expected 00c001c0
+Fatal: 11 directed checks failed
+
+[final]
+PASS fabric: decode / strobes / routing / simultaneous B+AR snapshot / held VALID reset+release / restarted 3-beat result and DONE

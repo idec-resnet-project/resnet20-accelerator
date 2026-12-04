@@ -1,0 +1,3 @@
+# These inputs are verified by SHA-256, including line endings.
+sw/fixtures/** -text
+prebuilt/** -text

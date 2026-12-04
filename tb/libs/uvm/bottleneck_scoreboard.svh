@@ -4,6 +4,7 @@
     // --------------------------------
     // Monitor-based checks
     // --------------------------------
+    // 드라이버가 보내려던 값이 아니라 모니터가 실제로 관측한 명령과 전송 워드를 검사한다.
     class bottleneck_scoreboard extends uvm_scoreboard;
         `uvm_component_utils(bottleneck_scoreboard)
 
@@ -17,6 +18,8 @@
         int writes;
         int checked_commands;
         model_words_t captured_logits;
+        bit show_result_table = 1;
+        string last_snr = "unavailable";
 
         function new(string name, uvm_component parent);
             super.new(name, parent);
@@ -50,6 +53,7 @@
                 test_error("COMMAND", "Observed AXI-Lite command mismatch");
         endfunction
 
+        // 포트마다 수락된 워드 수를 따로 센다. 마지막 워드에서만 TLAST가 왔는지 보고, 입력은 데이터까지 대조한다.
         function void write_axis(axis_beat beat);
             int stream_index, index;
             if (current == null) return;
@@ -80,6 +84,7 @@
             captured_logits[index] = int'($signed(data));
         endfunction
 
+        // 여기서는 실수 기준값과의 SNR을 검사한다. 정수 한 워드까지 같은지는 run-perf.ps1이 PERF_LOGIT 기록을 읽어 따로 확인한다.
         function void check_logit_snr();
             int fd;
             real output_scale, reference, dut_output, error_value, abs_error;
@@ -93,25 +98,28 @@
             end
             signal_power = 0.0;
             error_power = 0.0;
-            output_scale = 2.0 ** cfg.output_frac_bits;
+            output_scale = 2.0 ** AXI_FRAC_BITS;
             
-            $display("----------------------------------------------------------------\n");
-            $display("***********       RESULT         ************\n");
-
-            $display("%5s | %16s | %16s | %16s", "Index", "Float Reference", "DUT Output", "Absolute Error");
+            if (show_result_table) begin
+                $display("----------------------------------------------------------------\n");
+                $display("***********       RESULT         ************\n");
+                $display("%5s | %16s | %16s | %16s", "Index", "Float Reference", "DUT Output", "Absolute Error");
+            end
             foreach (captured_logits[i]) begin
                 if ($fscanf(fd, "%f", reference) != 1) begin
                     $fclose(fd);
                     test_error("LOGIT_SNR", $sformatf("Missing or invalid float reference logit %0d", i));
                     return;
                 end
+                if (captured_logits.size() <= 10) $display("[PERF_LOGIT] index=%0d raw=%0d", i, captured_logits[i]);
                 dut_output = $itor(captured_logits[i]) / output_scale;
                 error_value = reference - dut_output;
                 abs_error = (error_value < 0.0) ? -error_value : error_value;
                 signal_power += reference * reference;
                 error_power += error_value * error_value;
-                $display("%5d | %16.8g | %16.8g | %16.8g",
-                         i, reference, dut_output, abs_error);
+                if (show_result_table)
+                    $display("%5d | %16.8g | %16.8g | %16.8g",
+                             i, reference, dut_output, abs_error);
             end
 
             if ($fscanf(fd, "%s", extra) == 1) begin
@@ -137,15 +145,19 @@
                                                       snr_db, cfg.min_logit_snr_db));
                 end
             end
-            $display("");
-            $display("SNR: %s | %s", snr_text, snr_status);
-            $display("----------------------------------------------------------------\n");
+            last_snr = snr_text;
+            if (show_result_table) begin
+                $display("");
+                $display("SNR: %s | %s", snr_text, snr_status);
+                $display("----------------------------------------------------------------\n");
+            end
 
         endfunction
 
         // --------------------------------
         // Transfer count checks
         // --------------------------------
+        // 명령 한 건에 쓰기가 한 번이며 네 포트의 워드 수가 모두 맞아야 한다. 최종 출력이 다 모이면 SNR을 계산한다.
         function void end_command();
             if (writes != 1) test_error("COMMAND_COUNT", $sformatf("Observed %0d writes", writes));
             foreach (count[s]) begin

@@ -2,9 +2,10 @@
 # Build
 # ==============================
 build/
+/.log/
 dist/
 out/
-
+/.metadata/
 # ==============================
 # Vivado
 # ==============================
@@ -14,6 +15,7 @@ out/
 *.gen/
 *.sim/
 *.ip_user_files/
+make db_open
 
 *.jou
 *.log
@@ -51,3 +53,7 @@ __pycache__/
 .vscode/
 .DS_Store
 Thumbs.db
+
+# Keep the small graded records.
+!/verification/core/results/*-gap*.log
+!/verification/core/results/*-negative.log

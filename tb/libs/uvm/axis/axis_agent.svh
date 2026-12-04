@@ -88,6 +88,23 @@
             else vif.tvalid = 0;
         endtask
 
+        // 채점과 지연 측정이 끝난 뒤에만 READY를 연다. 마지막 TLAST 뒤에 대기 중인 워드도 실제 전송으로 잡는다.
+        task check_result_drain();
+            localparam int DRAIN_CYCLES = 8;
+            int extra = 0;
+            @(negedge vif.clk);
+            vif.tready = 1;
+            repeat (DRAIN_CYCLES) begin
+                @(posedge vif.clk);
+                if (vif.tvalid === 1'b1) extra++;
+                else if (vif.tvalid !== 1'b0) test_error("RESULT_DRAIN", "Unknown TVALID after final TLAST");
+            end
+            @(negedge vif.clk);
+            vif.tready = 0;
+            $display("[PERF_DRAIN] ready_cycles=%0d extra_words=%0d", DRAIN_CYCLES, extra);
+            if (extra) test_error("EXTRA_BEAT", "Result transfer after final TLAST");
+        endtask
+
         task run_phase(uvm_phase phase);
             axis_item item;
             if (sink) vif.tready = 0;

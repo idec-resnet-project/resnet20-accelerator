@@ -1,0 +1,16 @@
+rtl/compute/axi_bottleneck.sv
+rtl/compute/axi_lite_reg.v
+rtl/compute/buffer.v
+rtl/compute/controller.sv
+rtl/compute/top_bottleneck.sv
+rtl/core/core.sv
+rtl/core/general_average_pooling.v
+rtl/core/mac_accumulate.v
+rtl/core/mac_packed_lhs.v
+rtl/core/mac_v3_lhs.v
+rtl/core/mux_lhs.v
+rtl/core/pooling.v
+rtl/core/post_mac_lhs.v
+rtl/core/relu.v
+rtl/core/residual.v
+tb/tb_core/tb_core.sv

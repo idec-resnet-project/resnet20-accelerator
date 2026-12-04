@@ -1,8 +1,21 @@
 package model_contract_pkg;
+    localparam int AXI_FRAC_BITS = 10;
     // --------------------------------
     // Stream payloads and command plan
     // --------------------------------
     typedef int model_words_t[];
+
+    // Convert a channel-major stream position to its pixel-major position.
+    function automatic int feature_hwc_index(int chw_index, int pixels, int channels);
+        return (chw_index % pixels) * channels + chw_index / pixels;
+    endfunction
+
+    function automatic model_words_t feature_to_chw(model_words_t hwc, int pixels, int channels);
+        model_words_t chw = new[hwc.size()];
+        foreach (chw[i])
+            chw[i] = hwc[feature_hwc_index(i, pixels, channels)];
+        return chw;
+    endfunction
 
     // Keep the stream order in sync with the DPI adapter.
     typedef enum int {
@@ -36,7 +49,8 @@ package model_contract_pkg;
         bit [31:0] done_mask = 32'h1000_0000;
         bit [31:0] error_mask = 32'h8000_0000;
         int timeout_cycles = 10_000_000;
-        int output_frac_bits = 10;
+        int clock_period_ns = 2;
+        int status_poll_gap_cycles = 0;
         real min_logit_snr_db = 50.0;
         model_command commands[$];
     endclass

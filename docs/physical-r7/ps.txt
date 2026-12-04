@@ -1,0 +1,77 @@
+ps  |  100 MHz  |  xc7z020clg484-1
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+Report directory: C:/work/r7v2/p/fpga/zedboard/_gen/ps/reports
+
+    WNS(ns)      TNS(ns)  TNS Failing Endpoints  TNS Total Endpoints      WHS(ns)      THS(ns)  THS Failing Endpoints  THS Total Endpoints     WPWS(ns)     TPWS(ns)  TPWS Failing Endpoints  TPWS Total Endpoints  
+      1.014        0.000                      0                26384        0.010        0.000                      0                26384        3.750        0.000                       0                  9066  
+
+1. checking no_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (0)
+6. checking no_output_delay (0)
+       # of routable nets..................... :       11702 :
+           # of fully routed nets............. :       11702 :
+       # of nets with routing errors.......... :           0 :
+
+Utilization (utilization.rpt)
+| Slice LUTs                 | 5995 |     0 |          0 |     53200 | 11.27 |
+| Slice Registers            | 7753 |     0 |          0 |    106400 |  7.29 |
+| Slice Registers                            | 7753 |     0 |          0 |    106400 |  7.29 |
+| Block RAM Tile    | 59.5 |     0 |          0 |       140 | 42.50 |
+| DSPs           |    1 |     0 |          0 |       220 |  0.45 |
+
+Vivado estimate
+| Total On-Chip Power (W)  | 1.879        |
+| Dynamic (W)              | 1.726        |
+| Device Static (W)        | 0.153        |
+| Confidence Level         | Medium       |
+
+DRC
+             Checks found: 6
+| DPOP-2    | Warning  | MREG Output pipelining | 1      |
+| RTSTAT-10 | Warning  | No routable loads      | 1      |
+| REQP-165  | Advisory | writefirst             | 2      |
+| REQP-181  | Advisory | writefirst             | 2      |
+
+clocks=clk port=clk PACKAGE_PIN=Y9 IOSTANDARD=LVCMOS33 period_ns=10.000 xdc=C:/work/r7v2/p/fpga/zedboard/master.xdc
+/accel/s_axi /accel/s_axi/reg0  0x00002000
+/dma/Data_MM2S /dma/Data_MM2S/SEG_ps_HP0_DDR_LOWOCM 0x00000000 0x20000000
+/dma/Data_S2MM /dma/Data_S2MM/SEG_ps_HP0_DDR_LOWOCM 0x00000000 0x20000000
+/dma/S_AXI_LITE /dma/S_AXI_LITE/Reg  0x00001000
+/ps/Data /ps/Data/SEG_accel_reg0 0x60000000 0x00002000
+/ps/Data /ps/Data/SEG_dma_Reg 0x40400000 0x00010000
+/ps/S_AXI_HP0 /ps/S_AXI_HP0/HP0_DDR_LOWOCM  0x20000000
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (0)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (0)
+6. checking no_output_delay (0)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+| Command      : report_drc -checks {REQP-1839 REQP-1840} -file C:/work/r7v2/p/fpga/zedboard/_gen/ps/reports/drc_bram_async.rpt
+            Checks: REQP-1839 REQP-1840
+             Checks found: 0
+
+SHA256 of Vivado source reports
+06B9F1651D1B0CCD07E31A298122F1DBE5BD9725F04DE9B0D5DEC71B2C59B32A  timing.rpt
+3BF5F8766802DF7E83B3E3DFC9CAC86D4F199D821F927188D565A4C165355351  utilization.rpt
+C39E67D0BD8A0D36426EFD83C9083605CDA85991F2BEBD5DD39F6C6347D9A6A8  power.rpt
+B3470292F309BA933FAF6EDD9B355E2F26C028D4E607F7F0D1C6625C8E05F5BE  drc.rpt
+285AED4AF94C7A5C0E81EE08F695DB9511394EBF0E453EFEF701378020D5C174  route.rpt
