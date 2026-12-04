@@ -1,5 +1,5 @@
 // =============================================================================
-// controller.sv  -  ResNet-20 accelerator controller (Jihye, v0.5 final)
+// controller.sv  -  ResNet-20 accelerator controller (Jihye, v0.6)
 // Branch: feat/memory-jihye-1.0.0
 //
 // Role
@@ -28,7 +28,7 @@
 //   bias    [oc]
 //   result  [oc][y][x]  (core output order)
 //
-// Timing (50 MHz; v0.5 OOC place & route: WNS +0.220 ns, worst path = DECODE multiply)
+// Timing (50 MHz; v0.6 OOC place & route: WNS +2.081 ns, worst path = FB read address)
 //   - Registers here are negedge, BRAM/core are posedge -> controller -> BRAM
 //     is a half-cycle (10 ns) path. The feature read address is computed from the
 //     counters' next-state values and registered (feat_addr_q), so only
@@ -37,10 +37,10 @@
 //     the partial products (squares, Cin*Cout), cycle 2 one multiply each for the
 //     lengths. No path has more than one multiplier.
 //
-// Verified: v0.5 ResNet-20 full TB SNR 52.40 dB (core team conv_top), stepbystep 4/4 PASS
-//           DECODE 2-cycle version: transaction-order equivalent to v0.5 (30 commands,
-//           78.7M events, with/without DMA stalls); team TB and Vivado pending
-// History : Notion "Jihye's Controller" (v0.1 ~ v0.5)
+// Verified: v0.6 ResNet-20 full TB (tb_axi_bottleneck_lhs) SNR 52.40 dB, stepbystep_lhs 4/4 PASS
+//           (same as v0.5); transaction-order equivalent to v0.5 (30 commands, 78.7M events)
+//           50 MHz OOC place & route: WNS +2.081 ns, BRAM 42.5 / DSP 7 / LUT 1,479 / FF 1,279
+// History : Notion "Jihye's Controller" (v0.1 ~ v0.6)
 // TODO    : pooling schedule, TLAST check / ERROR entry
 // =============================================================================
 // [1] Ports / parameters
