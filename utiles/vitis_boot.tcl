@@ -1,12 +1,19 @@
 set root [file dirname [file dirname [file normalize [info script]]]]
 set hw_dir [file join $root resnet20-accelerator hw]
 set workspace_dir [file join $hw_dir vitis]
+set xsa_path [file join $hw_dir block_design.xsa]
 set app_dir [file join $workspace_dir application]
 set src_dir [file join $app_dir src]
 set model_dir [file join $src_dir model]
 
 setws $workspace_dir
+platform active platform
+platform config -updatehw $xsa_path
+platform clean
+platform generate
+
 app config -name application build-config debug
+app clean -name application
 app build -name application
 
 # Use the same weight binary and DDR address as the application.

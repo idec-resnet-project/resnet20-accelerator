@@ -394,9 +394,9 @@
 #define XPAR_PS7_SLCR_0_S_AXI_HIGHADDR 0xF8000FFF
 
 
-/* Peripheral Definitions for peripheral AXI_BOTTLENECK_1 */
-#define XPAR_AXI_BOTTLENECK_1_BASEADDR 0x40000000
-#define XPAR_AXI_BOTTLENECK_1_HIGHADDR 0x40FFFFFF
+/* Peripheral Definitions for peripheral AXI_BOTTLENECK_0 */
+#define XPAR_AXI_BOTTLENECK_0_BASEADDR 0x40000000
+#define XPAR_AXI_BOTTLENECK_0_HIGHADDR 0x40FFFFFF
 
 
 /******************************************************************/
@@ -438,9 +438,6 @@
 
 
 
-/* Canonical Definitions for peripheral AXI_BOTTLENECK_1 */
-#define XPAR_AXI_BOTTLENECK_0_BASEADDR 0x40000000
-#define XPAR_AXI_BOTTLENECK_0_HIGHADDR 0x40FFFFFF
 
 
 /******************************************************************/

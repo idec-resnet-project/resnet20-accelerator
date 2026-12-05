@@ -34,6 +34,7 @@ app clean -name application
 app build -name application
 
 # HSI extracts files beside the XSA passed to loadhw.
+file delete -force -- $debug_hw_dir
 file mkdir $debug_hw_dir
 set debug_xsa [file join $debug_hw_dir [file tail $xsa_path]]
 file copy -force $xsa_path $debug_xsa
@@ -45,7 +46,7 @@ fpga -file [file join $hw_dir block_design.bit]
 
 targets -set -filter {name =~ "APU"}
 loadhw -hw $debug_xsa
-source [file join $app_dir _ide psinit ps7_init.tcl]
+source [file join $debug_hw_dir ps7_init.tcl]
 ps7_init
 ps7_post_config
 

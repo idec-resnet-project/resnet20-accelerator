@@ -16,21 +16,39 @@ set FILES=^
 
 pushd "%~dp0.." || exit /b 1
 
-if not exist "%OUTPUT_DIR%\" mkdir "%OUTPUT_DIR%"
-
-for %%D in (%DIRS%) do (
-    if exist "%HW_DIR%\%%~D\" (
-        xcopy "%HW_DIR%\%%~D" "%OUTPUT_DIR%\hw\%%~D" /E /H /I /Y
-    )
+if not exist "%OUTPUT_DIR%\" (
+    mkdir "%OUTPUT_DIR%" || goto failed
 )
 
-if exist "resnet20-accelerator\rtl\" xcopy "resnet20-accelerator\rtl" "%OUTPUT_DIR%\rtl" /E /H /I /Y
+for %%D in (%DIRS%) do (
+    call :copy_dir "%HW_DIR%\%%~D" "%OUTPUT_DIR%\hw\%%~D" || goto failed
+)
+
+call :copy_dir "resnet20-accelerator\rtl" "%OUTPUT_DIR%\rtl" || goto failed
 
 for %%F in (%FILES%) do (
+    if exist "%OUTPUT_DIR%\%%~nxF\" goto failed
+    if exist "%OUTPUT_DIR%\%%~nxF" (
+        del /q "%OUTPUT_DIR%\%%~nxF"
+        if exist "%OUTPUT_DIR%\%%~nxF" goto failed
+    )
     if exist "%%~F" if not exist "%%~F\" (
-        copy /Y "%%~F" "%OUTPUT_DIR%\%%~nxF"
+        copy /Y "%%~F" "%OUTPUT_DIR%\%%~nxF" || goto failed
     )
 )
 
 popd
 exit /b 0
+
+:copy_dir
+if exist "%~2\" (
+    rmdir /s /q "%~2" || exit /b 1
+)
+if not exist "%~1\" exit /b 0
+xcopy "%~1" "%~2" /E /H /I /Y
+if errorlevel 2 exit /b 1
+exit /b 0
+
+:failed
+popd
+exit /b 1

@@ -73,31 +73,33 @@ static void send_timing(const char *label, XTime ticks, unsigned int image_count
 static void send_profile(const processing_profile_t *profile)
 {
     static const char *const dma_names[DMA_COUNT] = {
-        [BIAS_DMA] = "  DMA 0 Bias MM2S",
-        [FEATURE_DMA] = "  DMA 1 Feature MM2S",
-        [KERNEL_DMA] = "  DMA 2 Kernel MM2S",
-        [RESULT_DMA] = "  DMA 3 Result S2MM wait"
+        [BIAS_DMA] = "    DMA 0 Bias MM2S",
+        [FEATURE_DMA] = "    DMA 1 Feature MM2S",
+        [KERNEL_DMA] = "    DMA 2 Kernel MM2S",
+        [RESULT_DMA] = "    DMA 3 Result S2MM wait"
     };
     static const char divider[] = "----------------------------------------------------------------------\r\n";
     unsigned int image_count = profile->image_count;
-    XTime total_ticks = profile->model_total.total_ticks;
+    XTime processing_ticks = profile->model_total.total_ticks;
+    XTime total_ticks = uart_image_rx_ticks + processing_ticks;
 
     uart_send_command('r');
     xil_printf("\r\nPS timing report (%u images)\r\n", image_count);
     if (image_count > 0) {
         char header[80];
         snprintf(header, sizeof(header), "%-31s %13s %13s %10s\r\n",
-                 "Stage", "Avg (ms/img)", "Total (ms)", "PS share");
+                 "Stage", "Avg (ms/img)", "Total (ms)", "Share");
         xil_printf("%s%s", header, divider);
-        send_timing("UART image reception", uart_image_rx_ticks, image_count, 0);
-        send_timing("PS processing total", total_ticks, image_count, total_ticks);
-        send_timing("  Image normalization", profile->model_total.norm_ticks, image_count, total_ticks);
-        send_timing("  DMA initialization", dma_profile.init_ticks, image_count, total_ticks);
+        send_timing("Total", total_ticks, image_count, total_ticks);
+        send_timing("  UART image reception", uart_image_rx_ticks, image_count, total_ticks);
+        send_timing("  PS processing total", processing_ticks, image_count, total_ticks);
+        send_timing("    Image normalization", profile->model_total.norm_ticks, image_count, total_ticks);
+        send_timing("    DMA initialization", dma_profile.init_ticks, image_count, total_ticks);
         for (unsigned int channel = 0; channel < DMA_COUNT; ++channel)
             send_timing(dma_names[channel], dma_profile.transfer_ticks[channel], image_count, total_ticks);
-        send_timing("  PL completion wait", profile->model_total.pl_wait_ticks, image_count, total_ticks);
+        send_timing("    PL completion wait", profile->model_total.pl_wait_ticks, image_count, total_ticks);
         xil_printf("%s", divider);
-        xil_printf("PS processing runs from UART RX completion to class result or error.\r\n");
+        xil_printf("Total includes UART image reception and processing through class selection.\r\n");
         xil_printf("DMA timing ends at idle or error. Result S2MM also waits for PL output.\r\n");
         xil_printf("PL wait measures DONE polling after input DMA waits. Intervals can overlap.\r\n");
     } else {

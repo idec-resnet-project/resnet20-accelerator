@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
 ------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
-| Date         : Sat Dec  5 23:12:14 2026
+| Date         : Sun Dec  6 00:22:56 2026
 | Host         : CHOHK running 64-bit major release  (build 9200)
 | Command      : report_drc -file C:/Users/zlak0/Desktop/IDEC/tmp/resnet20-accelerator_jihye/resnet20-accelerator/hw/report/drc.rpt
 | Design       : block_design_wrapper
@@ -24,20 +24,20 @@ Table of Contents
       Design limits: <entire design considered>
            Ruledeck: default
              Max violations: <unlimited>
-             Violations found: 130
-+-----------+----------+----------------------------+------------+
-| Rule      | Severity | Description                | Violations |
-+-----------+----------+----------------------------+------------+
-| CHECK-3   | Warning  | Report rule limit reached  | 2          |
-| DPIP-1    | Warning  | Input pipelining           | 12         |
-| DPOP-1    | Warning  | PREG Output pipelining     | 4          |
-| DPOP-2    | Warning  | MREG Output pipelining     | 4          |
-| DPOR-1    | Warning  | Asynchronous load check    | 64         |
-| PDCN-1569 | Warning  | LUT equation term check    | 3          |
-| REQP-1839 | Warning  | RAMB36 async control check | 20         |
-| REQP-1840 | Warning  | RAMB18 async control check | 20         |
-| RTSTAT-10 | Warning  | No routable loads          | 1          |
-+-----------+----------+----------------------------+------------+
+             Violations found: 184
++-----------+----------+--------------------------------------------------------------+------------+
+| Rule      | Severity | Description                                                  | Violations |
++-----------+----------+--------------------------------------------------------------+------------+
+| CHECK-3   | Warning  | Report rule limit reached                                    | 1          |
+| DPIP-1    | Warning  | Input pipelining                                             | 12         |
+| DPOP-1    | Warning  | PREG Output pipelining                                       | 6          |
+| DPOP-2    | Warning  | MREG Output pipelining                                       | 7          |
+| PDCN-137  | Warning  | enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff | 128        |
+| PDCN-1569 | Warning  | LUT equation term check                                      | 3          |
+| REQP-1839 | Warning  | RAMB36 async control check                                   | 20         |
+| REQP-1840 | Warning  | RAMB18 async control check                                   | 6          |
+| RTSTAT-10 | Warning  | No routable loads                                            | 1          |
++-----------+----------+--------------------------------------------------------------+------------+
 
 2. REPORT DETAILS
 -----------------
@@ -46,644 +46,914 @@ Report rule limit reached
 REQP-1839 rule limit reached: 20 violations have been found.
 Related violations: <none>
 
-CHECK-3#2 Warning
-Report rule limit reached  
-REQP-1840 rule limit reached: 20 violations have been found.
-Related violations: <none>
-
 DPIP-1#1 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/feature_count_2 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/feature_count_2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/in_enable2 input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/in_enable2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#2 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/feature_count_2 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/feature_count_2/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/in_enable2 input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/in_enable2/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#3 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_feature input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_feature/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#4 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_feature input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_feature/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#5 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#6 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#7 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/output_count_21 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/output_count_21/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#8 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/output_count_21 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/output_count_21/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#9 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/mac_iteration input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/mac_iteration/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#10 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/mac_iteration input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/mac_iteration/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#11 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_core/u_mac/product_q_reg input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_core/u_mac/product_q_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_mac/product_q_reg input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_mac/product_q_reg/A[29:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPIP-1#12 Warning
 Input pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_core/u_mac/product_q_reg input block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_core/u_mac/product_q_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_mac/product_q_reg input block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_mac/product_q_reg/B[17:0] is not pipelined. Pipelining DSP48 input will improve performance.
 Related violations: <none>
 
 DPOP-1#1 Warning
 PREG Output pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/feature_count_2 output block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/feature_count_2/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/in_enable2 output block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/in_enable2/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
 Related violations: <none>
 
 DPOP-1#2 Warning
 PREG Output pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_feature output block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_feature/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
 Related violations: <none>
 
 DPOP-1#3 Warning
 PREG Output pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel output block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
 Related violations: <none>
 
 DPOP-1#4 Warning
 PREG Output pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 output block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#5 Warning
+PREG Output pipelining  
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 output block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
+Related violations: <none>
+
+DPOP-1#6 Warning
+PREG Output pipelining  
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/mac_iteration output block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/mac_iteration/P[47:0] is not pipelined (PREG=0). Pipelining the DSP48 output will improve performance and often saves power so it is suggested whenever possible to fully pipeline this function.  If this DSP48 function was inferred, it is suggested to describe an additional register stage after this function.  If the DSP48 was instantiated in the design, it is suggested to set the PREG attribute to 1.
 Related violations: <none>
 
 DPOP-2#1 Warning
 MREG Output pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 multiplier stage block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/in_enable2 multiplier stage block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/in_enable2/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
 Related violations: <none>
 
 DPOP-2#2 Warning
 MREG Output pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 multiplier stage block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_feature multiplier stage block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_feature/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
 Related violations: <none>
 
 DPOP-2#3 Warning
 MREG Output pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 multiplier stage block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel multiplier stage block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
 Related violations: <none>
 
 DPOP-2#4 Warning
 MREG Output pipelining  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_core/u_mac/product_q_reg multiplier stage block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_core/u_mac/product_q_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 multiplier stage block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
 Related violations: <none>
 
-DPOR-1#1 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[0]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+DPOP-2#5 Warning
+MREG Output pipelining  
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 multiplier stage block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
 Related violations: <none>
 
-DPOR-1#2 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[10]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+DPOP-2#6 Warning
+MREG Output pipelining  
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/mac_iteration multiplier stage block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/mac_iteration/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
 Related violations: <none>
 
-DPOR-1#3 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[11]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+DPOP-2#7 Warning
+MREG Output pipelining  
+DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_mac/product_q_reg multiplier stage block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/u_mac/product_q_reg/P[47:0] is not pipelined (MREG=0). Pipelining the multiplier function will improve performance and will save significant power so it is suggested whenever possible to fully pipeline this function.  If this multiplier was inferred, it is suggested to describe an additional register stage after this function.  If there is no registered adder/accumulator following the multiply function, two pipeline stages are suggested to allow both the MREG and PREG registers to be used.  If the DSP48 was instantiated in the design, it is suggested to set both the MREG and PREG attributes to 1 when performing multiply functions.
 Related violations: <none>
 
-DPOR-1#4 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[12]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#1 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y0 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_12) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#5 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[13]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#2 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y1 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_12) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#6 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[14]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#3 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y2 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_1) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#7 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[15]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#4 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y3 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_1) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#8 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[16]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#5 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y4 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_8) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#9 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[17]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#6 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y5 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_8) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#10 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[18]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#7 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y6 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_10) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#11 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[19]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#8 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y7 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_10) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#12 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[1]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#9 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y8 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_11) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#13 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[20]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#10 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X0Y9 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_11) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#14 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[21]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#11 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y0 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_13) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#15 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[22]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#12 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y1 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_13) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#16 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[23]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#13 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y2 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_4) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#17 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[2]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#14 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y3 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_4) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#18 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[3]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#15 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y4 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_0) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#19 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[4]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#16 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y5 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_0) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#20 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[5]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#17 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y6 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_6) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#21 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[6]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#18 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y7 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_6) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#22 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[7]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#19 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y8 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_2) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#23 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[8]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#20 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X1Y9 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_2) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#24 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_feature_reg[9]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#21 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y0 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_14) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#25 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[0]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#22 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y1 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_14) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#26 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[10]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#23 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y10 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_15) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#27 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[11]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#24 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y11 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_15) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#28 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[12]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#25 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y12 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_5) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#29 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[13]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#26 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y13 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_5) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#30 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[14]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#27 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y14 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_0) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#31 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[15]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#28 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y15 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_0) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#32 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[16]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#29 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y16 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_11) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#33 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[17]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#30 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y17 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_11) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#34 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[18]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#31 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y18 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_7) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#35 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[19]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#32 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y19 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_7) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#36 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[1]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#33 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y2 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_5) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#37 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[20]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#34 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y20 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_6) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#38 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[21]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#35 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y21 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_6) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#39 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[22]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#36 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y22 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_3) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#40 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[23]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#37 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y23 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_3) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#41 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[2]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#38 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y24 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_9) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#42 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[3]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#39 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y25 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_9) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#43 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[4]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#40 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y26 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_7) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#44 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[5]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#41 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y27 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_7) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#45 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[6]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#42 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y28 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_8) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#46 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[7]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#43 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y29 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_8) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#47 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[8]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#44 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y3 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_5) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#48 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel0 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/len_kernel_reg[9]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#45 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y4 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_0_15) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#49 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[0]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#46 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y5 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_residual_mem/mem_reg_1_15) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#50 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[10]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#47 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y6 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_12) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#51 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[11]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#48 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y7 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_12) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#52 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[12]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#49 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y8 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_9) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#53 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[13]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#50 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X2Y9 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_9) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#54 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[14]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#51 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y0 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_5) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#55 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[15]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#52 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y1 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_5) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#56 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[1]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#53 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y10 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_1) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#57 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[2]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#54 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y11 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_1) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#58 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[3]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#55 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y12 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_1) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#59 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[4]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#56 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y13 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_1) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#60 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[5]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#57 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y14 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#61 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[6]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#58 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y15 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_0) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#62 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[7]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#59 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y16 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_4) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#63 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[8]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#60 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y17 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_4) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
-DPOR-1#64 Warning
-Asynchronous load check  
-DSP block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_2 output is connected to registers with an asynchronous reset (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/tap_count_reg[9]). This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
+PDCN-137#61 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y18 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_2) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#62 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y19 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_2) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#63 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y2 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_15) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#64 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y20 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_6) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#65 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y21 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_6) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#66 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y22 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_7) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#67 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y23 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_7) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#68 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y24 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_8) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#69 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y25 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_8) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#70 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y26 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_13) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#71 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y27 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_13) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#72 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y28 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_9) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#73 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y29 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_9) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#74 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y3 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_15) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#75 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y4 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_10) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#76 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y5 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_10) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#77 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y6 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_10) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#78 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y7 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_10) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#79 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y8 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_12) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#80 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X3Y9 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_12) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#81 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y0 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_9) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#82 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y1 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_9) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#83 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y10 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_14) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#84 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y11 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_14) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#85 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y12 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_14) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#86 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y13 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_14) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#87 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y14 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_13) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#88 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y15 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_13) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#89 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y16 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_4) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#90 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y17 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_4) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#91 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y18 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_13) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#92 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y19 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_13) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#93 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y2 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_3) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#94 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y20 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_6) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#95 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y21 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_6) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#96 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y22 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_5) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#97 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y23 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_5) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#98 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y24 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_7) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#99 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y25 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_7) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#100 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y26 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_14) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#101 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y27 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_14) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#102 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y28 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_10) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#103 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y29 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_10) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#104 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y3 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_3) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#105 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y4 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_0_11) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#106 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y5 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[1].u_mem/mem_reg_1_11) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#107 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y6 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_3) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#108 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y7 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_3) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#109 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y8 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_2) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#110 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X4Y9 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_1_2) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#111 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y0 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_0) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#112 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y1 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_0) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#113 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y10 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_1) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#114 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y11 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_1) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#115 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y14 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_11) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#116 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y15 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_11) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#117 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y16 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_3) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#118 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y17 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_3) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#119 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y18 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_12) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#120 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y19 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_12) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#121 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y2 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_2) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#122 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y3 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_2) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#123 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y4 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_4) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#124 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y5 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_4) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#125 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y6 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_8) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#126 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y7 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_8) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#127 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y8 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_0_15) with RAM_EXTENSION_A attribute set to LOWER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
+Related violations: <none>
+
+PDCN-137#128 Warning
+enum_RAM_EXTENSION_A_not_NONE_connects_ADDRARDADDRL15_Tieoff  
+RAMB36E1 site RAMB36_X5Y9 has BlockRam (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_kernel_mem/mem_reg_1_15) with RAM_EXTENSION_A attribute set to UPPER and ADDRARADDRL15 pin tied to LOGIC 0 (GND). In this case only the Lower BRAM will be used.
 Related violations: <none>
 
 PDCN-1569#1 Warning
 LUT equation term check  
-Used physical LUT pin 'A1' of cell block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1 (pin block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1/I1) is not included in the LUT equation: 'O6=(A6)+((~A6)*(~A2)*A3)'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+Used physical LUT pin 'A2' of cell block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1 (pin block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1/I1) is not included in the LUT equation: 'O6=(A5)+((~A5)*(~A6)*A1)'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
 Related violations: <none>
 
 PDCN-1569#2 Warning
 LUT equation term check  
-Used physical LUT pin 'A3' of cell block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_BURSTS.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1 (pin block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_BURSTS.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1/I1) is not included in the LUT equation: 'O6=(A2)+((~A2)*(~A1)*A4)'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+Used physical LUT pin 'A4' of cell block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_BURSTS.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1 (pin block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_BURSTS.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1/I1) is not included in the LUT equation: 'O6=(A5)+((~A5)*(~A1)*A6)'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
 Related violations: <none>
 
 PDCN-1569#3 Warning
 LUT equation term check  
-Used physical LUT pin 'A6' of cell block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1 (pin block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_WRITE.write_addr_inst/USE_B_CHANNEL.cmd_b_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1/I1) is not included in the LUT equation: 'O6=(A2)+((~A2)*(~A5)*A3)'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
+Used physical LUT pin 'A6' of cell block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1 (pin block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/gr1.gr1_int.rfwft/gpregsm1.user_valid_i_1/I1) is not included in the LUT equation: 'O6=(A5)+((~A5)*(~A1)*A4)'. If this cell is a user instantiated LUT in the design, please remove connectivity to the pin or change the equation and/or INIT string of the LUT to prevent this issue. If the cell is inferred or IP created LUT, please regenerate the IP and/or resynthesize the design to attempt to correct the issue.
 Related violations: <none>
 
 REQP-1839#1 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cnt_feature_reg[12]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[1] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[1]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_frow_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#2 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/core_wr_addr_reg[12]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[1] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[1]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_krow_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#3 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[1] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[1]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_krow_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#4 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[1] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[1]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_input_enable_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#5 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[2]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[2] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[2]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_fcol_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#6 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[3]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[2] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[2]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_kcol_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#7 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[2] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[2]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_input_enable_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#8 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[5]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[2] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[2]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_padding_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#9 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[6]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[3] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[3]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_fcol_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#10 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[13] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[12]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[7]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[3] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[3]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_fcol_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#11 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cnt_feature_reg[13]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[3] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[3]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_kcol_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#12 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/core_wr_addr_reg[13]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[3] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[3]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_kcol_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#13 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[3] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[3]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_input_enable_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#14 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[3] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[3]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_padding_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#15 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[2]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[4] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[4]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_cin_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#16 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[3]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[4] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[4]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_input_enable_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#17 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[5] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[5]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_cin_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#18 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[5]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[5] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[5]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_input_enable_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#19 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[6]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[6] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[6]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_cin_reg[2]_rep) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1839#20 Warning
 RAMB36 async control check  
-The RAMB36E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0 has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/g_single.mem_reg_0/ADDRARDADDR[14] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[13]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[7]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB36E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0 has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/mem_reg_0_0/ADDRARDADDR[6] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/gen_feature_mem[0].u_mem/ADDRARDADDR[6]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/ctrl_input_enable_reg) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1840#1 Warning
 RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRARDADDR[4] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/ADDRARDADDR[0]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cnt_bias_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB18E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg/ADDRARDADDR[4] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/Q[0]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_cout_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1840#2 Warning
 RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRARDADDR[5] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/ADDRARDADDR[1]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cnt_bias_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB18E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg/ADDRARDADDR[5] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/Q[1]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_cout_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1840#3 Warning
 RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRARDADDR[6] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/ADDRARDADDR[2]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cnt_bias_reg[2]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB18E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg/ADDRARDADDR[6] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/Q[2]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/addr_cout_reg[2]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1840#4 Warning
 RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRARDADDR[7] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/ADDRARDADDR[3]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cnt_bias_reg[3]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB18E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg_ENARDEN_cooolgate_en_sig_54) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1840#5 Warning
 RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRARDADDR[8] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/ADDRARDADDR[4]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cnt_bias_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB18E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg/WEA[0] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/WEA[0]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 REQP-1840#6 Warning
 RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRARDADDR[9] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/ADDRARDADDR[5]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cnt_bias_reg[5]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#7 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRBWRADDR[4] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/Q[0]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/r_oc_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#8 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRBWRADDR[5] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/Q[1]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/r_oc_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#9 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRBWRADDR[6] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/Q[2]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/r_oc_reg[2]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#10 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRBWRADDR[7] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/Q[3]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/r_oc_reg[3]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#11 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRBWRADDR[8] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/Q[4]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/r_oc_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#12 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ADDRBWRADDR[9] (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/Q[5]) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/r_oc_reg[5]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#13 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/bmem_wr_en) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[0]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#14 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/bmem_wr_en) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[1]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#15 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/bmem_wr_en) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[2]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#16 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/bmem_wr_en) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[3]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#17 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/bmem_wr_en) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#18 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/bmem_wr_en) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[5]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#19 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/bmem_wr_en) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[6]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
-Related violations: <none>
-
-REQP-1840#20 Warning
-RAMB18 async control check  
-The RAMB18E1 block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg has an input control pin block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/g_single.mem_reg/ENARDEN (net: block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_bias_mem/bmem_wr_en) which is driven by a register (block_design_i/axi_bottleneck_1/inst/u_top_bottleneck/u_controller/cstate_reg[7]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
+The RAMB18E1 block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg has an input control pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/mem_reg/WEA[1] (net: block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_bias_mem/WEA[0]) which is driven by a register (block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/cstate_reg[4]) that has an active asychronous set or reset. This may cause corruption of the memory contents and/or read values when the set/reset is asserted and is not analyzed by the default static timing analysis. It is suggested to eliminate the use of a set/reset to registers driving this RAMB pin or else use a synchronous reset in which the assertion of the reset is timed by default.
 Related violations: <none>
 
 RTSTAT-10#1 Warning

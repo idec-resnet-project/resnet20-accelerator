@@ -45,7 +45,7 @@
           "auto_pc": ""
         }
       },
-      "axi_bottleneck_1": ""
+      "axi_bottleneck_0": ""
     },
     "interface_ports": {
       "DDR": {
@@ -2781,14 +2781,17 @@
           }
         }
       },
-      "axi_bottleneck_1": {
+      "axi_bottleneck_0": {
         "vlnv": "xilinx.com:module_ref:axi_bottleneck:1.0",
-        "xci_name": "block_design_axi_bottleneck_1_1",
-        "xci_path": "ip\\block_design_axi_bottleneck_1_1\\block_design_axi_bottleneck_1_1.xci",
-        "inst_hier_path": "axi_bottleneck_1",
+        "xci_name": "block_design_axi_bottleneck_0_0",
+        "xci_path": "ip\\block_design_axi_bottleneck_0_0\\block_design_axi_bottleneck_0_0.xci",
+        "inst_hier_path": "axi_bottleneck_0",
         "parameters": {
-          "CONFIG_DEFAULT": {
-            "value": "0x40000000"
+          "BRAM_FEATRE_CAPACITY": {
+            "value": "16"
+          },
+          "BRAM_KERNEL_CAPACITY": {
+            "value": "16"
           }
         },
         "reference_info": {
@@ -2835,7 +2838,12 @@
                 "value_src": "constant"
               },
               "FREQ_HZ": {
-                "value": "50000000"
+                "value": "50000000",
+                "value_src": "user_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "block_design_processing_system7_0_0_FCLK_CLK0",
+                "value_src": "default_prop"
               }
             },
             "port_maps": {
@@ -2903,7 +2911,12 @@
                 "value_src": "constant"
               },
               "FREQ_HZ": {
-                "value": "50000000"
+                "value": "50000000",
+                "value_src": "user_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "block_design_processing_system7_0_0_FCLK_CLK0",
+                "value_src": "default_prop"
               }
             },
             "port_maps": {
@@ -2965,7 +2978,12 @@
                 "value_src": "constant"
               },
               "FREQ_HZ": {
-                "value": "50000000"
+                "value": "50000000",
+                "value_src": "user_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "block_design_processing_system7_0_0_FCLK_CLK0",
+                "value_src": "default_prop"
               }
             },
             "port_maps": {
@@ -3027,7 +3045,12 @@
                 "value_src": "constant"
               },
               "FREQ_HZ": {
-                "value": "50000000"
+                "value": "50000000",
+                "value_src": "user_prop"
+              },
+              "CLK_DOMAIN": {
+                "value": "block_design_processing_system7_0_0_FCLK_CLK0",
+                "value_src": "default_prop"
               }
             },
             "port_maps": {
@@ -3262,7 +3285,7 @@
             "direction": "I",
             "parameters": {
               "ASSOCIATED_BUSIF": {
-                "value": "s_axi",
+                "value": "s_axi:s_axis_bias:s_axis_feature:s_axis_kernel:m_axis_output",
                 "value_src": "constant"
               },
               "ASSOCIATED_RESET": {
@@ -3293,16 +3316,16 @@
       }
     },
     "interface_nets": {
-      "axi_bottleneck_1_m_axis_output": {
+      "axi_bottleneck_0_m_axis_output": {
         "interface_ports": [
           "axi_dma_3/S_AXIS_S2MM",
-          "axi_bottleneck_1/m_axis_output"
+          "axi_bottleneck_0/m_axis_output"
         ]
       },
       "axi_dma_0_M_AXIS_MM2S": {
         "interface_ports": [
-          "axi_bottleneck_1/s_axis_bias",
-          "axi_dma_0/M_AXIS_MM2S"
+          "axi_dma_0/M_AXIS_MM2S",
+          "axi_bottleneck_0/s_axis_bias"
         ]
       },
       "axi_dma_0_M_AXI_MM2S": {
@@ -3313,8 +3336,8 @@
       },
       "axi_dma_1_M_AXIS_MM2S": {
         "interface_ports": [
-          "axi_bottleneck_1/s_axis_feature",
-          "axi_dma_1/M_AXIS_MM2S"
+          "axi_dma_1/M_AXIS_MM2S",
+          "axi_bottleneck_0/s_axis_feature"
         ]
       },
       "axi_dma_1_M_AXI_MM2S": {
@@ -3325,8 +3348,8 @@
       },
       "axi_dma_2_M_AXIS_MM2S": {
         "interface_ports": [
-          "axi_bottleneck_1/s_axis_kernel",
-          "axi_dma_2/M_AXIS_MM2S"
+          "axi_dma_2/M_AXIS_MM2S",
+          "axi_bottleneck_0/s_axis_kernel"
         ]
       },
       "axi_dma_2_M_AXI_MM2S": {
@@ -3367,8 +3390,8 @@
       },
       "ps7_0_axi_periph_M00_AXI": {
         "interface_ports": [
-          "axi_bottleneck_1/s_axi",
-          "ps7_0_axi_periph/M00_AXI"
+          "ps7_0_axi_periph/M00_AXI",
+          "axi_bottleneck_0/s_axi"
         ]
       },
       "ps7_0_axi_periph_M01_AXI": {
@@ -3424,7 +3447,7 @@
           "axi_mem_intercon/S02_ACLK",
           "axi_dma_3/m_axi_s2mm_aclk",
           "axi_mem_intercon/S03_ACLK",
-          "axi_bottleneck_1/s_axi_aclk"
+          "axi_bottleneck_0/s_axi_aclk"
         ]
       },
       "processing_system7_0_FCLK_RESET0_N": {
@@ -3453,7 +3476,7 @@
           "axi_mem_intercon/S01_ARESETN",
           "axi_mem_intercon/S02_ARESETN",
           "axi_mem_intercon/S03_ARESETN",
-          "axi_bottleneck_1/s_axi_aresetn"
+          "axi_bottleneck_0/s_axi_aresetn"
         ]
       }
     },
@@ -3462,8 +3485,8 @@
         "address_spaces": {
           "Data": {
             "segments": {
-              "SEG_axi_bottleneck_1_reg0": {
-                "address_block": "/axi_bottleneck_1/s_axi/reg0",
+              "SEG_axi_bottleneck_0_reg0": {
+                "address_block": "/axi_bottleneck_0/s_axi/reg0",
                 "offset": "0x40000000",
                 "range": "16M"
               },

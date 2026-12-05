@@ -8,7 +8,8 @@ set board_xml [file normalize [lindex $argv 0]]
 # design
 set bd_name block_design
 set hw_dir [file join $root resnet20-accelerator hw]
-set bd_file [file join $hw_dir $bd_name ${bd_name}.bd]
+set bd_dir [file join $hw_dir $bd_name]
+set bd_file [file join $bd_dir ${bd_name}.bd]
 
 # fpga
 set_param board.repoPaths [list [file dirname $board_xml]]
@@ -22,12 +23,12 @@ create_project -in_memory -part $part
 set_property BOARD_PART $board [current_project]
 set_property TARGET_LANGUAGE Verilog [current_project]
 set_property SOURCE_MGMT_MODE All [current_project]
-set_property include_dirs [list [file join $root resnet20-accelerator rtl compute]] [current_fileset]
 source [file join $hw_dir read_rtl.tcl]
 
 ################################
-# open block design
+# reset wrapper and open block design
 ################################
+file delete -- [file join $bd_dir hdl ${bd_name}_wrapper.v]
 read_bd $bd_file
 open_bd_design $bd_file
 validate_bd_design
@@ -37,7 +38,7 @@ validate_bd_design
 ################################
 set bd_source [get_files $bd_file]
 set_property SYNTH_CHECKPOINT_MODE None $bd_source
-generate_target all $bd_source
+generate_target -force all $bd_source
 make_wrapper -top -import -force $bd_source
 update_compile_order -fileset sources_1
 

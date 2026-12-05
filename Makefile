@@ -32,7 +32,7 @@ output:
 .PHONY: bd_init bd_clean bd_generate_bitstream
 
 bd_open: clean_pre
-	vivado -mode $(UI) -journal "$(PATH_LOG)/bd.jou" -log "$(PATH_LOG)/bd.log" -source "$(PATH_TASK)/bd_create.tcl" -tclargs "$(BOARD_FILE)"
+	vivado -mode gui -journal "$(PATH_LOG)/bd.jou" -log "$(PATH_LOG)/bd.log" -source "$(PATH_TASK)/bd_create.tcl" -tclargs "$(BOARD_FILE)"
 	${MAKE} clean_post
 
 bd_generate_bitstream: clean_pre
@@ -61,4 +61,8 @@ vitis_debug: clean_pre
 # ALL
 ################################
 
-all: bd_generate_bitstream vitis_boot vitis_debug
+.PHONY: all
+all:
+	$(MAKE) bd_generate_bitstream
+	$(MAKE) vitis_boot
+	$(MAKE) vitis_debug
