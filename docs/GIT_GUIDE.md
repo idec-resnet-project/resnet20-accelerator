@@ -132,7 +132,7 @@ git commit -m "<type>(<scope>): <description>"
 **Example**
 
 ```bash
-git add rtl/mac.v
+git add resnet20-accelerator/rtl/core/mac_v3_lhs.v
 git commit -m "feat(mac): implement MAC module"
 ```
 

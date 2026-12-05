@@ -10,21 +10,21 @@ git clone -b feat/memory-hyunkeon-1.0.0 https://github.com/idec-resnet-project/r
 cd resnet20-accelerator
 
 # Run behavioral simulation
-./scripts/behav_sim.bat tb_axi_bottleneck_stepbystep --gui
+./utiles/scripts/behav_sim.bat tb_axi_bottleneck_stepbystep --gui
 ```
 
 ## Use Your Own Core RTL
 
-1. Replace the RTL files in `rtl/compute` with your own implementation.
+1. Replace the RTL files in `resnet20-accelerator/rtl/compute` with your own implementation.
 
 2. Run the behavioral simulation:
 
 ```bash
-./scripts/behav_sim.bat tb_axi_bottleneck_stepbystep --gui
+./utiles/scripts/behav_sim.bat tb_axi_bottleneck_stepbystep --gui
 ```
 
 > [!CAUTION]
-> Do not modify the port definitions in `rtl/compute/axi_bottleneck.sv`.
+> Do not modify the port definitions in `resnet20-accelerator/rtl/compute/axi_bottleneck.v`.
 
 ## PASS criteria
 
@@ -34,13 +34,13 @@ cd resnet20-accelerator
 
 ```bash
 # Run behavioral simulation
-./scripts/behav_sim.bat tb_axi_bottleneck_conv1x1 --gui
+./utiles/scripts/behav_sim.bat tb_axi_bottleneck_conv1x1 --gui
 # without gui
-./scripts/behav_sim.bat tb_axi_bottleneck_conv1x1
+./utiles/scripts/behav_sim.bat tb_axi_bottleneck_conv1x1
 # without gui, skip complie
-./scripts/behav_sim.bat tb_axi_bottleneck_conv1x1 --skip-compile
+./utiles/scripts/behav_sim.bat tb_axi_bottleneck_conv1x1 --skip-compile
 
 # Run synthesis simulation
-./scripts/synthesis_sim.bat tb_axi_bottleneck_conv1x1 --gui
+./utiles/scripts/synthesis_sim.bat tb_axi_bottleneck_conv1x1 --gui
 
 ```

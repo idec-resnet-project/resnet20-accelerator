@@ -1,7 +1,0 @@
-the_ROM_image:
-{
-  [bootloader] "C:/Users/idec/Desktop/chohyunkeon/github/resnet20-accelerator/hw/vitis/platform/export/platform/sw/platform/boot/fsbl.elf"
-  "C:/Users/idec/Desktop/chohyunkeon/github/resnet20-accelerator/hw/block_design.bit"
-  "C:/Users/idec/Desktop/chohyunkeon/github/resnet20-accelerator/hw/vitis/application/Debug/application.elf"
-  [load=0x1FF00000] "C:/Users/idec/Desktop/chohyunkeon/github/resnet20-accelerator/hw/vitis/application/src/model/resnet20.bin"
-}

@@ -1,5 +1,5 @@
 set root [file dirname [file dirname [file normalize [info script]]]]
-set hw_dir [file join $root hw]
+set hw_dir [file join $root resnet20-accelerator hw]
 set workspace_dir [file join $hw_dir vitis]
 set app_dir [file join $workspace_dir application]
 set src_dir [file join $app_dir src]

@@ -2,8 +2,10 @@
 # Init
 ################################
 set root [file dirname [file dirname [file normalize [info script]]]]
-set hw_dir [file join $root hw]
+set hw_dir [file join $root resnet20-accelerator hw]
 set workspace_dir [file join $hw_dir vitis]
+set xsa_path [file join $hw_dir block_design.xsa]
+set debug_hw_dir [file join $workspace_dir debug_hw]
 set app_dir [file join $workspace_dir application]
 set src_dir [file join $app_dir src]
 set model_dir [file join $src_dir model]
@@ -22,8 +24,19 @@ regexp -line {^[ \t]*#define[ \t]+WEIGHT_FILE[ \t]+"([^"]+)"} $model_text -> wei
 # Build and initialize the target
 ################################
 setws $workspace_dir
+
+platform active platform
+platform config -updatehw $xsa_path
+platform generate
+
 app config -name application build-config debug
+app clean -name application
 app build -name application
+
+# HSI extracts files beside the XSA passed to loadhw.
+file mkdir $debug_hw_dir
+set debug_xsa [file join $debug_hw_dir [file tail $xsa_path]]
+file copy -force $xsa_path $debug_xsa
 
 connect
 targets -set -nocase -filter {name =~ "*Cortex-A9*#0"}
@@ -31,7 +44,7 @@ rst -system
 fpga -file [file join $hw_dir block_design.bit]
 
 targets -set -filter {name =~ "APU"}
-loadhw -hw [file join $hw_dir block_design.xsa]
+loadhw -hw $debug_xsa
 source [file join $app_dir _ide psinit ps7_init.tcl]
 ps7_init
 ps7_post_config

@@ -1,0 +1,15 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
+| Date         : Sat Dec  5 23:12:12 2026
+| Host         : CHOHK running 64-bit major release  (build 9200)
+| Command      : report_cdc -details -file C:/Users/zlak0/Desktop/IDEC/tmp/resnet20-accelerator_jihye/resnet20-accelerator/hw/report/cdc.rpt
+| Design       : block_design_wrapper
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+CDC Report
+
+All paths are Safely Timed.
+

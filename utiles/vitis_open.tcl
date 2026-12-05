@@ -2,7 +2,7 @@
 # Init
 ################################
 set root [file dirname [file dirname [file normalize [info script]]]]
-set workspace_dir [file join $root hw vitis]
+set workspace_dir [file join $root resnet20-accelerator hw vitis]
 
 ################################
 # open Vitis workspace

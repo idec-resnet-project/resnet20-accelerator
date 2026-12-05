@@ -59,4 +59,4 @@ output_data                  : 현재 phase 출력
 입력 수집 task와 이전 결과 출력 task를 실행합니다. TB는 GAP의
 `out_enable=1`인 클럭마다 결과를 바로 저장하며, ready와 출력 FIFO는 사용하지 않습니다.
 
-[배치·인터페이스 상세](appendix.md) · [실행 코드](../bottleneck/bench/tb_core/tb_core.sv)
+[배치·인터페이스 상세](appendix.md) · [실행 코드](../resnet20-accelerator/tb/tb_core/tb_core.sv)

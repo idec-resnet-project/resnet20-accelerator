@@ -11,7 +11,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("port", help="Serial port, for example COM5")
     parser.add_argument("--baud", type=int, default=115200)
-    parser.add_argument("--output", type=Path, default="hw/uart.log")
+    parser.add_argument("--output", type=Path, default="resnet20-accelerator/hw/uart.log")
     args = parser.parse_args()
     try:
         with serial.Serial(args.port, args.baud) as uart, args.output.open("wb", buffering=0) as log:

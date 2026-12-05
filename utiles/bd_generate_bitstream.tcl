@@ -7,8 +7,8 @@ set board_xml [file normalize [lindex $argv 0]]
 
 # design
 set bd_name block_design
-set bd_file [file join $root hw $bd_name ${bd_name}.bd]
-set output_dir [file join $root hw]
+set hw_dir [file join $root resnet20-accelerator hw]
+set bd_file [file join $hw_dir $bd_name ${bd_name}.bd]
 
 # fpga
 set_param board.repoPaths [list [file dirname $board_xml]]
@@ -22,8 +22,8 @@ create_project -in_memory -part $part
 set_property BOARD_PART $board [current_project]
 set_property TARGET_LANGUAGE Verilog [current_project]
 set_property SOURCE_MGMT_MODE All [current_project]
-set_property include_dirs [list [file join $root rtl compute]] [current_fileset]
-source [file join $root hw read_rtl.tcl]
+set_property include_dirs [list [file join $root resnet20-accelerator rtl compute]] [current_fileset]
+source [file join $hw_dir read_rtl.tcl]
 
 ################################
 # open block design
@@ -52,12 +52,31 @@ route_design
 ################################
 # write bitstream
 ################################
-file mkdir $output_dir
-write_bitstream -force [file join $output_dir ${bd_name}.bit]
-write_hw_platform -fixed -include_bit -force -file [file join $output_dir ${bd_name}.xsa]
+file mkdir $hw_dir
+write_bitstream -force [file join $hw_dir ${bd_name}.bit]
+write_hw_platform -fixed -include_bit -force -file [file join $hw_dir ${bd_name}.xsa]
 
 ################################
-# report
+# post-route reports
 ################################
-report_utilization -hierarchical -hierarchical_depth 0 -file [file join $output_dir utilization.rpt]
-report_timing_summary -file [file join $output_dir timing_summary.rpt]
+set report_dir [file join $hw_dir report]
+file mkdir $report_dir
+
+foreach {filename command} {
+    utilization.rpt       {report_utilization -hierarchical -hierarchical_depth 0}
+    ram_utilization.rpt   {report_ram_utilization -include_lutram}
+    timing_summary.rpt    {report_timing_summary -delay_type min_max -report_unconstrained}
+    timing_paths.rpt      {report_timing -delay_type min_max -max_paths 20 -path_type full_clock_expanded}
+    clock_interaction.rpt {report_clock_interaction}
+    cdc.rpt               {report_cdc -details}
+    route_status.rpt      {report_route_status}
+    drc.rpt               {report_drc}
+    methodology.rpt       {report_methodology}
+    power.rpt             {report_power}
+} {
+    set report_path [file join $report_dir $filename]
+    file delete -- $report_path
+    {*}$command -file $report_path
+}
+
+puts "Vivado reports saved under $report_dir"
