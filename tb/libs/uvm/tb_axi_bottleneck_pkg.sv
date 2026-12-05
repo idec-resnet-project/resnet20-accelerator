@@ -7,6 +7,7 @@ package tb_axi_bottleneck_pkg;
     bit test_failed;
 
     function automatic void test_error(string id, string message);
+        // 이 오류는 UVM 리포트 카운터 대신 test_failed에 남는다. 테스트 종료 시 두 경로를 모두 확인한다.
         test_failed = 1;
         $display("[ ERROR ] [%s] %s", id, message);
     endfunction

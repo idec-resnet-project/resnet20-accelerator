@@ -8,6 +8,7 @@ module tb_core;
     string data_dir;
     localparam int OUTPUT_FRAC_BITS  = 10;
     // Conservative drain for the packed MAC, serial shortcut and 16 GAP divide stages.
+    // 40클럭은 마지막 입력 뒤 출력을 더 지켜보는 여유다. 각 연산의 지연이 40클럭이라는 뜻은 아니다.
     localparam int CORE_PIPELINE_CYCLES = 40;
     localparam int CORE_FRAC_BITS = 10;
 
@@ -16,8 +17,6 @@ module tb_core;
     // --------------------------------
     logic clk  = 0;
     logic nrst = 0;
-
-    always #5 clk = ~clk;
 
     // --------------------------------
     // Core interface
@@ -40,6 +39,8 @@ module tb_core;
     wire signed [15:0] out_data;
 
     int input_gap = 0;
+
+    always #5 clk = ~clk;
 
     // MAC은 항상 켜고 일반 풀링은 끈다. 잔차 합산·ReLU·GAP은 레이어 설정을 따른다.
     core dut (
@@ -94,6 +95,7 @@ module tb_core;
 
                 OP_SKIP: begin
                     // Preserve the identity shortcut before updating feature.
+                    // 다음 합성곱이 feature를 덮어쓰기 전에 같은 HWC 주소로 잔차 입력을 복사한다.
                     for (int j = 0; j < layer.width * layer.height * layer.cin; j++)
                         shortcut[j] = feature[j];
                 end
@@ -102,6 +104,7 @@ module tb_core;
             endcase
         end
 
+        // 클럭 주기가 10 ns라서 경과 시간을 10으로 나눈다. AXI 전송, PS 실행 시간이나 배선 후 타이밍은 이 수치에 없다.
         $display("[ PERF ] %s model cycles=%0d (includes configuration, bubbles and drains)", model_name, ($time-start_time)/10);
         // 가중치를 덜 읽거나 더 읽은 경우는 최종 로짓이 맞아도 실패로 본다.
         if (weights_consumed != weight_words)
@@ -122,8 +125,10 @@ module tb_core;
             default: $fatal(1, "Unknown model %s", model_name);
         endcase
         data_dir = {"tb/libs/models/", model_name, "/data"};
+        // Toy는 코어 시험용 레이어 목록을 따로 쓴다. 정수 기준 파일은 가중치 파일과 별도로 고른다.
         manifest_path = model_name == "toy" ? "verification/core/toy-layers.txt" : {data_dir,"/layers.txt"};
         if (!$value$plusargs("EXACT=%s", exact_path)) exact_path = {"verification/core/",model_name,"-exact.txt"};
+        // 내부 누산 결과가 지나가는 신호의 폭을 확인한다. 폭이 맞아도 반올림과 포화가 맞는지는 뒤에서 따로 본다.
         if ($bits(dut.u_mac.u_member.proc_data) != 48) $fatal(1, "DUT accumulator path is not 48 bits");
         if (!$value$plusargs("weight_path=%s", weight_path))
             weight_path = {data_dir, "/weight.bin"};
@@ -139,6 +144,7 @@ module tb_core;
         check_schedule();
 `ifdef TB_CORE_POST_SYNTHESIS
         // The Vivado global startup reset holds the primitives for 100 ns.
+        // 합성 후 벤치에서만 전역 리셋 100 ns를 넘긴다. 일반 RTL 시험에는 이 대기가 없다.
         repeat (11) @(negedge clk);
 `endif
         repeat (3) @(negedge clk);
@@ -156,6 +162,7 @@ module tb_core;
         check_logit_snr();
         check_exact_logits();
         idle(2);
+        // 이 PASS는 선택한 모델 입력의 코어 출력까지다. 중간 텐서 전체, AXI 핸드셰이크, 보드 동작은 검사하지 않는다.
         $display("[ PASS ] ALL TESTS PASSED");
         $finish;
     end

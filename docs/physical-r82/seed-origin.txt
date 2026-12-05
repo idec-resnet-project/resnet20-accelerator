@@ -1,0 +1,1 @@
+Seed copied 471 verified board-source files from C:\work\r81-route-qa\physical/seed. Original assembly C:/work/r7v2/p/fpga/zedboard/_gen/ps; manifest SHA256=C517D6EBD2455D7125778F98BFB77A3FFC7A8D3069708CC4B06C3A6279744DD3. No accelerator RTL, fabric.v, checkpoint, bitstream, or XSA in seed. Current fabric.v added separately.

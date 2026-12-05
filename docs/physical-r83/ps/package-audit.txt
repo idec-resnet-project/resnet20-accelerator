@@ -1,0 +1,8 @@
+Fresh compile: C:\work\r83-route-qa/p/ps.runs/synth_1/sys_wrapper.tcl
+All manifest RTL references and current fabric.v present; actual synth log references current controller, axi_bottleneck, fabric. No historical DCP read.
+BD=ps,rst,dma,accel,gp,hp
+XSA sys.hwh verified: fabric, axi_dma, processing_system7, two smartconnects, proc_sys_reset; ps7_init.tcl present. OOC synthesis sources verified separately.
+bit SHA256=0D68F87C4BE2749F2C2034CD94F93F7C6731AEBA66D8922B561F1B9541C71316
+embedded_bit_SHA256=0D68F87C4BE2749F2C2034CD94F93F7C6731AEBA66D8922B561F1B9541C71316
+XSA SHA256=FF961D1B6A9B0C0FF6D837EB9382075E07BEFF54D0CDC2F02D610B52C0678AA6
+PASS

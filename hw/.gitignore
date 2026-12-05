@@ -1,4 +1,0 @@
-/build/
-/sw/build/
-!/prebuilt/*.bit
-!/prebuilt/*.elf

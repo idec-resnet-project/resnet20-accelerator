@@ -1,0 +1,1 @@
+Board IP source seed only: C:\work\r7v2\p\fpga\zedboard/_gen/ps. No DCP, bit, XSA, or accelerator sources. PS Tcl non-comment statements identical; master.xdc and board XML/preset hashes match. Current pinned fabric.v is separately added.

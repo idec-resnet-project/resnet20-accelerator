@@ -1,0 +1,8 @@
+Fresh compile: C:\work\r82-resnet-qa\phys/p/ps.runs/synth_1/sys_wrapper.tcl
+All manifest RTL references and current fabric.v present; actual synth log references current controller, axi_bottleneck, fabric. No historical DCP read.
+BD=ps,rst,dma,accel,gp,hp
+XSA sys.hwh verified: fabric, axi_dma, processing_system7, two smartconnects, proc_sys_reset; ps7_init.tcl present. OOC synthesis sources verified separately.
+bit SHA256=C2D32369C917FDA978CA8160EE8488C1ECFA6D72F24399AAEB437D02B8690ADD
+embedded_bit_SHA256=C2D32369C917FDA978CA8160EE8488C1ECFA6D72F24399AAEB437D02B8690ADD
+XSA SHA256=CBA882C74AF710638BB34E9330E6DEA8E1968F0B85E9BB90968686E15DE7AF7D
+PASS

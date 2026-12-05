@@ -1,5 +1,6 @@
 package model_pkg;
     import model_contract_pkg::*;
+    // 30은 합성곱 층 수가 아니라 INPUT·SKIP·FC_OUT까지 포함한 명령 행 수다.
     localparam int LAYER_COUNT = 30;
     localparam int LOGIT_COUNT = 10;
     localparam int WEIGHT_WORDS = 271690;

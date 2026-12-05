@@ -1,0 +1,272 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Sat Dec  5 13:28:51 2026
+| Host         : JinHyeok running 64-bit major release  (build 9200)
+| Command      : report_timing -delay_type max -path_type full_clock_expanded -input_pins -max_paths 3 -file C:/work/r82-resnet-qa/phys/o/impl_1/setup.rpt
+| Design       : axi_bottleneck
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.963ns  (required time - arrival time)
+  Source:                 u_top_bottleneck/u_controller/output_channel_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_top_bottleneck/u_controller/resp_state_reg[3]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        8.906ns  (logic 3.116ns (34.988%)  route 5.790ns (65.012%))
+  Logic Levels:           11  (CARRY4=3 LUT2=1 LUT3=1 LUT5=3 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1980, unset)         0.973     0.973    u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X43Y24         FDRE                                         r  u_top_bottleneck/u_controller/output_channel_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y24         FDRE (Prop_fdre_C_Q)         0.419     1.392 f  u_top_bottleneck/u_controller/output_channel_reg[2]/Q
+                         net (fo=22, routed)          1.105     2.497    u_top_bottleneck/u_controller/output_channel[2]
+    SLICE_X34Y23                                                      f  u_top_bottleneck/u_controller/state_now[5]_i_6/I4
+    SLICE_X34Y23         LUT6 (Prop_lut6_I4_O)        0.296     2.793 r  u_top_bottleneck/u_controller/state_now[5]_i_6/O
+                         net (fo=4, routed)           0.694     3.487    u_top_bottleneck/u_controller/state_now[5]_i_6_n_0
+    SLICE_X34Y23                                                      r  u_top_bottleneck/u_controller/bias_done_i_19/I0
+    SLICE_X34Y23         LUT2 (Prop_lut2_I0_O)        0.152     3.639 r  u_top_bottleneck/u_controller/bias_done_i_19/O
+                         net (fo=3, routed)           0.456     4.095    u_top_bottleneck/u_controller/bias_done_i_19_n_0
+    SLICE_X34Y22                                                      r  u_top_bottleneck/u_controller/bias_done_i_18/I4
+    SLICE_X34Y22         LUT6 (Prop_lut6_I4_O)        0.348     4.443 f  u_top_bottleneck/u_controller/bias_done_i_18/O
+                         net (fo=1, routed)           0.456     4.899    u_top_bottleneck/u_controller/bias_done_i_18_n_0
+    SLICE_X32Y23                                                      f  u_top_bottleneck/u_controller/bias_done_i_15/I0
+    SLICE_X32Y23         LUT5 (Prop_lut5_I0_O)        0.124     5.023 r  u_top_bottleneck/u_controller/bias_done_i_15/O
+                         net (fo=1, routed)           0.000     5.023    u_top_bottleneck/u_controller/bias_done_i_15_n_0
+    SLICE_X32Y23                                                      r  u_top_bottleneck/u_controller/bias_done_reg_i_7/S[0]
+    SLICE_X32Y23         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.513     5.536 r  u_top_bottleneck/u_controller/bias_done_reg_i_7/CO[3]
+                         net (fo=1, routed)           0.000     5.536    u_top_bottleneck/u_controller/bias_done_reg_i_7_n_0
+    SLICE_X32Y24                                                      r  u_top_bottleneck/u_controller/bias_done_reg_i_3/CI
+    SLICE_X32Y24         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     5.653 r  u_top_bottleneck/u_controller/bias_done_reg_i_3/CO[3]
+                         net (fo=1, routed)           0.009     5.662    u_top_bottleneck/u_controller/bias_done_reg_i_3_n_0
+    SLICE_X32Y25                                                      r  u_top_bottleneck/u_controller/bias_done_reg_i_2/CI
+    SLICE_X32Y25         CARRY4 (Prop_carry4_CI_CO[2])
+                                                      0.229     5.891 r  u_top_bottleneck/u_controller/bias_done_reg_i_2/CO[2]
+                         net (fo=2, routed)           0.766     6.657    u_top_bottleneck/u_controller/at_last_bias_word
+    SLICE_X32Y22                                                      r  u_top_bottleneck/u_controller/state_now[7]__0_i_6/I3
+    SLICE_X32Y22         LUT5 (Prop_lut5_I3_O)        0.310     6.967 r  u_top_bottleneck/u_controller/state_now[7]__0_i_6/O
+                         net (fo=1, routed)           0.622     7.589    u_top_bottleneck/u_controller/state_now[7]__0_i_6_n_0
+    SLICE_X36Y20                                                      r  u_top_bottleneck/u_controller/state_now[7]__0_i_2/I5
+    SLICE_X36Y20         LUT6 (Prop_lut6_I5_O)        0.124     7.713 r  u_top_bottleneck/u_controller/state_now[7]__0_i_2/O
+                         net (fo=5, routed)           0.787     8.501    u_top_bottleneck/u_controller/state_now[7]__0_i_2_n_0
+    SLICE_X43Y21                                                      r  u_top_bottleneck/u_controller/state_now[7]_i_5/I2
+    SLICE_X43Y21         LUT3 (Prop_lut3_I2_O)        0.152     8.653 f  u_top_bottleneck/u_controller/state_now[7]_i_5/O
+                         net (fo=2, routed)           0.416     9.069    u_top_bottleneck/u_controller/state_now[7]_i_5_n_0
+    SLICE_X43Y21                                                      f  u_top_bottleneck/u_controller/resp_state[3]_i_2/I0
+    SLICE_X43Y21         LUT5 (Prop_lut5_I0_O)        0.332     9.401 r  u_top_bottleneck/u_controller/resp_state[3]_i_2/O
+                         net (fo=1, routed)           0.478     9.879    u_top_bottleneck/u_controller/resp_state[3]_i_2_n_0
+    SLICE_X44Y21         FDRE                                         r  u_top_bottleneck/u_controller/resp_state_reg[3]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  s_axi_aclk (IN)
+                         net (fo=1980, unset)         0.924    10.924    u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X44Y21         FDRE                                         r  u_top_bottleneck/u_controller/resp_state_reg[3]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X44Y21         FDRE (Setup_fdre_C_D)       -0.047    10.842    u_top_bottleneck/u_controller/resp_state_reg[3]
+  -------------------------------------------------------------------
+                         required time                         10.842    
+                         arrival time                          -9.879    
+  -------------------------------------------------------------------
+                         slack                                  0.963    
+
+Slack (MET) :             1.194ns  (required time - arrival time)
+  Source:                 u_top_bottleneck/u_controller/cfg_update_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_top_bottleneck/u_controller/main_side_log_reg[1]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        8.753ns  (logic 3.697ns (42.237%)  route 5.056ns (57.763%))
+  Logic Levels:           12  (CARRY4=6 LUT3=1 LUT5=2 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1980, unset)         0.973     0.973    u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X43Y26         FDRE                                         r  u_top_bottleneck/u_controller/cfg_update_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y26         FDRE (Prop_fdre_C_Q)         0.456     1.429 r  u_top_bottleneck/u_controller/cfg_update_reg[2]/Q
+                         net (fo=152, routed)         1.273     2.702    u_top_bottleneck/u_controller/cfg_update_reg[7]_0[0]
+    SLICE_X38Y29                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_20/I1
+    SLICE_X38Y29         LUT3 (Prop_lut3_I1_O)        0.124     2.826 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_20/O
+                         net (fo=3, routed)           0.492     3.318    u_top_bottleneck/u_controller/expected_result_words[0]
+    SLICE_X42Y29                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_19/CYINIT
+    SLICE_X42Y29         CARRY4 (Prop_carry4_CYINIT_CO[3])
+                                                      0.595     3.913 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_19/CO[3]
+                         net (fo=1, routed)           0.000     3.913    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_19_n_0
+    SLICE_X42Y30                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_18/CI
+    SLICE_X42Y30         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     4.030 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_18/CO[3]
+                         net (fo=1, routed)           0.000     4.030    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_18_n_0
+    SLICE_X42Y31                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_17/CI
+    SLICE_X42Y31         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     4.147 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_17/CO[3]
+                         net (fo=1, routed)           0.000     4.147    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_17_n_0
+    SLICE_X42Y32                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_16/CI
+    SLICE_X42Y32         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.315     4.462 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_16/O[3]
+                         net (fo=1, routed)           0.576     5.038    u_top_bottleneck/u_controller/result_last_index[16]
+    SLICE_X43Y31                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_9/I4
+    SLICE_X43Y31         LUT6 (Prop_lut6_I4_O)        0.307     5.345 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_9/O
+                         net (fo=1, routed)           0.000     5.345    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_9_n_0
+    SLICE_X43Y31                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_2/S[1]
+    SLICE_X43Y31         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550     5.895 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_2/CO[3]
+                         net (fo=1, routed)           0.000     5.895    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_2_n_0
+    SLICE_X43Y32                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_1/CI
+    SLICE_X43Y32         CARRY4 (Prop_carry4_CI_CO[2])
+                                                      0.228     6.123 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_1/CO[2]
+                         net (fo=4, routed)           0.745     6.868    u_top_bottleneck/u_controller/dma_result_last0
+    SLICE_X39Y28                                                      r  u_top_bottleneck/u_controller/state_now[6]_i_3/I4
+    SLICE_X39Y28         LUT5 (Prop_lut5_I4_O)        0.308     7.176 r  u_top_bottleneck/u_controller/state_now[6]_i_3/O
+                         net (fo=4, routed)           0.698     7.874    u_top_bottleneck/u_controller/state_now[6]_i_3_n_0
+    SLICE_X42Y23                                                      r  u_top_bottleneck/u_controller/main_channels[6]_i_4/I5
+    SLICE_X42Y23         LUT6 (Prop_lut6_I5_O)        0.332     8.206 f  u_top_bottleneck/u_controller/main_channels[6]_i_4/O
+                         net (fo=5, routed)           0.714     8.920    u_top_bottleneck/u_controller/state_now_reg[1]__0_0
+    SLICE_X42Y25                                                      f  u_top_bottleneck/u_controller/main_side_log[2]_i_3/I0
+    SLICE_X42Y25         LUT5 (Prop_lut5_I0_O)        0.124     9.044 f  u_top_bottleneck/u_controller/main_side_log[2]_i_3/O
+                         net (fo=3, routed)           0.558     9.602    u_top_bottleneck/u_controller/main_side_log[2]_i_3_n_0
+    SLICE_X41Y26                                                      f  u_top_bottleneck/u_controller/main_side_log[1]_i_1/I5
+    SLICE_X41Y26         LUT6 (Prop_lut6_I5_O)        0.124     9.726 r  u_top_bottleneck/u_controller/main_side_log[1]_i_1/O
+                         net (fo=1, routed)           0.000     9.726    u_top_bottleneck/u_controller/main_side_log[1]_i_1_n_0
+    SLICE_X41Y26         FDRE                                         r  u_top_bottleneck/u_controller/main_side_log_reg[1]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  s_axi_aclk (IN)
+                         net (fo=1980, unset)         0.924    10.924    u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X41Y26         FDRE                                         r  u_top_bottleneck/u_controller/main_side_log_reg[1]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X41Y26         FDRE (Setup_fdre_C_D)        0.031    10.920    u_top_bottleneck/u_controller/main_side_log_reg[1]
+  -------------------------------------------------------------------
+                         required time                         10.920    
+                         arrival time                          -9.726    
+  -------------------------------------------------------------------
+                         slack                                  1.194    
+
+Slack (MET) :             1.196ns  (required time - arrival time)
+  Source:                 u_top_bottleneck/u_controller/cfg_update_reg[2]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_top_bottleneck/u_controller/main_side_log_reg[0]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        8.749ns  (logic 3.697ns (42.256%)  route 5.052ns (57.744%))
+  Logic Levels:           12  (CARRY4=6 LUT3=1 LUT5=2 LUT6=3)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 10.924 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1980, unset)         0.973     0.973    u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X43Y26         FDRE                                         r  u_top_bottleneck/u_controller/cfg_update_reg[2]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X43Y26         FDRE (Prop_fdre_C_Q)         0.456     1.429 r  u_top_bottleneck/u_controller/cfg_update_reg[2]/Q
+                         net (fo=152, routed)         1.273     2.702    u_top_bottleneck/u_controller/cfg_update_reg[7]_0[0]
+    SLICE_X38Y29                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_20/I1
+    SLICE_X38Y29         LUT3 (Prop_lut3_I1_O)        0.124     2.826 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_20/O
+                         net (fo=3, routed)           0.492     3.318    u_top_bottleneck/u_controller/expected_result_words[0]
+    SLICE_X42Y29                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_19/CYINIT
+    SLICE_X42Y29         CARRY4 (Prop_carry4_CYINIT_CO[3])
+                                                      0.595     3.913 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_19/CO[3]
+                         net (fo=1, routed)           0.000     3.913    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_19_n_0
+    SLICE_X42Y30                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_18/CI
+    SLICE_X42Y30         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     4.030 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_18/CO[3]
+                         net (fo=1, routed)           0.000     4.030    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_18_n_0
+    SLICE_X42Y31                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_17/CI
+    SLICE_X42Y31         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     4.147 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_17/CO[3]
+                         net (fo=1, routed)           0.000     4.147    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_17_n_0
+    SLICE_X42Y32                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_16/CI
+    SLICE_X42Y32         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.315     4.462 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_16/O[3]
+                         net (fo=1, routed)           0.576     5.038    u_top_bottleneck/u_controller/result_last_index[16]
+    SLICE_X43Y31                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_9/I4
+    SLICE_X43Y31         LUT6 (Prop_lut6_I4_O)        0.307     5.345 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_9/O
+                         net (fo=1, routed)           0.000     5.345    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_9_n_0
+    SLICE_X43Y31                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_2/S[1]
+    SLICE_X43Y31         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.550     5.895 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_2/CO[3]
+                         net (fo=1, routed)           0.000     5.895    u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_2_n_0
+    SLICE_X43Y32                                                      r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_1/CI
+    SLICE_X43Y32         CARRY4 (Prop_carry4_CI_CO[2])
+                                                      0.228     6.123 r  u_top_bottleneck/u_controller/m_axis_output_tlast_INST_0_i_1/CO[2]
+                         net (fo=4, routed)           0.745     6.868    u_top_bottleneck/u_controller/dma_result_last0
+    SLICE_X39Y28                                                      r  u_top_bottleneck/u_controller/state_now[6]_i_3/I4
+    SLICE_X39Y28         LUT5 (Prop_lut5_I4_O)        0.308     7.176 r  u_top_bottleneck/u_controller/state_now[6]_i_3/O
+                         net (fo=4, routed)           0.698     7.874    u_top_bottleneck/u_controller/state_now[6]_i_3_n_0
+    SLICE_X42Y23                                                      r  u_top_bottleneck/u_controller/main_channels[6]_i_4/I5
+    SLICE_X42Y23         LUT6 (Prop_lut6_I5_O)        0.332     8.206 f  u_top_bottleneck/u_controller/main_channels[6]_i_4/O
+                         net (fo=5, routed)           0.714     8.920    u_top_bottleneck/u_controller/state_now_reg[1]__0_0
+    SLICE_X42Y25                                                      f  u_top_bottleneck/u_controller/main_side_log[2]_i_3/I0
+    SLICE_X42Y25         LUT5 (Prop_lut5_I0_O)        0.124     9.044 f  u_top_bottleneck/u_controller/main_side_log[2]_i_3/O
+                         net (fo=3, routed)           0.554     9.598    u_top_bottleneck/u_controller/main_side_log[2]_i_3_n_0
+    SLICE_X41Y26                                                      f  u_top_bottleneck/u_controller/main_side_log[0]_i_1/I5
+    SLICE_X41Y26         LUT6 (Prop_lut6_I5_O)        0.124     9.722 r  u_top_bottleneck/u_controller/main_side_log[0]_i_1/O
+                         net (fo=1, routed)           0.000     9.722    u_top_bottleneck/u_controller/main_side_log[0]_i_1_n_0
+    SLICE_X41Y26         FDRE                                         r  u_top_bottleneck/u_controller/main_side_log_reg[0]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  
+                                                      0.000    10.000 r  s_axi_aclk (IN)
+                         net (fo=1980, unset)         0.924    10.924    u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X41Y26         FDRE                                         r  u_top_bottleneck/u_controller/main_side_log_reg[0]/C
+                         clock pessimism              0.000    10.924    
+                         clock uncertainty           -0.035    10.889    
+    SLICE_X41Y26         FDRE (Setup_fdre_C_D)        0.029    10.918    u_top_bottleneck/u_controller/main_side_log_reg[0]
+  -------------------------------------------------------------------
+                         required time                         10.918    
+                         arrival time                          -9.722    
+  -------------------------------------------------------------------
+                         slack                                  1.196    
+
+
+
+

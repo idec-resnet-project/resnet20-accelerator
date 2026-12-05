@@ -54,27 +54,27 @@ module top_bottleneck #(
     output wire [BITWIDTH-1:0]        dma_result_data
 );
     // --------------------------------
+    // 선언
+    // --------------------------------
+
     // Buffer ports
-    // --------------------------------
-    wire                            fmem_wr_en, fmem_wr_bank, fmem_wr_dma, fmem_rd_bank;
-    wire [BRAM_FEATRE_CAPACITY-1:0] fmem_wr_addr, fmem_rd_addr;
-    wire [BITWIDTH-1:0]             fmem_rd_data [0:1];
+    wire                                  fmem_wr_en, fmem_wr_bank, fmem_wr_dma, fmem_rd_bank;
+    wire [BRAM_FEATRE_CAPACITY-1:0]       fmem_wr_addr, fmem_rd_addr;
+    wire [BITWIDTH-1:0]                   fmem_rd_data [0:1];
 
-    wire                            kmem_wr_en;
-    wire [BRAM_KERNEL_CAPACITY-1:0] kmem_wr_addr, kmem_rd_addr;
-    wire [BITWIDTH-1:0]             kmem_rd_data;
+    wire                                  kmem_wr_en;
+    wire [BRAM_KERNEL_CAPACITY-1:0]       kmem_wr_addr, kmem_rd_addr;
+    wire [BITWIDTH-1:0]                   kmem_rd_data;
 
-    wire                            bmem_wr_en;
-    wire [BRAM_BIAS_CAPACITY-1:0]   bmem_wr_addr, bmem_rd_addr;
-    wire [BITWIDTH-1:0]             bmem_rd_data;
+    wire                                  bmem_wr_en;
+    wire [BRAM_BIAS_CAPACITY-1:0]         bmem_wr_addr, bmem_rd_addr;
+    wire [BITWIDTH-1:0]                   bmem_rd_data;
 
-    wire                            rmem_wr_en;
-    wire [BRAM_FEATRE_CAPACITY-1:0] rmem_wr_addr, rmem_rd_addr;
-    wire [BITWIDTH-1:0]             rmem_rd_data;
+    wire                                  rmem_wr_en;
+    wire [BRAM_FEATRE_CAPACITY-1:0]       rmem_wr_addr, rmem_rd_addr;
+    wire [BITWIDTH-1:0]                   rmem_rd_data;
 
-    // --------------------------------
     // Core control and data
-    // --------------------------------
     wire                                  mac_enable, residual_enable, relu_enable;
     wire                                  pooling_enable, gap_enable;
     wire [BITWIDTH_MAC_ITERATION-1:0]     mac_iteration;
@@ -84,14 +84,25 @@ module top_bottleneck #(
     wire                                  out_enable;
     wire [BITWIDTH-1:0]                   core_out_data;
 
+    // Datapath
+    wire [BITWIDTH-1:0]                   feature_rd_data;
+    wire [BITWIDTH-1:0]                   core_in_data;
+    wire [BITWIDTH-1:0]                   fmem_wr_data;
+
+    // --------------------------------
+    // 데이터 경로 assign
+    // --------------------------------
     // fmem_rd_bank is constant while a command runs, so it can select the
     // registered BRAM output directly.
     // 코어 입력은 패딩이면 0, shortcut 차례면 RB, 그 외에는 선택된 FB의 읽기 값이다. 결과 DMA도 같은 FB 읽기 포트를 쓴다.
-    wire [BITWIDTH-1:0] feature_rd_data = fmem_rd_data[fmem_rd_bank];
-    wire [BITWIDTH-1:0] core_in_data    = feed_pad  ? {BITWIDTH{1'b0}} :
-                                          feed_skip ? rmem_rd_data : feature_rd_data;
-    wire [BITWIDTH-1:0] fmem_wr_data    = fmem_wr_dma ? dma_feature_data : core_out_data;
+    // 연산 중에는 현재 FB를, OUTPUT에서는 결과를 써 둔 반대쪽 FB를 고른다.
+    assign feature_rd_data = fmem_rd_data[fmem_rd_bank];
+    assign core_in_data    = feed_pad  ? {BITWIDTH{1'b0}} :
+                             feed_skip ? rmem_rd_data : feature_rd_data;
+    // INPUT의 쓰기 원본은 DMA 워드이고, 연산 결과를 쓸 때는 같은 데이터선에 코어 출력을 싣는다.
+    assign fmem_wr_data    = fmem_wr_dma ? dma_feature_data : core_out_data;
 
+    // 결과 포트는 코어 출력이 아니라 FB의 동기 읽기값이다. 전송 시점은 컨트롤러의 dma_result_valid가 정한다.
     assign dma_result_data = feature_rd_data;
 
     // --------------------------------
@@ -104,6 +115,7 @@ module top_bottleneck #(
             .BITWIDTH (BITWIDTH)
         ) u_mem (
             .clka  (clk),
+            // INPUT은 FB0에, 일반 연산은 현재 입력의 반대 뱅크에 쓴다. 뱅크 번호와 i가 맞아도 쓰기 허용이 없으면 보존한다.
             .wea   (fmem_wr_en && (fmem_wr_bank == i)),
             .addra (fmem_wr_addr),
             .dina  (fmem_wr_data),
@@ -120,6 +132,7 @@ module top_bottleneck #(
         .BITWIDTH (BITWIDTH)
     ) u_kernel_mem (
         .clka  (clk),
+        // kernel의 VALID와 READY가 모두 1인 에지에만 DMA 워드를 적재한다. B 포트는 별도 주소의 가중치를 코어로 보낸다.
         .wea   (kmem_wr_en),
         .addra (kmem_wr_addr),
         .dina  (dma_kernel_data),
@@ -134,6 +147,7 @@ module top_bottleneck #(
         .BITWIDTH (BITWIDTH)
     ) u_bias_mem (
         .clka  (clk),
+        // bias는 kernel과 별도로 수락한다. 쓰기 주소는 수신 워드 순서, 읽기 주소는 연산에 쓸 바이어스 위치다.
         .wea   (bmem_wr_en),
         .addra (bmem_wr_addr),
         .dina  (dma_bias_data),
@@ -149,6 +163,7 @@ module top_bottleneck #(
         .BITWIDTH (BITWIDTH)
     ) u_residual_mem (
         .clka  (clk),
+        // skip 결과가 유효할 때만 RB에 쓴다. 이후 feed_skip 차례에는 B 포트에서 읽은 값을 코어 입력으로 되돌린다.
         .wea   (rmem_wr_en),
         .addra (rmem_wr_addr),
         .dina  (core_out_data),
@@ -176,6 +191,7 @@ module top_bottleneck #(
         .nrst              (nrst),
         .cfg               (cfg),
         .cfg_enable        (cfg_enable),
+        // 상태 4비트는 PS 읽기 쪽으로, end_of_file은 상위 포트로 나간다. 스트림의 마지막 워드 표시와는 별개다.
         .cfg_response_out  (cfg_response),
         .end_of_file       (end_of_file),
         .mac_enable        (mac_enable),
@@ -186,6 +202,7 @@ module top_bottleneck #(
         .pooling_iteration (pooling_iteration),
         .gap_enable        (gap_enable),
         .gap_iteration     (gap_iteration),
+        // 컨트롤러가 in_enable로 입력 시점을 주고, out_enable은 반대로 코어에서 와 유효한 결과만 저장하게 한다.
         .in_enable         (in_enable),
         .feed_pad          (feed_pad),
         .feed_skip         (feed_skip),
@@ -199,6 +216,7 @@ module top_bottleneck #(
         .dma_bias_valid    (dma_bias_valid),
         .dma_bias_ready    (dma_bias_ready),
         .dma_bias_last     (dma_bias_last),
+        // READY는 결과 수신 측에서 들어온다. VALID인 마지막 워드도 READY가 와야 출력 명령이 끝난다.
         .dma_result_valid  (dma_result_valid),
         .dma_result_ready  (dma_result_ready),
         .dma_result_last   (dma_result_last),
@@ -241,6 +259,7 @@ module top_bottleneck #(
         .pooling_iteration (pooling_iteration),
         .gap_enable        (gap_enable),
         .gap_iteration     (gap_iteration),
+        // 코어에는 입력 READY가 없다. in_enable에 맞춰 FB·RB·패딩 중 하나와 KB·BB의 읽기값을 공급한다.
         .in_enable         (in_enable),
         .in_data           (core_in_data),
         .kernel_data       (kmem_rd_data),

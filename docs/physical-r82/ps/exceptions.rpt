@@ -1,0 +1,61 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Sat Dec  5 13:33:22 2026
+| Host         : JinHyeok running 64-bit major release  (build 9200)
+| Command      : report_exceptions -file C:/work/r82-resnet-qa/phys/p/impl_1/exceptions.rpt
+| Design       : sys_wrapper
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Physopt postRoute
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Exceptions Report
+
+Position  From            Through                                                         To                                  Setup           Hold            Status           
+--------  --------------  --------------------------------------------------------------  ----------------------------------  --------------  --------------  -----------------
+4         *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+6         *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+8         *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+10        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+12        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+14        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+16        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+18        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+20        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+22        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+24        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+26        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+28        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+30        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+32        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+33        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+35        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+37        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+39        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+41        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+43        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+44        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+45        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+47        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+48        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+50        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+51        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+53        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+54        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+56        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+58        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+60        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+62        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+64        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+65        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+67        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+69        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+71        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+72        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+73        *               [get_ports -scoped_to_current_instance -no_traverse src_arst]   *                                   false           false           
+76        *               *                                                               [get_cells {syncstages_ff_reg[0]}]  false           false           
+78        *               *                                                               [get_cells {syncstages_ff_reg[0]}]  false           false           
+80        *               *                                                               [get_cells {syncstages_ff_reg[0]}]  false           false           
+81        *               *                                                               [get_cells {syncstages_ff_reg[0]}]  false           false           
+

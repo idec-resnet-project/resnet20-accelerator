@@ -1,0 +1,40 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Sat Dec  5 15:21:07 2026
+| Host         : JinHyeok running 64-bit major release  (build 9200)
+| Command      : report_utilization -hierarchical -file C:/work/SingleMAC-R9_A/Vivado/top/reports/utilization_synth_hier.rpt
+| Design       : axi_bottleneck
+| Device       : xc7z020clg484-1
+| Speed File   : -1
+| Design State : Synthesized
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Utilization Design Information
+
+Table of Contents
+-----------------
+1. Utilization by Hierarchy
+
+1. Utilization by Hierarchy
+---------------------------
+
++------------------------+-------------------------+------------+------------+---------+------+------+--------+--------+------------+
+|        Instance        |          Module         | Total LUTs | Logic LUTs | LUTRAMs | SRLs |  FFs | RAMB36 | RAMB18 | DSP Blocks |
++------------------------+-------------------------+------------+------------+---------+------+------+--------+--------+------------+
+| axi_bottleneck         |                   (top) |       1757 |       1684 |       0 |   73 | 1793 |     56 |      1 |          1 |
+|   (axi_bottleneck)     |                   (top) |          1 |          1 |       0 |    0 |    3 |      0 |      0 |          0 |
+|   u_axi_lite_reg       |            axi_lite_reg |         30 |         30 |       0 |    0 |   98 |      0 |      0 |          0 |
+|   u_top_bottleneck     |          top_bottleneck |       1726 |       1653 |       0 |   73 | 1692 |     56 |      1 |          1 |
+|     (u_top_bottleneck) |          top_bottleneck |         70 |         70 |       0 |    0 |    0 |      0 |      0 |          0 |
+|     u_controller       |              controller |        773 |        746 |       0 |   27 |  680 |      0 |      0 |          0 |
+|     u_core             |                    core |        883 |        837 |       0 |   46 | 1012 |      0 |      0 |          1 |
+|       u_pooling        |                 pooling |        113 |        113 |       0 |    0 |   49 |      0 |      0 |          0 |
+|       u_gap            | general_average_pooling |        476 |        447 |       0 |   29 |  562 |      0 |      0 |          0 |
+|       u_mac            |          mac_accumulate |        251 |        251 |       0 |    0 |  314 |      0 |      0 |          1 |
+|         u_member       |              mac_packed |        235 |        235 |       0 |    0 |  281 |      0 |      0 |          1 |
+|           uut_post_mac |                post_mac |         79 |         79 |       0 |    0 |  126 |      0 |      0 |          0 |
+|           uut_mac      |                  mac_v3 |        123 |        123 |       0 |    0 |  138 |      0 |      0 |          1 |
++------------------------+-------------------------+------------+------------+---------+------+------+--------+--------+------------+
+
+

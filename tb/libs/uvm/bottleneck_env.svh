@@ -18,12 +18,14 @@
             streams[KERNEL] = axis_agent::type_id::create("kernel", this);
             streams[BIAS] = axis_agent::type_id::create("bias", this);
             streams[RESULT] = axis_agent::type_id::create("output", this);
+            // 각 모니터가 같은 채점 포트에 쓰므로, 배열 인덱스를 워드의 스트림 식별자로도 쓴다.
             foreach (streams[s]) streams[s].stream = model_stream_e'(s);
             scoreboard = bottleneck_scoreboard::type_id::create("scoreboard", this);
         endfunction
 
         function void connect_phase(uvm_phase phase);
             super.connect_phase(phase);
+            // AXI-Lite 모니터는 완료된 쓰기를, 스트림 모니터는 실제로 수락된 워드를 채점기에 보낸다.
             ctrl.monitor.observed.connect(scoreboard.axi);
             foreach (streams[s]) streams[s].monitor.observed.connect(scoreboard.axis);
         endfunction

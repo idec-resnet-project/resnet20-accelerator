@@ -1,0 +1,316 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Sat Dec  5 13:28:51 2026
+| Host         : JinHyeok running 64-bit major release  (build 9200)
+| Command      : check_timing -verbose -file C:/work/r82-resnet-qa/phys/o/impl_1/check_timing.rpt
+| Design       : axi_bottleneck
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (157)
+6. checking no_output_delay (59)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (157)
+--------------------------------
+ There are 157 input ports with no input delay specified. (HIGH)
+
+m_axis_output_tready
+s_axi_araddr[0]
+s_axi_araddr[10]
+s_axi_araddr[11]
+s_axi_araddr[12]
+s_axi_araddr[13]
+s_axi_araddr[14]
+s_axi_araddr[15]
+s_axi_araddr[16]
+s_axi_araddr[17]
+s_axi_araddr[18]
+s_axi_araddr[19]
+s_axi_araddr[1]
+s_axi_araddr[20]
+s_axi_araddr[21]
+s_axi_araddr[22]
+s_axi_araddr[23]
+s_axi_araddr[24]
+s_axi_araddr[25]
+s_axi_araddr[26]
+s_axi_araddr[27]
+s_axi_araddr[28]
+s_axi_araddr[29]
+s_axi_araddr[2]
+s_axi_araddr[30]
+s_axi_araddr[31]
+s_axi_araddr[3]
+s_axi_araddr[4]
+s_axi_araddr[5]
+s_axi_araddr[6]
+s_axi_araddr[7]
+s_axi_araddr[8]
+s_axi_araddr[9]
+s_axi_aresetn
+s_axi_arvalid
+s_axi_awaddr[0]
+s_axi_awaddr[10]
+s_axi_awaddr[11]
+s_axi_awaddr[12]
+s_axi_awaddr[13]
+s_axi_awaddr[14]
+s_axi_awaddr[15]
+s_axi_awaddr[16]
+s_axi_awaddr[17]
+s_axi_awaddr[18]
+s_axi_awaddr[19]
+s_axi_awaddr[1]
+s_axi_awaddr[20]
+s_axi_awaddr[21]
+s_axi_awaddr[22]
+s_axi_awaddr[23]
+s_axi_awaddr[24]
+s_axi_awaddr[25]
+s_axi_awaddr[26]
+s_axi_awaddr[27]
+s_axi_awaddr[28]
+s_axi_awaddr[29]
+s_axi_awaddr[2]
+s_axi_awaddr[30]
+s_axi_awaddr[31]
+s_axi_awaddr[3]
+s_axi_awaddr[4]
+s_axi_awaddr[5]
+s_axi_awaddr[6]
+s_axi_awaddr[7]
+s_axi_awaddr[8]
+s_axi_awaddr[9]
+s_axi_awvalid
+s_axi_bready
+s_axi_rready
+s_axi_wdata[0]
+s_axi_wdata[10]
+s_axi_wdata[11]
+s_axi_wdata[12]
+s_axi_wdata[13]
+s_axi_wdata[14]
+s_axi_wdata[15]
+s_axi_wdata[16]
+s_axi_wdata[17]
+s_axi_wdata[18]
+s_axi_wdata[19]
+s_axi_wdata[1]
+s_axi_wdata[20]
+s_axi_wdata[21]
+s_axi_wdata[22]
+s_axi_wdata[23]
+s_axi_wdata[24]
+s_axi_wdata[25]
+s_axi_wdata[26]
+s_axi_wdata[27]
+s_axi_wdata[2]
+s_axi_wdata[3]
+s_axi_wdata[4]
+s_axi_wdata[5]
+s_axi_wdata[6]
+s_axi_wdata[7]
+s_axi_wdata[8]
+s_axi_wdata[9]
+s_axi_wstrb[0]
+s_axi_wstrb[1]
+s_axi_wstrb[2]
+s_axi_wstrb[3]
+s_axi_wvalid
+s_axis_bias_tdata[0]
+s_axis_bias_tdata[10]
+s_axis_bias_tdata[11]
+s_axis_bias_tdata[12]
+s_axis_bias_tdata[13]
+s_axis_bias_tdata[14]
+s_axis_bias_tdata[15]
+s_axis_bias_tdata[1]
+s_axis_bias_tdata[2]
+s_axis_bias_tdata[3]
+s_axis_bias_tdata[4]
+s_axis_bias_tdata[5]
+s_axis_bias_tdata[6]
+s_axis_bias_tdata[7]
+s_axis_bias_tdata[8]
+s_axis_bias_tdata[9]
+s_axis_bias_tlast
+s_axis_bias_tvalid
+s_axis_feature_tdata[0]
+s_axis_feature_tdata[10]
+s_axis_feature_tdata[11]
+s_axis_feature_tdata[12]
+s_axis_feature_tdata[13]
+s_axis_feature_tdata[14]
+s_axis_feature_tdata[15]
+s_axis_feature_tdata[1]
+s_axis_feature_tdata[2]
+s_axis_feature_tdata[3]
+s_axis_feature_tdata[4]
+s_axis_feature_tdata[5]
+s_axis_feature_tdata[6]
+s_axis_feature_tdata[7]
+s_axis_feature_tdata[8]
+s_axis_feature_tdata[9]
+s_axis_feature_tlast
+s_axis_feature_tvalid
+s_axis_kernel_tdata[0]
+s_axis_kernel_tdata[10]
+s_axis_kernel_tdata[11]
+s_axis_kernel_tdata[12]
+s_axis_kernel_tdata[13]
+s_axis_kernel_tdata[14]
+s_axis_kernel_tdata[15]
+s_axis_kernel_tdata[1]
+s_axis_kernel_tdata[2]
+s_axis_kernel_tdata[3]
+s_axis_kernel_tdata[4]
+s_axis_kernel_tdata[5]
+s_axis_kernel_tdata[6]
+s_axis_kernel_tdata[7]
+s_axis_kernel_tdata[8]
+s_axis_kernel_tdata[9]
+s_axis_kernel_tlast
+s_axis_kernel_tvalid
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (59)
+--------------------------------
+ There are 59 ports with no output delay specified. (HIGH)
+
+m_axis_output_tdata[0]
+m_axis_output_tdata[10]
+m_axis_output_tdata[11]
+m_axis_output_tdata[12]
+m_axis_output_tdata[13]
+m_axis_output_tdata[14]
+m_axis_output_tdata[15]
+m_axis_output_tdata[1]
+m_axis_output_tdata[2]
+m_axis_output_tdata[3]
+m_axis_output_tdata[4]
+m_axis_output_tdata[5]
+m_axis_output_tdata[6]
+m_axis_output_tdata[7]
+m_axis_output_tdata[8]
+m_axis_output_tdata[9]
+m_axis_output_tlast
+m_axis_output_tvalid
+s_axi_arready
+s_axi_awready
+s_axi_bresp[1]
+s_axi_bvalid
+s_axi_rdata[0]
+s_axi_rdata[10]
+s_axi_rdata[11]
+s_axi_rdata[12]
+s_axi_rdata[13]
+s_axi_rdata[14]
+s_axi_rdata[15]
+s_axi_rdata[16]
+s_axi_rdata[17]
+s_axi_rdata[18]
+s_axi_rdata[19]
+s_axi_rdata[1]
+s_axi_rdata[20]
+s_axi_rdata[21]
+s_axi_rdata[22]
+s_axi_rdata[23]
+s_axi_rdata[24]
+s_axi_rdata[25]
+s_axi_rdata[26]
+s_axi_rdata[27]
+s_axi_rdata[28]
+s_axi_rdata[29]
+s_axi_rdata[2]
+s_axi_rdata[30]
+s_axi_rdata[31]
+s_axi_rdata[3]
+s_axi_rdata[4]
+s_axi_rdata[5]
+s_axi_rdata[6]
+s_axi_rdata[7]
+s_axi_rdata[8]
+s_axi_rdata[9]
+s_axi_rvalid
+s_axi_wready
+s_axis_bias_tready
+s_axis_feature_tready
+s_axis_kernel_tready
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+

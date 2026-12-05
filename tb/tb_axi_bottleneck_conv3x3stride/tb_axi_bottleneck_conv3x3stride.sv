@@ -10,9 +10,6 @@ module tb_axi_bottleneck_conv3x3stride;
     // --------------------------------
     logic clk = 0;
     wire nrst;
-    always #1 clk = ~clk;
-
-    assign nrst = !ctrl.reset_request;
 
     // --------------------------------
     // Bus interfaces
@@ -23,10 +20,18 @@ module tb_axi_bottleneck_conv3x3stride;
     axis_if     bias_axis    (clk, nrst);
     axis_if     output_axis  (clk, nrst);
 
+    // --------------------------------
+    // Continuous drive and clock
+    // --------------------------------
+    // #1은 반 주기다. 상승 에지마다 워드를 셀 수 있지만 UVM의 reset_request가 1이면 nrst가 0이라 세지 않는다.
+    assign nrst = !ctrl.reset_request;
+
     // All input words carry two valid bytes.
     assign feature_axis.tkeep = 2'b11;
     assign kernel_axis.tkeep  = 2'b11;
     assign bias_axis.tkeep    = 2'b11;
+
+    always #1 clk = ~clk;
 
     // --------------------------------
     // DUT port map
@@ -43,6 +48,7 @@ module tb_axi_bottleneck_conv3x3stride;
         .AXI_LITE_ADDR_WIDTH        (32),
         .AXI_LITE_DATA_WIDTH        (32),
         .CONFIG_DEFAULT             ('0),
+        // 9·12·3은 메모리 주소 폭이다. stride 2는 이 파라미터가 아니라 모델이 만드는 합성곱 명령에 들어간다.
         .BRAM_FEATRE_CAPACITY       (9),
         .BRAM_KERNEL_CAPACITY       (12),
         .BRAM_BIAS_CAPACITY         (3),
@@ -92,6 +98,7 @@ module tb_axi_bottleneck_conv3x3stride;
         .s_axis_kernel_tdata   (kernel_axis.tdata),
         .s_axis_kernel_tvalid  (kernel_axis.tvalid),
         .s_axis_kernel_tlast   (kernel_axis.tlast),
+        // 커널과 바이어스는 각자 READY를 기다린다. 한 포트의 워드가 수락돼도 다른 포트의 번호는 그대로다.
         .s_axis_kernel_tready  (kernel_axis.tready),
 
         // Bias input DMA
@@ -105,6 +112,7 @@ module tb_axi_bottleneck_conv3x3stride;
         .m_axis_output_tkeep   (output_axis.tkeep),
         .m_axis_output_tvalid  (output_axis.tvalid),
         .m_axis_output_tlast   (output_axis.tlast),
+        // 이 계획은 2×2×2 출력 8워드를 기대한다. 결과 포트의 마지막 TLAST도 READY와 함께 수락돼야 패킷이 끝난다.
         .m_axis_output_tready  (output_axis.tready)
     );
 
@@ -117,15 +125,18 @@ module tb_axi_bottleneck_conv3x3stride;
         string tb_dir;
 
         if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
+        // 4×4×2 INPUT 뒤에 3×3·stride 2 결과를 바로 받는 비교용 계획이다. 첫 INPUT부터 R7 고정 표와 달라 미지원이다.
         cfg = build_model_config(model_data_dir(tb_dir));
         cfg.timeout_cycles = TIMEOUT_CYCLES;
 
         uvm_config_db#(model_run_config)::set(null, "uvm_test_top", "run_cfg", cfg);
+        // 같은 vif 키라도 설정 경로로 포트를 구별한다. ctrl*에 속한 드라이버와 모니터만 위의 ctrl 인스턴스를 받는다.
         uvm_config_db#(virtual axi_lite_if)::set(null, "uvm_test_top.env.ctrl*", "vif", ctrl);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.feature*", "vif", feature_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.kernel*", "vif", kernel_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.bias*", "vif", bias_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.output*", "vif", output_axis);
+        // 공통 테스트는 입력 워드를 모두 보낸다. stride 2는 입력 전송 간격이 아니라 합성곱 창을 옮기는 간격이다.
         run_test("model_inference_test");
     end
 

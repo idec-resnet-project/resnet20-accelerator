@@ -1,0 +1,12 @@
+[PERF_CMD] index=0 word=00871c01 cycles=304 f/k/b/out=192/0/0/0
+[PERF_CMD] index=1 word=00c001c0 cycles=262 f/k/b/out=0/12/4/0
+[PERF_CMD] index=2 word=00c20b50 cycles=1934 f/k/b/out=0/108/4/0
+[PERF_CMD] index=3 word=00c20a74 cycles=2637 f/k/b/out=0/144/4/0
+[PERF_LOGIT] index=0 raw=752
+[PERF_LOGIT] index=1 raw=-573
+[PERF_LOGIT] index=2 raw=506
+[PERF_CMD] index=4 word=00800042 cycles=109 f/k/b/out=0/12/3/3
+[PERF] commands=5 cycles=5246 clock_ns=2 f/k/b/out=192/276/15/3 output_stalls=26 snr=65.20 dB
+[PERF_DRAIN] ready_cycles=8 extra_words=0
+[R6_EXACT] PASS raw=752 -573 506
+[PASS] toy

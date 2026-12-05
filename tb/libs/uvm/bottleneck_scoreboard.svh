@@ -34,6 +34,7 @@
             writes = 0;
             if (command.result_count != 0)
                 captured_logits = new[command.result_count];
+            // count는 명령이 바뀔 때마다 0으로 돌리지만 total은 추론 전체의 포트별 전송량으로 남긴다.
             foreach (count[s]) count[s] = 0;
         endfunction
 
@@ -48,6 +49,7 @@
         function void write_axi(axi_lite_item item);
             if (current == null) return;
             writes++;
+            // 완료된 쓰기의 주소·명령값·응답을 확인한다. 상태 조회용 읽기는 이 쓰기 횟수에 들어오지 않는다.
             if (item.addr !== cfg.command_addr || item.data !== current.instruction ||
                 item.resp !== 2'b00)
                 test_error("COMMAND", "Observed AXI-Lite command mismatch");
@@ -81,6 +83,7 @@
                 test_error("RESULT", $sformatf("Unknown data at logit %0d", index));
                 return;
             end
+            // 예를 들어 16'hFE00은 65024가 아니라 -512다. 부호를 먼저 확장해야 Q5.10으로 환산할 때 -0.5가 된다.
             captured_logits[index] = int'($signed(data));
         endfunction
 
@@ -115,6 +118,7 @@
                 dut_output = $itor(captured_logits[i]) / output_scale;
                 error_value = reference - dut_output;
                 abs_error = (error_value < 0.0) ? -error_value : error_value;
+                // 로짓마다 기준값의 제곱과 오차의 제곱을 각각 더한다. 클래스별 dB를 평균 내거나 정답 클래스를 세지 않는다.
                 signal_power += reference * reference;
                 error_power += error_value * error_value;
                 if (show_result_table)
@@ -139,6 +143,7 @@
             end else begin
                 snr_db = 10.0 * $log10(signal_power / error_power);
                 snr_text = $sformatf("%.2f dB", snr_db);
+                // 기본 하한은 50 dB이고 같은 값도 통과한다. 정수 워드 하나하나가 일치한다는 뜻은 아니다.
                 if (snr_db < cfg.min_logit_snr_db) begin
                     snr_status = "FAIL";
                     test_error("LOGIT_SNR", $sformatf("SNR %.2f dB is below %.2f dB",

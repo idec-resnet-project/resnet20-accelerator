@@ -18,11 +18,3 @@
 # Scripts
 *.sh   text eol=lf
 *.tcl  text eol=lf
-
-# R7 release hashes and firmware fixture checks use the original bytes.
-rtl/compute/*.sv -text !eol
-rtl/compute/*.v -text !eol
-rtl/core/*.sv -text !eol
-rtl/core/*.v -text !eol
-tb/libs/models/*/data/** -text !eol
-tb/libs/models/*/model_program.svh -text !eol

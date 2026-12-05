@@ -1,0 +1,2 @@
+$root=$PSScriptRoot;Get-Date -Format o
+foreach($j in 'ooc','ps'){$key=if($j -eq 'ooc'){'o'}else{'p'};"[$j]";foreach($p in "$j.status","$key/PASS.txt","$key/impl_1/gate.txt"){if(Test-Path "$root/$p"){Get-Content "$root/$p"|Select -Last 3}};Get-Content "$root/$j.console.log" -Tail 3 -ErrorAction SilentlyContinue};if(Test-Path "$root/SUMMARY.md"){Get-Item "$root/SUMMARY.md","$root/signoff.sha256"|Select Name,Length}

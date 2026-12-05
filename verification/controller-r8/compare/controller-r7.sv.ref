@@ -1,0 +1,897 @@
+// PS 명령을 고정 순서표와 대조하고 DMA 수신, 코어 입력 발행, 결과 저장·송신을 제어한다.
+// 데이터는 top_bottleneck에서 BRAM과 코어 사이를 흐른다. 아래 주소는 모두 16비트 워드 단위다.
+// 도감: docs/design_atlas_R7.html#commands (명령표), #loop (주소), #fsm (분기), #timing (에지), #ports (배선).
+module controller #(
+    parameter integer CONFIG_BITWIDTH               = 32,
+    parameter integer BITWIDTH_MAC_ITERATION        = 16,
+    parameter integer BITWIDTH_POOLING_ITERATION    = 16,
+    parameter integer BITWIDTH_GAP_ITERATION        = 16,
+    parameter integer LAYER_DEPTH                   = 30,
+    // 용량 파라미터는 워드 수가 아니라 주소 폭이다. 기본 FB·RB는 각각 2¹⁴워드, KB는 2¹⁶워드, BB는 64워드다.
+    parameter integer BRAM_FEATRE_CAPACITY          = 14,
+    parameter integer BRAM_KERNEL_CAPACITY          = 16,
+    parameter integer BRAM_BIAS_CAPACITY            = 6,
+    parameter integer CONFIG_DATA_BITWIDTH          = 6,
+    parameter integer ADDR_BITWIDTH                 = 3   
+)(
+    // clk는 AXI 클럭이다. nrst는 래퍼에서 동기화한 리셋으로, 아래 레지스터는 상승 에지에서 0인지 검사한다.
+    input  wire                                  clk,
+    input  wire                                  nrst,
+
+    // CMD(0x6000_0000) 쓰기값이 cfg로 온다. 입력·가중치 워드는 이 레지스터에 쓰지 않는다.
+    input  wire [CONFIG_BITWIDTH-1:0]            cfg,
+    input  wire                                  cfg_enable,        // axi_lite_reg의 cfg_write. CMD 쓰기 다음 클럭에 한 번 올라간다.
+    output wire [3:0]                            cfg_response_out,  // CMD 읽기의 [31:28]. [27:0]은 쓴 명령값이다.
+    // 이 다섯 enable은 코어에서 적용할 연산을 고른다. 실제 입력 한 워드가 유효한지는 in_enable로 알린다.
+    output wire                                  mac_enable,
+    output wire [BITWIDTH_MAC_ITERATION-1:0]     mac_iteration,
+    output wire                                  residual_enable,
+    output wire                                  relu_enable,
+    output wire                                  pooling_enable,
+    output wire [BITWIDTH_POOLING_ITERATION-1:0] pooling_iteration,
+    output wire                                  gap_enable,
+    output wire [BITWIDTH_GAP_ITERATION-1:0]     gap_iteration,
+    // 마지막 로짓 수락을 알리는 내부 펄스다. AXI 래퍼 밖에는 연결되지 않아 PS는 CMD의 응답을 읽는다.
+    output wire                                  end_of_file,
+    
+    output reg                                   in_enable,         // 코어에 ready는 없다. 이 신호가 1인 동안 제시한 입력을 다음 상승 에지에 받는다.
+    output reg                                   feed_pad,          // top이 FB 값 대신 0을 선택한다.
+    output reg                                   feed_skip,         // top이 FB 값 대신 RB의 단축 경로 값을 선택한다.
+    // 코어가 낸 결과 한 워드가 유효하다는 표시다. DMA가 받아 갈 수 있는지는 별도 입력 dma_result_ready로 본다.
+    input  wire                                  out_enable,
+    
+    // DMA 입력 세 묶음은 제어선만 받는다. feature의 16비트 TDATA는 top에서 FB의 쓰기 데이터로 간다.
+    input  wire                                  dma_feature_valid,
+    output wire                                  dma_feature_ready,
+    input  wire                                  dma_feature_last,
+
+    // 가중치는 KB에, 편향은 BB에 쓴다. 두 채널에는 각각 ready와 last가 있다.
+    input  wire                                  dma_kernel_valid,
+    output wire                                  dma_kernel_ready,
+    input  wire                                  dma_kernel_last,
+
+    input  wire                                  dma_bias_valid,
+    output wire                                  dma_bias_ready,
+    input  wire                                  dma_bias_last,
+    
+    // 출력 TVALID·TLAST를 만들고 수신 측 TREADY를 받는다. TDATA에는 top이 FB의 읽기값을 연결한다.
+    output wire                                  dma_result_valid,
+    input  wire                                  dma_result_ready,
+    output wire                                  dma_result_last,
+    
+    // 두 FB의 쓰기 포트는 주소와 데이터를 공유하고 en·bank가 가리키는 한 뱅크만 쓴다.
+    output wire                                  fmem_wr_en,
+    output wire                                  fmem_wr_bank,      // 0은 FB0, 1은 FB1이다.
+    output wire                                  fmem_wr_dma,       // 1이면 DMA 입력, 0이면 코어 결과를 쓴다.
+    output wire [BRAM_FEATRE_CAPACITY-1:0]       fmem_wr_addr,
+    // 두 FB에 같은 읽기 주소를 주고 top이 rd_bank로 어느 읽기값을 쓸지 고른다.
+    output wire                                  fmem_rd_bank,
+    output wire [BRAM_FEATRE_CAPACITY-1:0]       fmem_rd_addr,
+    // KB 쓰기 데이터는 dma_kernel_data, 읽기 데이터의 목적지는 코어의 kernel_data다.
+    output wire                                  kmem_wr_en,
+    output wire [BRAM_KERNEL_CAPACITY-1:0]       kmem_wr_addr,
+    output wire [BRAM_KERNEL_CAPACITY-1:0]       kmem_rd_addr,
+    // BB에는 출력 채널마다 편향 한 워드가 있다. 읽기값은 코어의 bias_data로 간다.
+    output wire                                  bmem_wr_en,
+    output wire [BRAM_BIAS_CAPACITY-1:0]         bmem_wr_addr,
+    output wire [BRAM_BIAS_CAPACITY-1:0]         bmem_rd_addr,
+    // RB에는 SKIP 경로의 코어 결과를 보관한다. 잔차 합산 때 top이 RB 읽기값을 in_data에 싣는다.
+    output wire                                  rmem_wr_en,
+    output wire [BRAM_FEATRE_CAPACITY-1:0]       rmem_wr_addr,
+    output wire [BRAM_FEATRE_CAPACITY-1:0]       rmem_rd_addr
+
+);
+    localparam BITWIDTH_CNT = 32;
+    localparam integer BITWIDTH_SIZE = CONFIG_DATA_BITWIDTH + 1;  // 기본 7비트라 실제 채널 수 64도 저장한다. CMD의 크기 칸에는 63을 싣는다.
+    // 내부 상태는 8비트 중 한 비트만 1이다. 예: state_now[4]는 RUN, [5]는 DRAIN이다.
+    typedef enum logic [7:0] {
+        STATE_IDLE          = 8'b00000001,
+        STATE_DECODE        = 8'b00000010,
+        STATE_IN_FEATURE    = 8'b00000100,
+        STATE_IN_PARAM      = 8'b00001000,
+        STATE_RUN           = 8'b00010000,
+        STATE_DRAIN         = 8'b00100000,
+        STATE_OUTPUT        = 8'b01000000,
+        STATE_ERROR         = 8'b10000000
+    } state_t;
+
+    // 소프트웨어가 읽는 4비트 응답이다. 예: 내부 DRAIN은 8'h20이지만 응답은 RUN(4)을 유지한다.
+    typedef enum logic [3:0] { 
+        RESP_IDLE           = 4'b0000,
+        RESP_DONE           = 4'b0001,
+        RESP_INPUT          = 4'b0010,
+        RESP_RUN            = 4'b0100,
+        RESP_OUTPUT         = 4'b0110,
+        RESP_DECODE_ERROR   = 4'b1000, // 0x8: 현재 표의 행과 명령이 맞지 않는다.
+        RESP_INPUT_ERROR    = 4'b1010,
+        // C와 E는 정의만 있고 아래 응답 분기에서는 내보내지 않는다.
+        RESP_RUN_ERROR      = 4'b1100,
+        RESP_OUTPUT_ERROR   = 4'b1110
+    }response_t;
+
+    // 연산 종류를 표시하는 내부 번호다. 예: 버스 명령 바이트 0xC0은 이곳의 MAC_SKIP_CONV(6)로 해석한다.
+    typedef enum logic [3:0] { 
+        MAC_IDLE                    = 4'd0,
+        MAC_INPUT                   = 4'd1,
+        MAC_CONV                    = 4'd2,
+        MAC_SKIP                    = 4'd3,
+        MAC_CONV_RELU               = 4'd4,
+        MAC_CONV_REDSIDUAL_RELU     = 4'd5,
+        MAC_SKIP_CONV               = 4'd6, // 1×1 투영 합성곱. 유효한 연산이며 결과는 RB에 쓴다.
+        MAC_CONV_REDSIDUAL_RELU_GAP = 4'd7,
+        MAC_FC_OUT                  = 4'd8
+    }network_t;
+
+    // CMD 형식. 예: 0x03C20A50의 크기 세 칸은 15,2,2라서 Cout=16, K=3×3이다. Cin은 이 비트에 없다.
+    typedef struct packed {
+        logic [3:0]  PL_state;       // [31:28] CMD 읽기 응답 자리. 실행 설정으로 쓰지 않는다.
+        logic [17:0] size;           // [27:22], [21:16], [15:10]은 각각 값−1. INPUT·SKIP은 C,H,W, MAC 명령은 Cout,K,K다.
+        logic        padding;        // [9]     1이면 입력 경계 밖 한 칸을 0으로 채운다.
+        logic        stride;         // [8]     0이면 한 칸, 1이면 두 칸씩 창을 옮긴다.
+        logic        is_skip;        // [7]     1이면 코어 결과의 목적지는 FB가 아니라 RB다.
+        logic [4:0]  core_enable;    // [6:2]   상위부터 MAC, 잔차 덧셈, ReLU, 풀링, GAP.
+        logic        output_enable;  // [1]     저장한 결과를 DMA로 보낼지 정한다.
+        logic        input_enable;   // [0]     INPUT의 표시. 실제 디코더는 [7:0] 전체가 0x01인지 본다.
+    } op_code_t;
+
+    state_t     state_now;                      // RUN 여부처럼 한 비트로 검사하는 내부 상태.
+    response_t  resp_state;                     // PS가 다음 명령 전에 읽을 수 있도록 보관하는 응답.
+    network_t   layer_state,decoded_command;    // 실행 중인 연산 종류와 이번 CMD의 조합 디코드 결과.
+    
+    // IDLE에서 수락한 CMD를 다음 명령까지 보관한다. SW가 보는 레지스터 값과 실행 중 설정은 다를 수 있다.
+    reg [CONFIG_BITWIDTH-1:0]               cfg_update;
+    reg [BITWIDTH_MAC_ITERATION-1:0]        counter_iteration_mac;   // 현재 출력점 안의 탭 번호. ResNet 첫 합성곱에서는 0~26이다.
+
+    reg  cfg_enable_past;                    
+    wire cfg_transition;
+    wire feature_end, run_end, drain_end, dma_result_last_hk, cmd_done;   
+    reg output_end;
+    // last_index는 마지막 워드의 주소다. 16개를 받는다면 개수 16이 아니라 주소 15와 TLAST를 대조한다.
+    wire [BITWIDTH_CNT-1:0] feature_last_index;
+    wire [BITWIDTH_CNT-1:0] kernel_last_index;
+    wire [BITWIDTH_CNT-1:0] bias_last_index;
+    wire [BITWIDTH_CNT-1:0] result_last_index;
+
+    
+    // KB·BB 수신 완료를 따로 기억한다. 두 채널의 TLAST가 같은 에지일 필요는 없다.
+    reg kernel_done, bias_done;
+    reg fmem_active_bank;                                 // 현재 주 경로의 입력이 있는 FB 번호. 결과를 방금 쓴 FB와는 다를 수 있다.
+    
+    // 수신 전에는 다음 쓰기 주소, 수락 후에는 지금까지 받은 워드 수다. 셋은 각자 자기 스트림만 센다.
+    reg [BITWIDTH_CNT-1 :0] cnt_feature;
+    reg [BITWIDTH_CNT-1 :0] cnt_kernel;
+    reg [BITWIDTH_CNT-1 :0] cnt_bias;
+    reg [BITWIDTH_CNT-1 :0] cnt_output;      // 코어에서 받아 BRAM에 쓴 워드 수.
+    reg [BITWIDTH_CNT-1 :0] cnt_result;      // DMA가 수락한 로짓 수. 다음에 읽을 FB 주소이기도 하다.
+    // ResNet의 0~29행을 담으려면 기본 5비트가 필요하다. LAYER_DEPTH가 작아도 30행 기준을 유지한다.
+    localparam integer BITWIDTH_LAYER_CNT = $clog2((LAYER_DEPTH < 30 ? 30 : LAYER_DEPTH) + 1);
+    reg [BITWIDTH_LAYER_CNT-1:0] cnt_layer;
+
+    // 행마다 상수로 정해지는 루프 한계다. 실행 중 CMD의 크기 필드끼리 곱해서 만들지 않는다.
+    typedef struct packed {
+        logic [BITWIDTH_SIZE-1:0]           ow;       // 출력 한 행의 픽셀 수 (가로).
+        logic [BITWIDTH_SIZE-1:0]           oh;       // 출력 한 열의 픽셀 수 (세로).
+        logic [2:0]                         log_w;    // 입력 행 번호를 이만큼 왼쪽으로 밀어 행 시작 픽셀을 구한다.
+        logic [2:0]                         shift_ci; // 픽셀 번호를 워드 주소로 바꾸는 시프트량. RGB는 2배 한 뒤 원래 값을 더해 3배로 만든다.
+        logic [BITWIDTH_MAC_ITERATION-1:0]  mac_n;    // 출력 채널 하나의 한 픽셀에 필요한 곱셈 수.
+        logic [BITWIDTH_GAP_ITERATION-1:0]  pixels;   // GAP가 채널 하나에서 평균낼 픽셀 수.
+        // 아래 세 필드는 각각 32비트다. packed 구조체의 하위 96비트에서 선언 순서대로 자리를 차지한다.
+        logic [BITWIDTH_CNT-1:0]            f_last;   // [95:64] 입력 feature의 마지막 워드 번호. 3,072개면 3,071.
+        logic [BITWIDTH_CNT-1:0]            k_last;   // [63:32] 커널 가중치의 마지막 워드 번호. 432개면 431. bias는 제외한다.
+        logic [BITWIDTH_CNT-1:0]            results;  // [31:0]  GAP 전 출력 워드 개수. 16,384개면 16,384이지 16,383이 아니다.
+    } limits_t;
+    function automatic limits_t limits(input integer k,w,h,ci,co,pad,step);
+        limits_t q;
+        integer ow,oh;
+        // 예: 12행의 W=32, K=3, pad=1, step=1이면 (32+2−3)>>1은 15, OW는 16이다.
+        ow = ((w+2*pad-k) >> step) + 1;
+        oh = ((h+2*pad-k) >> step) + 1;
+        // W=32이면 log_w=5. Cin=3만 shift_ci=1로 두고 주소 단계에서 2×픽셀에 픽셀을 한 번 더한다.
+        q.ow = ow;
+        q.oh = oh;
+        q.log_w=$clog2(w);
+        q.shift_ci = (ci == 3) ? 1  : $clog2(ci);
+        // ResNet 첫 합성곱은 출력 한 점에 3×3×3=27탭, 한 채널에 32×32=1,024점이다.
+        q.mac_n   = k * k * ci;
+        q.pixels  = ow * oh;
+        q.f_last  = w * h * ci - 1;       // ResNet 첫 합성곱 입력: 32×32×3워드, 번호는 0부터 3,071까지.
+        q.k_last  = k * k * ci * co - 1;  // 3×3×3×16개의 가중치 중 마지막 번호는 431.
+        q.results = ow * oh * co;         // 32×32×16 = 16,384워드. GAP를 켠 명령은 result_count에서 co개만 센다.
+        return q;
+    endfunction
+    typedef struct packed {
+        logic [27:0] command;
+        logic [2:0] kernel_size;
+        logic [6:0] width, height, cin, cout;
+        limits_t lim;
+    } layer_cfg_t;
+
+    function automatic layer_cfg_t row(input logic [27:0] cmd,input logic [2:0] k,input logic [6:0] w,h,ci,co);
+        // row 인자 순서: 기대할 명령, K, 입력 W·H·Cin, 출력 Cout. pad와 보폭 비트는 그 행의 명령에서 읽는다.
+        return {cmd,k,w,h,ci,co,limits(k,w,h,ci,co,cmd[9],cmd[8])};
+    endfunction
+    
+    limits_t lim;
+    layer_cfg_t layer_cfg;
+    
+    logic resnet_program;
+    logic [BITWIDTH_SIZE-1:0] input_width, input_height, input_channel, output_channel;
+    logic [BITWIDTH_SIZE-1:0] size_kernel;
+
+    localparam logic [27:0] RESNET_INPUT = 28'h09f7c01;
+    wire input_command = (cfg_update[7:0] == 8'h01);
+    
+    // INPUT 값이 0x09F7C01이면 ResNet, 아니면 Toy 후보로 본다. Toy도 아래 표의 0행과 맞아야 실행한다.
+    wire select_resnet = input_command ? (cfg_update[27:0] == RESNET_INPUT) : resnet_program;
+    
+    // 새 INPUT은 앞 이미지가 어디서 끊겼든 0행과 비교한다. 다른 명령은 직전 DONE이 넘긴 행을 본다.
+    wire [BITWIDTH_LAYER_CNT-1:0] layer_index = input_command ? '0 : cnt_layer;
+
+    // 하위 28비트는 크기·플래그까지 같아야 한다. 표 밖의 행은 명령값이 0이므로 0을 보내도 통과하지 않는다.
+    wire command_matches = (layer_cfg.command != '0) && (cfg_update[27:0] == layer_cfg.command);
+
+    wire padding, stride, is_skip, output_enable;
+
+    always_comb begin
+        layer_cfg = '0;
+        if (select_resnet) begin
+            case (layer_index)
+                 0: layer_cfg = row(28'h09f7c01, 3'd0, 7'd32, 7'd32, 7'd3, 7'd0);       // INPUT
+                 // 1행과 3행은 CMD=0x03C20A50으로 같지만 Cin이 3과 16이다. 한 점의 MAC은 27회와 144회로 다르다.
+                 1: layer_cfg = row(28'h3c20a50, 3'd3, 7'd32, 7'd32, 7'd3, 7'd16);      // CONV_RELU
+                 2: layer_cfg = row(28'h3df7c80, 3'd1, 7'd32, 7'd32, 7'd16, 7'd16);     // SKIP
+                 3: layer_cfg = row(28'h3c20a50, 3'd3, 7'd32, 7'd32, 7'd16, 7'd16);     // CONV_RELU
+                 4: layer_cfg = row(28'h3c20a70, 3'd3, 7'd32, 7'd32, 7'd16, 7'd16);     // RESIDUAL_RELU
+                 5: layer_cfg = row(28'h3df7c80, 3'd1, 7'd32, 7'd32, 7'd16, 7'd16);     // SKIP
+                 6: layer_cfg = row(28'h3c20a50, 3'd3, 7'd32, 7'd32, 7'd16, 7'd16);     // CONV_RELU
+                 7: layer_cfg = row(28'h3c20a70, 3'd3, 7'd32, 7'd32, 7'd16, 7'd16);     // RESIDUAL_RELU
+                 8: layer_cfg = row(28'h3df7c80, 3'd1, 7'd32, 7'd32, 7'd16, 7'd16);     // SKIP
+                 9: layer_cfg = row(28'h3c20a50, 3'd3, 7'd32, 7'd32, 7'd16, 7'd16);     // CONV_RELU
+                10: layer_cfg = row(28'h3c20a70, 3'd3, 7'd32, 7'd32, 7'd16, 7'd16);     // RESIDUAL_RELU
+                // 11행은 1×1/보폭 2로 32×32×16을 16×16×32로 바꿔 RB에 쓴다. 12행의 주 경로도 이 출력 모양에 맞춘다.
+                11: layer_cfg = row(28'h7c001c0, 3'd1, 7'd32, 7'd32, 7'd16, 7'd32);     // SKIP_CONV
+                12: layer_cfg = row(28'h7c20b50, 3'd3, 7'd32, 7'd32, 7'd16, 7'd32);     // CONV_RELU
+                13: layer_cfg = row(28'h7c20a70, 3'd3, 7'd16, 7'd16, 7'd32, 7'd32);     // RESIDUAL_RELU
+                14: layer_cfg = row(28'h7cf3c80, 3'd1, 7'd16, 7'd16, 7'd32, 7'd32);     // SKIP
+                15: layer_cfg = row(28'h7c20a50, 3'd3, 7'd16, 7'd16, 7'd32, 7'd32);     // CONV_RELU
+                16: layer_cfg = row(28'h7c20a70, 3'd3, 7'd16, 7'd16, 7'd32, 7'd32);     // RESIDUAL_RELU
+                17: layer_cfg = row(28'h7cf3c80, 3'd1, 7'd16, 7'd16, 7'd32, 7'd32);     // SKIP
+                18: layer_cfg = row(28'h7c20a50, 3'd3, 7'd16, 7'd16, 7'd32, 7'd32);     // CONV_RELU
+                19: layer_cfg = row(28'h7c20a70, 3'd3, 7'd16, 7'd16, 7'd32, 7'd32);     // RESIDUAL_RELU
+                20: layer_cfg = row(28'hfc001c0, 3'd1, 7'd16, 7'd16, 7'd32, 7'd64);     // SKIP_CONV
+                21: layer_cfg = row(28'hfc20b50, 3'd3, 7'd16, 7'd16, 7'd32, 7'd64);     // CONV_RELU
+                22: layer_cfg = row(28'hfc20a70, 3'd3, 7'd8, 7'd8, 7'd64, 7'd64);       // RESIDUAL_RELU
+                23: layer_cfg = row(28'hfc71c80, 3'd1, 7'd8, 7'd8, 7'd64, 7'd64);       // SKIP
+                24: layer_cfg = row(28'hfc20a50, 3'd3, 7'd8, 7'd8, 7'd64, 7'd64);       // CONV_RELU
+                25: layer_cfg = row(28'hfc20a70, 3'd3, 7'd8, 7'd8, 7'd64, 7'd64);       // RESIDUAL_RELU
+                26: layer_cfg = row(28'hfc71c80, 3'd1, 7'd8, 7'd8, 7'd64, 7'd64);       // SKIP
+                27: layer_cfg = row(28'hfc20a50, 3'd3, 7'd8, 7'd8, 7'd64, 7'd64);       // CONV_RELU
+                // 28행은 채널마다 8×8을 평균해 64워드만 남긴다. 29행 FC는 그 64개로 로짓 10개를 만든다.
+                28: layer_cfg = row(28'hfc20a74, 3'd3, 7'd8, 7'd8, 7'd64, 7'd64);       // RESIDUAL_GAP
+                29: layer_cfg = row(28'h2400042, 3'd1, 7'd1, 7'd1, 7'd64, 7'd10);       // FC_OUT
+                default: layer_cfg = '0;
+            endcase
+        end else begin
+            case (layer_index)
+                 // Toy는 8×8×3 입력 192워드에서 시작해 4행 FC의 로짓 3개로 끝난다.
+                 0: layer_cfg = row(28'h0871c01, 3'd0, 7'd8, 7'd8, 7'd3, 7'd0);         // INPUT
+                 1: layer_cfg = row(28'h0c001c0, 3'd1, 7'd8, 7'd8, 7'd3, 7'd4);         // SKIP_CONV
+                 2: layer_cfg = row(28'h0c20b50, 3'd3, 7'd8, 7'd8, 7'd3, 7'd4);         // CONV_RELU
+                 3: layer_cfg = row(28'h0c20a74, 3'd3, 7'd4, 7'd4, 7'd4, 7'd4);         // RESIDUAL_GAP
+                 4: layer_cfg = row(28'h0800042, 3'd1, 7'd1, 7'd1, 7'd4, 7'd3);         // FC_OUT
+                default: layer_cfg = '0;
+            endcase
+        end
+    end
+
+    always_ff @(posedge clk) begin
+        if (!nrst) begin
+            {size_kernel, input_width, input_height, input_channel, output_channel} <= '0;
+            lim             <= limits(0,0,0,0,0,0,0);
+            resnet_program  <= 1'b0;
+        // DECODE에서 검사가 통과한 상승 에지에만 행의 크기와 한계를 저장한다. 다음 RUN에서는 이 값이 고정돼 있다.
+        end else if (state_now == STATE_DECODE && command_matches) begin
+            lim                 <= layer_cfg.lim;
+            size_kernel         <= BITWIDTH_SIZE'(layer_cfg.kernel_size);
+            input_width         <= layer_cfg.width;
+            input_height        <= layer_cfg.height;
+            input_channel       <= layer_cfg.cin;
+            output_channel      <= layer_cfg.cout;
+            // 프로그램 선택은 INPUT에서만 기억한다. 예: 다음 0x50만으로는 Toy인지 ResNet인지 구분할 수 없다.
+            if (input_command) begin
+                resnet_program  <= select_resnet;
+            end
+        end
+    end
+
+    assign cfg_response_out = resp_state;
+    
+    // 값이 아니라 쓰기 펄스의 0→1을 검출한다. 같은 명령값을 다시 써도 중간에 펄스가 낮아졌으면 구분한다.
+    assign cfg_transition = (~cfg_enable_past) & cfg_enable;
+
+    assign padding          = cfg_update[9];          // 1이면 창의 시작 좌표에서 1을 뺀다.
+    assign stride           = cfg_update[8];          // 좌표식에서 시프트 수로 쓴다. 1은 보폭 2다.
+    assign is_skip          = cfg_update[7];          // 결과를 RB에 쓰는 명령(0x80, 0xC0). RB를 읽는 표시는 아니다.
+    assign mac_enable       = cfg_update[6];          // 0x80은 MAC을 끄고 복사하고, 0xC0은 MAC을 켜고 투영한다.
+    assign residual_enable  = cfg_update[5];          // 0x70·0x74에서 MAC 탭 뒤에 RB 워드 하나를 더 받는다.
+    assign relu_enable      = cfg_update[4];          // 0x50·0x70·0x74는 음수 출력을 0으로 자른다.
+    assign pooling_enable   = cfg_update[3];          // 두 고정 표에는 이 비트를 켜는 행이 없다.
+    assign gap_enable       = cfg_update[2];          // 0x74에서는 한 채널의 공간 평균만 저장한다.
+    assign output_enable    = cfg_update[1];          // 0x42는 결과를 저장한 뒤 OUTPUT을 거친다.
+
+    // IN_FEATURE에서만 FB0으로 받을 수 있다. valid 없이 ready만 올라간 클럭은 쓰지도 세지도 않는다.
+    assign dma_feature_ready    = (state_now == STATE_IN_FEATURE);
+    // 예: KB가 먼저 끝나면 kernel_ready만 0이 된다. BB는 자기 마지막 워드까지 계속 받을 수 있다.
+    assign dma_kernel_ready     = (state_now == STATE_IN_PARAM) && !kernel_done;
+    assign dma_bias_ready       = (state_now == STATE_IN_PARAM) && !bias_done;
+    assign end_of_file          = output_end;
+
+
+    always_ff @(posedge clk) begin
+        if(!nrst) begin
+            cfg_enable_past <= 1'b0;
+       end
+        else begin
+            cfg_enable_past <= cfg_enable;
+        end
+    end
+
+    wire [BITWIDTH_SIZE-1:0] output_width;
+    wire [BITWIDTH_SIZE-1:0] output_height;
+    wire [BITWIDTH_CNT-1:0] result_count;
+    
+    assign output_width = lim.ow;
+    assign output_height = lim.oh;
+    
+    // 단순 SKIP은 채널 하나의 워드만 복사하므로 1이다. ResNet 첫 합성곱은 출력 한 점마다 27개를 곱한다.
+    assign mac_iteration        = (layer_state == MAC_SKIP) ? 1 : lim.mac_n;
+    assign pooling_iteration    = '0;
+    // 28행 GAP는 같은 채널의 8×8=64점을 모아 평균 하나를 낸다.
+    assign gap_iteration        = lim.pixels;
+    assign feature_last_index   = lim.f_last;
+    assign kernel_last_index    = lim.k_last;
+    // 편향은 출력 채널당 하나다. Cout=16이면 마지막 BB 주소는 15, Cout=0인 INPUT에서는 뺄셈을 하지 않는다.
+    assign bias_last_index      = output_channel != 0 ? output_channel-1'b1 : '0;
+    // 28행은 8×8×64=4,096점에서 평균 64워드만 남긴다. DRAIN은 4,096이 아니라 64를 기다려야 한다.
+    assign result_count = gap_enable ? BITWIDTH_CNT'(output_channel) : lim.results;
+    assign result_last_index = result_count - 1'b1;
+
+
+    // hk는 상승 에지에서 valid와 ready가 함께 1인 전송이다. TLAST만 먼저 보여서는 완료되지 않는다.
+    wire dma_feature_hk;
+    assign dma_feature_hk = dma_feature_valid & dma_feature_ready;
+    // ResNet INPUT은 FB0[3071]에 쓰는 에지에 TLAST도 1이어야 끝난다. Toy에서는 같은 자리가 191이다.
+    assign feature_end   = state_now[2] & dma_feature_hk & dma_feature_last & (cnt_feature == feature_last_index);
+    // cnt_output은 마지막 주소가 아니라 쓴 개수다. 예: 10번째 쓰기 에지 직후 10, 그다음 에지에 DRAIN을 떠난다.
+    assign drain_end     = state_now[5] & (cnt_output == result_count);
+    assign dma_result_last_hk = state_now[6] & dma_result_valid & dma_result_ready & dma_result_last;
+    // INPUT은 마지막 수신, 중간층은 저장 수 확인, FC는 마지막 송신 수락이 각자의 DONE 조건이다.
+    assign cmd_done      = feature_end | (drain_end & ~output_enable) | dma_result_last_hk;
+
+    always_ff @(posedge clk) begin
+        if (!nrst) begin
+            cnt_layer <= '0;
+            output_end <= 1'b0;
+        end else begin
+            // 에지 직전에 마지막 로짓이 수락되면 직후 output_end=1. 다음 에지에는 OUTPUT을 떠났으므로 0이다.
+            output_end <= dma_result_last_hk;
+            // INPUT 해석 때 순번을 0으로 되돌리고 마지막 수신에서 1로 올린다. 최종 송신 때는 증가보다 초기화가 우선이다.
+            if ((state_now == STATE_DECODE && input_command) || dma_result_last_hk)
+                cnt_layer <= '0;
+            else if (cmd_done)
+                cnt_layer <= cnt_layer + 1'b1;
+        end
+    end
+
+    always_comb begin
+        case(cfg_update[7:0])        // 아래 값은 명령 바이트다. FSM 상태 번호나 응답 니블과 다르다.
+            8'h00   : decoded_command = MAC_IDLE;
+            8'h01   : decoded_command = MAC_INPUT;
+            // 0x40을 MAC_CONV로 해석하지만 두 명령표에 해당 행이 없어 단독으로는 실행할 수 없다.
+            8'h40   : decoded_command = MAC_CONV;
+            8'h42   : decoded_command = MAC_FC_OUT;
+            8'h50   : decoded_command = MAC_CONV_RELU;
+            8'h70   : decoded_command = MAC_CONV_REDSIDUAL_RELU;
+            8'h74   : decoded_command = MAC_CONV_REDSIDUAL_RELU_GAP;
+            8'h80   : decoded_command = MAC_SKIP;
+            8'hC0   : decoded_command = MAC_SKIP_CONV;
+            // 모르는 조합은 MAC_IDLE로 돌린다. 유효한 연산 비트 몇 개가 맞아도 DECODE를 통과하지 못한다.
+            default : decoded_command = MAC_IDLE;
+        endcase
+    end
+
+
+    // 동기 FB의 현재 읽기 주소에 해당하는 값이 나왔는지 기억한다. OUTPUT에 들어간 직후에는 아직 0이다.
+    reg dma_result_loaded;
+    assign dma_result_valid = state_now[6] & dma_result_loaded;
+    // ResNet은 10번째 로짓(cnt_result=9)에만 last가 붙는다. ready=0이면 valid와 last를 그대로 유지한다.
+    assign dma_result_last  = dma_result_valid & (cnt_result == result_last_index);
+
+    always_ff @(posedge clk) begin
+        if(!nrst) begin
+            cnt_result <= {BITWIDTH_CNT{1'b0}};
+            dma_result_loaded <= 1'b0;
+        end
+        else begin
+            if(~state_now[6]) begin
+                cnt_result <= {BITWIDTH_CNT{1'b0}};
+                dma_result_loaded <= 1'b0;
+            end
+            // 수락 에지에서만 다음 주소로 넘긴다. loaded를 내려 다음 FB 데이터가 나오기 전 한 클럭은 valid=0이다.
+            else if(dma_result_valid & dma_result_ready) begin
+                cnt_result <= cnt_result + 1'b1;
+                dma_result_loaded <= 1'b0;
+            end
+            else begin
+                // 첫 읽기 에지 직후 FB 값과 loaded가 함께 유효하다. 다음 에지에 ready면 전송, 아니면 주소·데이터를 유지한다.
+                dma_result_loaded <= 1'b1;
+            end
+        end
+    end
+    
+    
+    wire dma_kernel_hk      = dma_kernel_valid && dma_kernel_ready;
+    wire dma_bias_hk        = dma_bias_valid && dma_bias_ready;
+    wire kernel_last_word   = cnt_kernel == kernel_last_index;
+    wire bias_last_word     = cnt_bias == bias_last_index;
+    // ResNet 첫 합성곱은 KB[431]·BB[15]에서만 각 TLAST=1이어야 한다. 이르거나 끝에서 빠지면 수락한 쪽에서 오류다.
+    wire parameter_error =      (dma_kernel_hk   && dma_kernel_last  != kernel_last_word )
+                            ||  (dma_bias_hk     && dma_bias_last    != bias_last_word   );
+
+    always_ff @(posedge clk) begin
+        if (!nrst) begin
+            { cnt_feature, cnt_kernel, cnt_bias}    <= '0;
+            { kernel_done, bias_done}               <= '0;
+        // 명령을 해석할 때 수신 주소와 양쪽 완료 표시를 함께 비워 이전 층의 done을 물려받지 않는다.
+        end else if (state_now == STATE_DECODE) begin
+            { cnt_feature, cnt_kernel, cnt_bias}    <= '0;
+            { kernel_done, bias_done}               <= '0;
+        end else begin
+            if (dma_feature_hk) begin
+                cnt_feature <= cnt_feature + 1'b1;
+            end
+            // 두 if는 독립이다. 같은 에지에 KB와 BB가 모두 수락되면 두 주소가 모두 1씩 증가한다.
+            if (dma_kernel_hk) begin
+                cnt_kernel  <= cnt_kernel + 1'b1;
+                kernel_done <= dma_kernel_last && kernel_last_word;
+            end
+            if (dma_bias_hk) begin
+                cnt_bias    <= cnt_bias + 1'b1;
+                // 두 마지막 워드를 에지 E에서 함께 받으면 E 직후 둘 다 done=1, FSM은 E+1에서 RUN으로 넘어간다.
+                bias_done   <= dma_bias_last && bias_last_word;
+            end
+        end
+    end
+
+    // 바깥부터 oc→oy→ox→ic→ky→kx 순이다. 한 채널의 모든 위치가 연달아 나와야 GAP가 다른 채널을 섞지 않는다.
+    reg  [BITWIDTH_SIZE-1:0] addr_cout, addr_out_row, addr_out_col, addr_cin, addr_krow, addr_kcol;
+    // tap 번호는 (ic×K+ky)×K+kx. 탭 카운터와 KB 주소 폭 중 작은 쪽 비트만 주소 덧셈에 쓴다.
+    wire [BRAM_KERNEL_CAPACITY-1:0] kernel_tap_offset;
+    assign kernel_tap_offset = counter_iteration_mac[((BRAM_KERNEL_CAPACITY < BITWIDTH_MAC_ITERATION) ? BRAM_KERNEL_CAPACITY : BITWIDTH_MAC_ITERATION)-1:0];
+    
+    // 출력 채널 하나가 쓰는 가중치 개수다. ResNet 첫 합성곱에서 KB 시작 주소는 0, 27, 54 순이다.
+    wire [BRAM_KERNEL_CAPACITY-1:0] kernel_channel_step;
+    assign kernel_channel_step = mac_iteration[((BRAM_KERNEL_CAPACITY < BITWIDTH_MAC_ITERATION) ? BRAM_KERNEL_CAPACITY : BITWIDTH_MAC_ITERATION)-1:0];
+  
+    reg  [BRAM_KERNEL_CAPACITY-1:0] kmem_base_addr;                   // 현재 oc의 KB 시작 주소. 픽셀마다 다시 곱하지 않는다.
+    reg           issue_shortcut, feed_done;
+    wire copy_feature = (layer_state == MAC_SKIP);
+    // SKIP으로 16채널을 복사할 때도 한 점당 입력은 하나다. oc=3에서는 ic를 돌리지 않고 FB의 채널 3을 읽는다.
+    wire [BITWIDTH_SIZE-1:0] loop_input_channel     = copy_feature ? BITWIDTH_SIZE'(1)  : input_channel;
+    wire [BITWIDTH_SIZE-1:0] addr_feature_channel   = copy_feature ? addr_cout          : addr_cin;
+    // is_skip은 RB에 쓰는 비트, use_residual은 RB를 읽어 더하는 조건이다. 0xC0은 전자만, 0x70은 후자만 참이다.
+    wire use_residual       = mac_enable & residual_enable;
+    // ResNet 첫 합성곱의 (ic,ky,kx)=(2,2,2)는 27번째 탭이다. 이것만으로 층 전체가 끝난 것은 아니다.
+    wire tap_last           = (addr_kcol == size_kernel - 1'b1) && (addr_krow == size_kernel - 1'b1) && (addr_cin == loop_input_channel - 1'b1);
+    // 같은 층의 마지막 출력 좌표는 (oc,oy,ox)=(15,31,31)이다. 마지막 탭과 마지막 출력 좌표를 따로 검사한다.
+    wire last_output_point  = (addr_out_col == output_width - 1'b1) && (addr_out_row == output_height - 1'b1) && (addr_cout == output_channel - 1'b1);
+    // 0x70에서 N=144라면 곱셈 144칸 뒤 RB 1칸이 있어야 한 점이 끝난다. 그전에는 출력 좌표를 유지한다.
+    wire slot_ends_output   = use_residual ? issue_shortcut : tap_last;
+    wire core_issue         = state_now[4] & ~feed_done;
+    // 현재 발행 슬롯이 마지막 출력점까지 닫는 에지에 RUN을 끝낸다. 이미 발행한 주소와 결과는 DRAIN에서도 흐른다.
+    assign run_end          = core_issue & last_output_point & slot_ends_output;
+
+    localparam integer A = BRAM_FEATRE_CAPACITY;
+    // 좌표는 부호가 있다. 예: 첫 출력점의 첫 3×3 탭은 pad=1이라 (−1,−1)이다.
+    reg signed [BITWIDTH_SIZE+2:0] frow, fcol;
+    reg [A-1:0] pixel, scaled, residual_ptr;
+    reg [BITWIDTH_SIZE-1:0] ch1,ch2,ch3;
+    // vpipe는 발행 여부, spipe는 그 슬롯이 RB 값인지 기억한다. 주소만 3단 늦추면 이웃 탭의 표시가 붙는다.
+    reg [2:0] vpipe, spipe;
+    reg bad2,bad3;
+    reg [BRAM_KERNEL_CAPACITY-1:0] k1,k2,k3;
+    reg [BRAM_BIAS_CAPACITY-1:0] b1,b2,b3;
+    reg [A-1:0] r1,r2,r3;
+    wire last_xy = (addr_out_col == output_width-1'b1) && (addr_out_row == output_height-1'b1);
+    always_ff @(posedge clk) begin
+        // E0에 받은 탭의 좌표가 에지 직후 frow/fcol에 잡힌다. 예: oy=2, 보폭 2, ky=0, pad=1이면 행은 3이다.
+        frow <= (addr_out_row << stride) + addr_krow - padding;
+        fcol <= (addr_out_col << stride) + addr_kcol - padding;
+        // E1은 E0의 좌표를 본다. W=32에서 (행,열)=(1,2)이면 (1<<5)|2=34. 범위 안에서만 OR가 덧셈과 같다.
+        pixel <= (A'(frow) << lim.log_w) | A'(fcol);
+        // E2는 E1의 pixel을 읽는다. Cin=3이면 34×3=(34<<1)+34=102, Cin=16이면 34<<4=544다.
+        scaled <= (pixel << lim.shift_ci) + (input_channel == 3 ? pixel : '0);
+        // E1에 같은 좌표를 검사한다. −1이나 W·H 이상이면 bad2=1, E2의 bad3가 해당 주소와 나란히 간다.
+        bad2 <= frow < 0 || fcol < 0 || frow >= $signed({3'b0,input_height}) || fcol >= $signed({3'b0,input_width});
+        bad3 <= bad2;
+        // ch1/ch2/ch3는 E0/E1/E2에서 같은 슬롯의 채널을 차례로 받는다. 한 에지에 3단을 건너가지 않는다.
+        ch1 <= addr_feature_channel; ch2 <= ch1; ch3 <= ch2;
+        // KB도 E2까지 맞춘다. 첫 층 oc=1의 탭 2라면 27+2=29이며 같은 가중치 묶음을 다음 픽셀에서도 쓴다.
+        k1 <= kmem_base_addr + kernel_tap_offset; k2 <= k1; k3 <= k2;
+        // BB 주소는 oc뿐이다. 예: oc=3의 모든 탭에 주소 3을 내고 코어가 첫 탭에서 편향을 쓴다.
+        b1 <= addr_cout; b2 <= b1; b3 <= b2;
+        // RB에는 출력 좌표의 값을 둔다. 예: (oy,ox,oc)=(1,2,3), OW=32, Cout=16이면 r1→r2→r3에 주소 547(0x223)이 흐른다.
+        r1 <= residual_ptr; r2 <= r1; r3 <= r2;
+    end
+    always_ff @(posedge clk) begin
+        if(!nrst) begin
+            vpipe <= '0; spipe <= '0; residual_ptr <= '0;
+        end else begin
+            // E0 직후 valid는 [0], E1은 [1], E2는 [2]에 있다. 마지막 슬롯 뒤의 0도 밀어 넣어 DRAIN에서 남은 슬롯만 내보낸다.
+            vpipe <= {vpipe[1:0],core_issue}; spipe <= {spipe[1:0],issue_shortcut};
+            if (!state_now[4]) residual_ptr <= '0;
+            else if (core_issue && slot_ends_output)
+                // Cout=16이면 같은 채널에서 0→16→32로 간다. 마지막 픽셀 뒤에는 채널 1의 첫 주소 1로 돌아간다.
+                residual_ptr <= last_xy ? A'(addr_cout)+1'b1 : residual_ptr + A'(output_channel);
+        end
+    end
+    wire tap_in_bounds = !bad3;
+    // E2 직후 FB 워드 주소가 완성된다. 앞의 (1,2), Cin=3에서 ic=2이면 102+2=104다.
+    wire [A-1:0] core_in_f_addr = scaled + A'(ch3);
+    wire [A-1:0] core_in_r_addr = r3;
+
+    always_ff @(posedge clk) begin
+        if(!nrst) begin
+            {addr_cout, addr_out_row, addr_out_col, addr_cin, addr_krow, addr_kcol} <= '0;
+            counter_iteration_mac <= {BITWIDTH_MAC_ITERATION{1'b0}};
+            kmem_base_addr    <= '0;
+            issue_shortcut    <= 1'b0;
+            feed_done <= 1'b0;
+            in_enable <= 1'b0;
+            feed_pad  <= 1'b0;
+            feed_skip <= 1'b0;
+        end
+        else begin
+            // E3 직후 BRAM dout와 in_enable이 같은 탭을 가리킨다. 코어의 입력 레지스터가 이 쌍을 샘플하는 상승 에지는 E4다.
+            in_enable <= vpipe[2];
+            // 패딩 탭도 in_enable=1로 세되 데이터는 0이다. RB 슬롯은 FB 좌표가 범위 밖이어도 feed_pad로 가리지 않는다.
+            feed_pad  <= vpipe[2] & ~spipe[2] & bad3;
+            // RB 슬롯에는 feed_skip만 올린다. top이 코어의 같은 in_data 포트에 FB 대신 rmem_rd_data를 싣는다.
+            feed_skip <= vpipe[2] & spipe[2];
+
+            // RUN을 떠나면 발행 좌표만 0으로 접는다. 위 in_enable은 계속 vpipe[2]를 따라 이미 낸 슬롯을 끝까지 전달한다.
+            if(~state_now[4]) begin
+                {addr_cout, addr_out_row, addr_out_col, addr_cin, addr_krow, addr_kcol} <= '0;
+                counter_iteration_mac <= {BITWIDTH_MAC_ITERATION{1'b0}};
+                kmem_base_addr    <= '0;
+                issue_shortcut    <= 1'b0;
+                feed_done <= 1'b0;
+            end
+            else if(core_issue) begin
+                if(~slot_ends_output) begin
+                    if(tap_last) begin
+                        issue_shortcut <= 1'b1;                      // 마지막 탭 좌표를 유지하고 다음 발행 칸에 RB를 읽는다.
+                    end
+                    else begin
+                        // kx가 가장 먼저 돈다. K=3이면 탭 2→3에서 kx=2→0, ky=0→1이며 9번째 탭 뒤에야 ic가 바뀐다.
+                        counter_iteration_mac <= counter_iteration_mac + 1'b1;
+                        if(addr_kcol != size_kernel - 1'b1) addr_kcol <= addr_kcol + 1'b1;
+                        else begin
+                            addr_kcol <= '0;
+                            if(addr_krow != size_kernel - 1'b1) addr_krow <= addr_krow + 1'b1;
+                            else begin
+                                addr_krow <= '0;
+                                addr_cin <= addr_cin + 1'b1;
+                            end
+                        end
+                    end
+                end
+                else begin                                   // 일반 연산은 마지막 탭 뒤, 잔차 연산은 RB 칸 뒤에 다음 출력점으로 간다.
+                    {addr_cin, addr_krow, addr_kcol} <= '0;
+                    counter_iteration_mac <= {BITWIDTH_MAC_ITERATION{1'b0}};
+                    issue_shortcut <= 1'b0;
+                    // 마지막 좌표에서는 다음 점을 열지 않는다. 그전에는 ox, oy, oc 순으로 올린다.
+                    if(last_output_point) feed_done <= 1'b1;
+                    else if(addr_out_col != output_width - 1'b1) addr_out_col <= addr_out_col + 1'b1;
+                    else begin
+                        addr_out_col <= '0;
+                        if(addr_out_row != output_height - 1'b1) addr_out_row <= addr_out_row + 1'b1;
+                        else begin
+                            addr_out_row   <= '0;
+                            addr_cout   <= addr_cout + 1'b1;
+                            // oc가 바뀔 때만 N을 더한다. ResNet 첫 합성곱에서는 oc=0의 KB[0..26] 다음이 oc=1의 KB[27..53]이다.
+                            kmem_base_addr <= kmem_base_addr + kernel_channel_step;
+                        end
+                    end
+                end
+            end
+        end
+    end
+
+    // 저장 좌표는 발행 좌표와 따로 센다. 연속 발행 중인 RUN에서도 앞서 낸 점의 결과가 먼저 돌아온다.
+    reg  [BITWIDTH_SIZE-1:0] addr_wr_cout, addr_wr_row, addr_wr_col;
+    // ResNet 1행의 마지막 탭 발행을 E0로 두면 E35 직후 out_enable=1, E36에 FB 쓰기와 cnt_output 증가가 일어난다.
+    wire core_result_write = out_enable & (state_now[4] | state_now[5]);
+    reg [A-1:0] write_ptr;
+    // GAP는 픽셀별 주소를 쓰지 않는다. 28행의 채널 평균 64개는 cnt_output 순서대로 FB[0..63]에 붙여 쓴다.
+    wire [A-1:0] core_out_addr = gap_enable ? A'(cnt_output) : write_ptr;
+
+    always_ff @(posedge clk) begin
+        if(!nrst) begin
+            {addr_wr_cout, addr_wr_row, addr_wr_col, write_ptr} <= '0;
+            cnt_output <= {BITWIDTH_CNT{1'b0}};
+        end
+        else begin
+            if(state_now[1]) begin
+                {addr_wr_cout, addr_wr_row, addr_wr_col, write_ptr} <= '0;
+                cnt_output <= {BITWIDTH_CNT{1'b0}};
+            end
+            else if(core_result_write) begin
+                cnt_output <= cnt_output + 1'b1;
+                // 일반 결과는 (oy×OW+ox)×Cout+oc에 쓴다. Cout=16이면 채널 0의 주소 0,16,32,… 다음 채널의 첫 주소는 1이다.
+                write_ptr <= (addr_wr_col == output_width-1'b1 && addr_wr_row == output_height-1'b1)
+                           ? A'(addr_wr_cout)+1'b1 : write_ptr + A'(output_channel);
+                if(addr_wr_col != output_width - 1'b1) addr_wr_col <= addr_wr_col + 1'b1;
+                else begin
+                    addr_wr_col <= '0;
+                    if(addr_wr_row != output_height - 1'b1) addr_wr_row <= addr_wr_row + 1'b1;
+                    else begin
+                        addr_wr_row <= '0;
+                        addr_wr_cout <= addr_wr_cout + 1'b1;
+                    end
+                end
+            end
+        end
+    end
+
+    // INPUT의 수락 워드 또는 주 경로의 유효 결과만 FB를 쓴다. is_skip=1인 결과는 아래 rmem_wr_en으로만 간다.
+    assign fmem_wr_en   = (state_now[2] & dma_feature_hk) | (core_result_write & ~is_skip);
+    // 첫 이미지는 FB0에, ResNet 첫 합성곱은 그 반대인 FB1에 쓴다. core가 현재 읽는 뱅크를 덮지 않는다.
+    assign fmem_wr_bank = state_now[2] ? 1'b0 : ~fmem_active_bank;
+    assign fmem_wr_dma  = state_now[2];
+    // INPUT에서는 수락 전 cnt_feature가 주소다. 예: 3,072번째 워드를 쓸 때 3,071이고 에지 직후에야 3,072가 된다.
+    assign fmem_wr_addr = state_now[2] ? BRAM_FEATRE_CAPACITY'(cnt_feature) : BRAM_FEATRE_CAPACITY'(core_out_addr);
+    // FC_OUT은 뱅크를 뒤집지 않는다. 예: 입력이 FB0였으면 로짓은 FB1에 있으므로 OUTPUT만 반대 뱅크를 읽는다.
+    assign fmem_rd_bank = state_now[6] ? ~fmem_active_bank : fmem_active_bank;
+    // OUTPUT은 0번 로짓부터 순서대로 읽는다. RUN의 패딩 탭은 안전한 FB[0] 주소를 내고 실제 in_data는 feed_pad로 0을 고른다.
+    assign fmem_rd_addr = state_now[6] ? BRAM_FEATRE_CAPACITY'(cnt_result) :
+                          (tap_in_bounds ? BRAM_FEATRE_CAPACITY'(core_in_f_addr) : '0);
+
+    // ResNet 첫 합성곱은 수락한 가중치 432개를 KB[0..431]에 쓴다. 읽을 때는 DMA 주소가 아니라 3단을 지난 k3를 쓴다.
+    assign kmem_wr_en   = dma_kernel_valid & dma_kernel_ready;
+    assign kmem_wr_addr = BRAM_KERNEL_CAPACITY'(cnt_kernel);
+    assign kmem_rd_addr = k3;
+
+    // 같은 층의 편향 16개는 BB[0..15]에 들어간다. b3는 현재 입력 탭과 정렬된 출력 채널 번호다.
+    assign bmem_wr_en   = dma_bias_valid & dma_bias_ready;
+    assign bmem_wr_addr = BRAM_BIAS_CAPACITY'(cnt_bias);
+    assign bmem_rd_addr = b3;
+
+    // 2행 SKIP은 예를 들어 FB1[0x223]을 RB[0x223]에 복사한다. 4행 잔차 덧셈에서 같은 위치의 RB를 다시 읽는다.
+    assign rmem_wr_en   = core_result_write & is_skip;
+    assign rmem_wr_addr = BRAM_FEATRE_CAPACITY'(core_out_addr);
+    assign rmem_rd_addr = BRAM_FEATRE_CAPACITY'(core_in_r_addr);
+
+
+    // PS가 CMD[31:28]에서 읽는 응답을 등록한다. 내부 FSM은 IDLE이어도 직전 DONE이나 오류를 보관한다.
+    always_ff @(posedge clk) begin
+        if(!nrst) begin
+            resp_state <= RESP_IDLE;
+        end
+        else begin
+            case (state_now)
+                STATE_IDLE : begin        
+                    // IDLE에서 새 쓰기를 수락할 때만 직전 DONE·오류를 0으로 지운다. 명령 수신과 연산 완료는 다른 에지다.
+                    if(cfg_transition & cfg_enable) begin
+                        resp_state <= RESP_IDLE;
+                    end
+                    else begin
+                        resp_state <= resp_state;
+                    end
+                end
+                STATE_DECODE : begin
+                    if (!command_matches) begin
+                        resp_state <= RESP_DECODE_ERROR;
+                    // 단순 SKIP은 받을 파라미터가 없어 응답 2를 건너뛰고 4(RUN)부터 보인다.
+                    end else if (decoded_command == MAC_SKIP) begin
+                        resp_state <= RESP_RUN;
+                    end else if (decoded_command != MAC_IDLE) begin
+                        resp_state <= RESP_INPUT;
+                    end
+                    else if(decoded_command == MAC_IDLE) begin   
+                        resp_state <= RESP_DECODE_ERROR;
+                    end
+                    else begin
+                        resp_state <= resp_state;
+                    end
+                end
+                STATE_IN_FEATURE : begin
+                    if(dma_feature_valid) begin
+                        if(dma_feature_ready) begin
+                            if(dma_feature_last) begin
+                                // 올바른 끝 표시는 DONE(1), 이른 TLAST나 마지막 주소에 빠진 TLAST는 INPUT_ERROR(A)다.
+                                if(cnt_feature == feature_last_index) begin
+                                    resp_state <= RESP_DONE;
+                                end
+                                else begin
+                                    resp_state <= RESP_INPUT_ERROR;
+                                end
+                            end
+                            else begin
+                                if(cnt_feature == feature_last_index) begin
+                                    resp_state <= RESP_INPUT_ERROR;
+                                end
+                                else begin
+                                end
+                            end
+                        end
+                    end
+                    else begin
+                        resp_state <= resp_state;
+                    end
+                end
+                STATE_IN_PARAM : begin
+                    if (parameter_error) resp_state <= RESP_INPUT_ERROR;
+                    else if(kernel_done & bias_done) begin
+                        resp_state <= RESP_RUN;                // 두 done 플롭이 모두 1인 에지에 응답도 RUN(4)으로 바뀐다.
+                    end
+                    else begin
+                        resp_state <= resp_state;
+                    end
+                end
+                STATE_DRAIN: begin                             
+                    if(drain_end) begin
+                        // DRAIN 중에는 RUN(4)이 남는다. 모두 쓴 뒤 FC는 OUTPUT(6), 중간층은 DONE(1)을 보인다.
+                        resp_state <= output_enable ? RESP_OUTPUT : RESP_DONE;
+                    end
+                end
+                STATE_OUTPUT: begin                            
+                    if(dma_result_last_hk) begin
+                        // 마지막 로짓의 last만으로는 DONE이 아니다. ready가 0이면 응답은 6으로 남는다.
+                        resp_state <= RESP_DONE;
+                    end
+                end
+                default : begin
+                    resp_state <= RESP_IDLE;
+                end
+            endcase
+        end                                                    
+    end
+
+    always_ff @(posedge clk) begin
+        if(!nrst) begin
+            state_now <= STATE_IDLE;
+            layer_state <= MAC_IDLE;
+            cfg_update <= {CONFIG_BITWIDTH{1'b0}};             
+            fmem_active_bank <= 1'b0;
+        end
+        else begin
+            case (state_now)
+                STATE_IDLE : begin        
+                    // 바쁜 동안의 CMD 쓰기를 저장할 대기열은 없다. IDLE에서 본 cfg_enable 상승 에지에만 cfg를 잡는다.
+                    if(cfg_transition & cfg_enable) begin
+                        state_now <= STATE_DECODE;
+                        cfg_update <= cfg;
+                    end
+                    else begin
+                        state_now <= STATE_IDLE;
+                    end
+                end
+                STATE_DECODE : begin
+                    layer_state <= decoded_command;
+                    // 먼저 명령과 현재 행을 통째로 대조한다. 연산 바이트가 맞아도 예를 들어 보폭 비트가 다르면 ERROR(응답 8)다.
+                    if (!command_matches) state_now <= STATE_ERROR;
+                    else case(decoded_command)
+                        MAC_INPUT: begin
+                            state_now <= STATE_IN_FEATURE;
+                            fmem_active_bank <= 1'b0;                       // 새 이미지는 앞 명령의 뱅크와 관계없이 FB0부터 쓴다.
+                        end
+                        // MAC을 쓰는 명령은 먼저 KB·BB를 받는다. FC도 29행에서 가중치 64×10개와 편향 10개가 필요하다.
+                        MAC_CONV: begin
+                            state_now <= STATE_IN_PARAM;
+                        end
+                        MAC_FC_OUT: begin
+                            state_now <= STATE_IN_PARAM;
+                        end
+                        MAC_CONV_RELU: begin
+                            state_now <= STATE_IN_PARAM;
+                        end
+                        MAC_CONV_REDSIDUAL_RELU: begin
+                            state_now <= STATE_IN_PARAM;
+                        end
+                        MAC_CONV_REDSIDUAL_RELU_GAP: begin
+                            state_now <= STATE_IN_PARAM;
+                        end
+                        // 0x80은 곱셈 없이 한 워드씩 RB로 복사하므로 IN_PARAM을 거치지 않는다.
+                        MAC_SKIP: begin
+                            state_now <= STATE_RUN;
+                        end
+                        // 0xC0은 결과를 RB에 쓰지만 1×1 가중치와 편향이 필요하므로 단순 SKIP과 달리 IN_PARAM으로 간다.
+                        MAC_SKIP_CONV: begin
+                            state_now <= STATE_IN_PARAM;
+                        end
+                        default: begin
+                            state_now <= STATE_ERROR;          
+                        end
+                    endcase
+                end
+                STATE_IN_FEATURE : begin
+                    // 수락한 워드만 검사한다. 예: Toy의 191번지에 TLAST가 있으면 이번 에지에 FB0 쓰기와 DONE을 함께 마친다.
+                    if(dma_feature_valid & dma_feature_ready) begin
+                        if(dma_feature_last) begin
+                            if(cnt_feature == feature_last_index) begin
+                                state_now <= STATE_IDLE;
+                            end
+                            else begin
+                                state_now <= STATE_ERROR;
+                            end
+                        end
+                        else begin
+                            // 마지막 주소에 TLAST가 없으면 다음 워드를 기다리지 않고 ERROR다. 그 전에 valid가 끊기면 수신 상태에 머문다.
+                            if(cnt_feature == feature_last_index) begin
+                                state_now <= STATE_ERROR;
+                            end
+                            else begin
+                                state_now <= STATE_IN_FEATURE;
+                            end
+                        end
+                    end
+                    else begin
+                        state_now <= STATE_IN_FEATURE;
+                    end
+                end
+                STATE_IN_PARAM : begin
+                    // 한 채널이라도 이번 수락의 TLAST 위치가 틀리면 오류가 우선이다. 정상일 때는 양쪽에 저장된 done을 기다린다.
+                    if (parameter_error) begin
+                        state_now <= STATE_ERROR;
+                    end
+                    else if(kernel_done & bias_done) begin
+                        state_now <= STATE_RUN;
+                    end
+                    else begin
+                        state_now <= STATE_IN_PARAM;
+                    end
+                end
+                STATE_RUN: begin
+                    // 마지막 입력 슬롯을 발행하면 DRAIN으로 간다. 첫 out_enable은 앞선 점의 결과일 수 있어 종료 조건으로 쓰지 않는다.
+                    if(run_end) begin
+                        state_now <= STATE_DRAIN;
+                    end
+                    else begin
+                        state_now <= STATE_RUN;
+                    end
+                end
+                STATE_DRAIN: begin
+                    // ResNet 1행 예: E36에 마지막 쓰기로 cnt_output=16,384가 되고, E37에 이 분기가 그 개수를 보고 DONE을 낸다.
+                    if(drain_end) begin
+                        // FC_OUT은 로짓을 다 썼어도 아직 전송하지 않았다. 뱅크를 그대로 두고 OUTPUT에서 방금 쓴 FB를 읽는다.
+                        if(output_enable) begin
+                            state_now <= STATE_OUTPUT;
+                        end
+                        else begin
+                            state_now <= STATE_IDLE;
+                            if(~is_skip) fmem_active_bank <= ~fmem_active_bank;     // 주 경로 결과만 교대한다. 2행 SKIP 뒤에도 다음 입력은 FB1이다.
+                        end
+                    end
+                    else begin
+                        state_now <= STATE_DRAIN;
+                    end
+                end
+                STATE_OUTPUT: begin
+                    // ResNet은 cnt_result=9여도 ready=0이면 그대로 대기한다. 10번째 로짓이 수락되는 에지에 IDLE과 DONE으로 간다.
+                    if(dma_result_last_hk) begin
+                        state_now <= STATE_IDLE;
+                    end
+                    else begin
+                        state_now <= STATE_OUTPUT;
+                    end
+                end
+                STATE_ERROR: begin
+                    state_now <= STATE_IDLE;                   // 내부 ERROR는 한 클럭뿐이다. 응답 8/A는 다음 명령 수락이나 리셋까지 남는다.
+                end
+                default : state_now <= STATE_IDLE;
+            endcase
+        end                                                    
+    end
+
+endmodule
