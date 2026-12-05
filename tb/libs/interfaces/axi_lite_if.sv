@@ -3,6 +3,7 @@ interface axi_lite_if (
     input logic nrst
 );
     // Test-controlled reset request
+    // 테스트는 1로 리셋을 요청하고, top에서 이를 반전해 DUT의 active-low nrst에 연결한다.
     logic reset_request = 1;
 
     // Write address
@@ -12,6 +13,7 @@ interface axi_lite_if (
     logic        awready;
 
     // Write data
+    // 쓰기 주소(AW)와 데이터(W)는 서로 다른 클럭에 수락될 수 있다. 완료 응답은 B 채널에서 받는다.
     logic [31:0] wdata;
     logic [3:0]  wstrb;
     logic        wvalid;

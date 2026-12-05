@@ -1,0 +1,137 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
+| Date         : Sat Dec  5 13:09:53 2026
+| Host         : JinHyeok running 64-bit major release  (build 9200)
+| Command      : report_timing -delay_type min -path_type full_clock_expanded -input_pins -max_paths 3 -file C:/work/r81-route-qa/physical/o/impl_1/hold.rpt
+| Design       : axi_bottleneck
+| Device       : 7z020-clg484
+| Speed File   : -1  PRODUCTION 1.12 2019-11-22
+| Design State : Routed
+-------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.070ns  (arrival time - required time)
+  Source:                 u_top_bottleneck/u_controller/issue_residual_addr_reg[4]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_top_bottleneck/u_controller/rmem_rd_addr_s2_reg[4]_srl2/D
+                            (rising edge-triggered cell SRL16E clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.209ns  (logic 0.141ns (67.454%)  route 0.068ns (32.546%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.410ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1894, unset)         0.410     0.410    u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X47Y80         FDRE                                         r  u_top_bottleneck/u_controller/issue_residual_addr_reg[4]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X47Y80         FDRE (Prop_fdre_C_Q)         0.141     0.551 r  u_top_bottleneck/u_controller/issue_residual_addr_reg[4]/Q
+                         net (fo=2, routed)           0.068     0.619    u_top_bottleneck/u_controller/issue_residual_addr_reg[4]
+    SLICE_X46Y80         SRL16E                                       r  u_top_bottleneck/u_controller/rmem_rd_addr_s2_reg[4]_srl2/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1894, unset)         0.432     0.432    u_top_bottleneck/u_controller/s_axi_aclk
+    SLICE_X46Y80         SRL16E                                       r  u_top_bottleneck/u_controller/rmem_rd_addr_s2_reg[4]_srl2/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X46Y80         SRL16E (Hold_srl16e_CLK_D)
+                                                      0.117     0.549    u_top_bottleneck/u_controller/rmem_rd_addr_s2_reg[4]_srl2
+  -------------------------------------------------------------------
+                         required time                         -0.549    
+                         arrival time                           0.619    
+  -------------------------------------------------------------------
+                         slack                                  0.070    
+
+Slack (MET) :             0.090ns  (arrival time - required time)
+  Source:                 u_top_bottleneck/u_core/skip0_reg[7]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_top_bottleneck/u_core/skip5_reg[7]_srl5/D
+                            (rising edge-triggered cell SRL16E clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.241ns  (logic 0.128ns (53.025%)  route 0.113ns (46.975%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.410ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1894, unset)         0.410     0.410    u_top_bottleneck/u_core/s_axi_aclk
+    SLICE_X51Y91         FDRE                                         r  u_top_bottleneck/u_core/skip0_reg[7]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X51Y91         FDRE (Prop_fdre_C_Q)         0.128     0.538 r  u_top_bottleneck/u_core/skip0_reg[7]/Q
+                         net (fo=1, routed)           0.113     0.652    u_top_bottleneck/u_core/skip0[7]
+    SLICE_X50Y91         SRL16E                                       r  u_top_bottleneck/u_core/skip5_reg[7]_srl5/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1894, unset)         0.432     0.432    u_top_bottleneck/u_core/s_axi_aclk
+    SLICE_X50Y91         SRL16E                                       r  u_top_bottleneck/u_core/skip5_reg[7]_srl5/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X50Y91         SRL16E (Hold_srl16e_CLK_D)
+                                                      0.130     0.562    u_top_bottleneck/u_core/skip5_reg[7]_srl5
+  -------------------------------------------------------------------
+                         required time                         -0.562    
+                         arrival time                           0.652    
+  -------------------------------------------------------------------
+                         slack                                  0.090    
+
+Slack (MET) :             0.099ns  (arrival time - required time)
+  Source:                 u_top_bottleneck/u_core/u_gap/numerator_reg[8]__0/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_top_bottleneck/u_core/u_gap/quotient_bit[5].q_reg[14]_srl6/D
+                            (rising edge-triggered cell SRL16E clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Hold (Min at Fast Process Corner)
+  Requirement:            0.000ns  (clk rise@0.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.304ns  (logic 0.141ns (46.424%)  route 0.163ns (53.576%))
+  Logic Levels:           0  
+  Clock Path Skew:        0.022ns (DCD - SCD - CPR)
+    Destination Clock Delay (DCD):    0.432ns
+    Source Clock Delay      (SCD):    0.410ns
+    Clock Pessimism Removal (CPR):    -0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1894, unset)         0.410     0.410    u_top_bottleneck/u_core/u_gap/s_axi_aclk
+    SLICE_X59Y94         FDRE                                         r  u_top_bottleneck/u_core/u_gap/numerator_reg[8]__0/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X59Y94         FDRE (Prop_fdre_C_Q)         0.141     0.551 r  u_top_bottleneck/u_core/u_gap/numerator_reg[8]__0/Q
+                         net (fo=1, routed)           0.163     0.714    u_top_bottleneck/u_core/u_gap/numerator_reg[8]__0_n_0
+    SLICE_X62Y94         SRL16E                                       r  u_top_bottleneck/u_core/u_gap/quotient_bit[5].q_reg[14]_srl6/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        0.000     0.000 r  
+                                                      0.000     0.000 r  s_axi_aclk (IN)
+                         net (fo=1894, unset)         0.432     0.432    u_top_bottleneck/u_core/u_gap/s_axi_aclk
+    SLICE_X62Y94         SRL16E                                       r  u_top_bottleneck/u_core/u_gap/quotient_bit[5].q_reg[14]_srl6/CLK
+                         clock pessimism              0.000     0.432    
+    SLICE_X62Y94         SRL16E (Hold_srl16e_CLK_D)
+                                                      0.183     0.615    u_top_bottleneck/u_core/u_gap/quotient_bit[5].q_reg[14]_srl6
+  -------------------------------------------------------------------
+                         required time                         -0.615    
+                         arrival time                           0.714    
+  -------------------------------------------------------------------
+                         slack                                  0.099    
+
+
+
+

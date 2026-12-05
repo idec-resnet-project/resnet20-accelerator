@@ -1,0 +1,44 @@
+[PERF_CMD] index=0 word=009f7c01 cycles=4631 f/k/b/out=3072/0/0/0
+[PERF_CMD] index=1 word=03c20a50 cycles=443126 f/k/b/out=0/432/16/0
+[PERF_CMD] index=2 word=03df7c80 cycles=16520 f/k/b/out=0/0/0/0
+[PERF_CMD] index=3 word=03c20a50 cycles=2362886 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=4 word=03c20a70 cycles=2379396 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=5 word=03df7c80 cycles=16521 f/k/b/out=0/0/0/0
+[PERF_CMD] index=6 word=03c20a50 cycles=2362886 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=7 word=03c20a70 cycles=2379399 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=8 word=03df7c80 cycles=16520 f/k/b/out=0/0/0/0
+[PERF_CMD] index=9 word=03c20a50 cycles=2362884 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=10 word=03c20a70 cycles=2379397 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=11 word=07c001c0 cycles=132100 f/k/b/out=0/512/32/0
+[PERF_CMD] index=12 word=07c20b50 cycles=1186774 f/k/b/out=0/4608/32/0
+[PERF_CMD] index=13 word=07c20a70 cycles=2381539 f/k/b/out=0/9216/32/0
+[PERF_CMD] index=14 word=07cf3c80 cycles=8264 f/k/b/out=0/0/0/0
+[PERF_CMD] index=15 word=07c20a50 cycles=2373284 f/k/b/out=0/9216/32/0
+[PERF_CMD] index=16 word=07c20a70 cycles=2381538 f/k/b/out=0/9216/32/0
+[PERF_CMD] index=17 word=07cf3c80 cycles=8265 f/k/b/out=0/0/0/0
+[PERF_CMD] index=18 word=07c20a50 cycles=2373277 f/k/b/out=0/9216/32/0
+[PERF_CMD] index=19 word=07c20a70 cycles=2381540 f/k/b/out=0/9216/32/0
+[PERF_CMD] index=20 word=0fc001c0 cycles=134411 f/k/b/out=0/2048/64/0
+[PERF_CMD] index=21 word=0fc20b50 cycles=1207565 f/k/b/out=0/18432/64/0
+[PERF_CMD] index=22 word=0fc20a70 cycles=2418983 f/k/b/out=0/36864/64/0
+[PERF_CMD] index=23 word=0fc71c80 cycles=4137 f/k/b/out=0/0/0/0
+[PERF_CMD] index=24 word=0fc20a50 cycles=2414868 f/k/b/out=0/36864/64/0
+[PERF_CMD] index=25 word=0fc20a70 cycles=2418990 f/k/b/out=0/36864/64/0
+[PERF_CMD] index=26 word=0fc71c80 cycles=4136 f/k/b/out=0/0/0/0
+[PERF_CMD] index=27 word=0fc20a50 cycles=2414853 f/k/b/out=0/36864/64/0
+[PERF_CMD] index=28 word=0fc20a74 cycles=2418999 f/k/b/out=0/36864/64/0
+[PERF_LOGIT] index=0 raw=-4206
+[PERF_LOGIT] index=1 raw=-1441
+[PERF_LOGIT] index=2 raw=1780
+[PERF_LOGIT] index=3 raw=6336
+[PERF_LOGIT] index=4 raw=-1278
+[PERF_LOGIT] index=5 raw=-612
+[PERF_LOGIT] index=6 raw=-2693
+[PERF_LOGIT] index=7 raw=326
+[PERF_LOGIT] index=8 raw=565
+[PERF_LOGIT] index=9 raw=1232
+[PERF_CMD] index=29 word=02400042 cycles=1743 f/k/b/out=0/640/10/10
+[PERF] commands=30 cycles=41389432 clock_ns=20 f/k/b/out=3072/270896/794/10 output_stalls=6 snr=54.12 dB
+[PERF_DRAIN] ready_cycles=8 extra_words=0
+[R6_EXACT] PASS raw=-4206 -1441 1780 6336 -1278 -612 -2693 326 565 1232
+[PASS] full

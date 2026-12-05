@@ -1,21 +1,39 @@
-# ZedBoard 부팅과 펌웨어
+# ZedBoard 펌웨어: 전체 ResNet-20 (R8.3 하드웨어, R8.2 부팅 이미지)
 
-**SD 부팅:** `prebuilt/BOOT.BIN`을 FAT32 SD 카드의 루트에 `BOOT.BIN`으로 복사한다. ZedBoard를 SD 부트 모드로 설정한 뒤 전원을 다시 켠다. UART는 115200 8N1이다. 이 파일은 FSBL, PL bitstream, Cortex-A9 추론 앱을 묶은 배포 이미지다. 배포 파일은 `prebuilt/SHA256SUMS.txt`로 식별한다. 현재 R7 BOOT.BIN SHA-256은 `0835C69826B40CD97756502D8D09D8ED4C17CAE13C838EA3D2E253A11D15ECA7`이다. 이번 배선에서 생성한 bitstream과 XSA를 사용했다. R7 구현 결과와 배포 여부는 [물리 구현 기록](../docs/physical-r7/README.md)을 본다. 오프라인 파티션 검사와 실제 SD 부팅은 별개다. 실제 보드에서 부팅이나 추론 시간을 측정하지 않았다.
+R8.3은 R8.2와 같은 HDL이라 ARM 앱 소스는 그대로 쓴다. 단, R8.3용 BOOT.BIN은 아직 만들지 않았다. 현재 ARM 앱은 고정 입력 하나를 전체 ResNet-20으로 처리한다. 첫 명령은 32×32×3 입력(`0x009f7c01`), 30번째는 FC 출력(`0x02400042`)이다. Toy 명령과 데이터는 ARM ELF에 넣지 않는다. `prebuilt/BOOT.BIN`과 `prebuilt/inference.elf`는 Toy를 먼저 실행하던 **R7 보존본**이다. R8.2용으로 사용하지 않는다.
 
-**보드 없이 검증:** R7 루트에서 실행한다. `verify.js`는 부트 헤더, 세 파티션 체크섬과 입력 파일의 실제 페이로드 바이트를 확인한다.
+R8.3 합성·구현 산출물: [bitstream](implemented-r83/R8_3-ZedBoard-100MHz.bit) · [XSA](implemented-r83/R8_3-ZedBoard-100MHz.xsa) · [보고서](../docs/physical-r83/README.md). SD용 부팅 이미지와 실물 보드 시험은 이번 작업 범위에 없다.
+
+R8.2 배포 파일(기록): [R8.2 BOOT.BIN](sw/release-r82/BOOT.BIN) · [ARM ELF](sw/release-r82/inference.elf) · [SHA-256](sw/release-r82/SHA256SUMS.txt) · [R8.2 bitstream](implemented-r82/R8_2-ZedBoard-100MHz.bit) · [R8.2 XSA](implemented-r82/R8_2-ZedBoard-100MHz.xsa). 같은 하드웨어로 생성한 FSBL과 ARM 앱을 묶었으며, 보드 없이 세 파티션을 대조했다.
+
+## 보드 없이 빌드·검증
+
+프로젝트 루트에서 실행한다. Windows PowerShell 7, Node.js, Vivado/Vitis 2025.1의 GCC를 사용한다. `vivado.bat`를 PATH에 두고 필요하면 `CC`, `ARM_CC`, `XILINX_VITIS`를 지정한다.
+
+```powershell
+node verification/integration/pack-fixtures.js
+pwsh -File hw/build.ps1
+Get-FileHash hw/sw/build/inference.elf -Algorithm SHA256
+```
+
+첫 명령은 Toy가 없는 임시 폴더에서 ResNet 패킹과 잘못된 TB 입력 5종의 거부를 확인한다. 두 번째 명령은 C 호스트 시험, ARM 빌드, ELF 진입점과 적재할 패킷의 바이트·정렬을 검사한다. 기본 출력은 `hw/sw/build/inference.elf`이며 FSBL·BOOT.BIN은 만들지 않는다. 호스트 정상 경로는 명령 30개, 송신 549,524바이트, 수신 20바이트다. 오류 주입 12종은 DMA·코어·타이머·점수·리셋 등의 실패 처리를 확인한다. 보드 연산이나 처리 속도를 측정하는 시험은 아니다.
+
+현재 패커는 `sw/fixtures/resnet20/sha256.txt`와 같은 디렉터리의 `replay.txt`를 읽는다. replay는 기존 기록에서 ResNet의 30개 명령과 10개 정수 로짓만 분리한 것이며, 새로운 보드 실행 결과가 아니다. 명령·입력·가중치·실수 기준은 `tb/libs/models/resnet20/`와 바이트 단위로 대조하고, 정수 로짓은 TB의 `data/reference_r6_q510.txt`와 비교한다. `sw/fixtures/toy/`, 상위 `sw/fixtures/{replay,sha256}.txt`는 R7 기록으로 남겨 두되 새 패킹이나 실행에서는 읽지 않는다. DDR 디버거 보고서는 기존 42워드 배치를 유지한다. 슬롯 0은 비우고 ResNet 결과만 슬롯 1(워드 26부터)에 기록한다.
+
+## R8.3용 SD/JTAG 이미지가 필요할 때
+
+물리 구현을 통과한 **같은 R8.3 ZedBoard PS+DMA 설계**에서 내보낸 같은 이름의 `.bit`과 `.xsa`가 모두 있어야 한다. `-ExportName` 기본값은 `zed`다. 아래 명령은 하드웨어를 합성하지 않는다. `-HardwareDir`을 생략하면 `fpga/zedboard/_gen/ps/`에서 찾는다.
+
+```powershell
+pwsh -File hw/build.ps1 -NewHardware -HardwareDir hw/implemented-r83 -ExportName R8_3-ZedBoard-100MHz
+```
+
+`hw/boot/fsbl.py`는 외부 bit와 XSA 안의 bit가 일치하는지 확인하고, 해당 XSA로 FSBL을 새로 만든다. Bootgen과 세 파티션 검증이 성공하면 새 디렉터리 `hw/build/boot-<id>/BOOT.BIN`에 저장한다. SD 부팅에는 **이 BOOT.BIN**을 FAT32 SD 루트에 복사한다. JTAG는 실제 보드에서만 `xsct hw/run_jtag.tcl hw/build/boot-<id>`를 실행한다. 같은 패키지의 bit, XSA에서 꺼낸 `ps7_init.tcl`, ARM ELF를 사용한다. UART는 115200 8N1이다. 패키지 검증은 실제 SD 부팅이나 추론 성공을 뜻하지 않는다.
+
+## R7 보존본 확인
+
+`hw/prebuilt/`는 수정하지 않는다. 기존 R7 BOOT.BIN의 SHA-256은 `0835C69826B40CD97756502D8D09D8ED4C17CAE13C838EA3D2E253A11D15ECA7`이다. 나머지 파일은 `prebuilt/SHA256SUMS.txt`에서 확인할 수 있다. 다음 명령은 R7 보존본만 읽는다.
 
 ```powershell
 node hw/boot/verify.js hw/prebuilt/BOOT.BIN hw/prebuilt/fsbl.elf hw/prebuilt/zed.bit hw/prebuilt/inference.elf
-pwsh -File hw/build.ps1
 ```
-
-두 번째 명령은 C host test, 모델 패킷 확인, ARM 앱 빌드, Bootgen, 파티션 검사를 순서대로 실행한다. 기본값은 `prebuilt/SHA256SUMS.txt`와 대조한 기존 FSBL과 하드웨어를 사용한다. 새 이미지는 출력에 표시되는 `hw/build/boot-*/BOOT.BIN`에 저장한다. `prebuilt/`는 수정하지 않는다. Windows PowerShell 7, Node.js, Vivado/Vitis 2025.1 설치가 필요하다. `vivado.bat`를 PATH에 넣고, 도구 위치가 기본값과 다르면 `XILINX_VITIS`, `ARM_CC`, `CC`를 지정한다. 여러 빌드를 동시에 실행하지 않는다.
-
-패킹 전에 Toy와 전체 ResNet-20의 입력 HEX, 가중치, 실수 기준 로짓, `model_program.svh`를 `tb/libs/models/<모델>/`의 파일과 바이트 단위로 대조한다. `fixtures/replay.txt`의 `raw=`는 TB의 `data/reference_r6_q510.txt`와 부호 있는 정수 값으로 비교한다. 실수 기준(SNR·top-1)을 정수 기준으로 환산하지 않는다. 어느 한쪽만 바뀌면 새 패킷을 쓰기 전에 실패한다. `node verification/integration/pack-fixtures.js`로 원본을 건드리지 않고 재현할 수 있다.
-
-- `sw/`: 추론 C 코드, 시작 코드, DDR 링커 스크립트, host test, 패킷 생성기. `sw/fixtures/`에는 Toy 및 ResNet20 입력, 가중치, 명령과 기대 결과가 들어 있다. 고정된 기본 입력을 재현하는 빌드다.
-- `boot/`: BIF, FSBL 생성 스크립트와 파티션 검사기. [PS 프로젝트](../fpga/zedboard/README.md)를 `-Build`로 구현한 뒤 `pwsh -File hw/build.ps1 -NewHardware`를 실행하면 새 XSA와 bitstream을 대조하고 임시 Vitis 워크스페이스에서 맞는 FSBL을 만든다.
-- `prebuilt/`: SD 이미지와 검증·재패키징용 입력이다. `.bit`, `.xsa`, 두 `.elf`, `ps7_init.tcl`, SHA256 목록을 ZIP에 함께 넣는다. 패킹 검사를 통과해도 배포 이미지가 바뀌지는 않는다. 새 빌드가 같은 이미지인지 확인하려면 출력된 `BOOT.BIN`의 SHA-256을 배포 목록과 대조한다.
-- `run_jtag.tcl`: **실제 보드에 연결한 경우만** 사용한다. JTAG 부트 모드, PROG USB 연결 후 `xsct hw/run_jtag.tcl`을 실행하면 보드를 리셋하고 보존본을 프로그램한다. 이번 오프라인 검사에서는 실행하지 않았다.
-
-ZIP에서 `hw/build/`와 `hw/sw/build/`는 제외한다. `hw/sw/fixtures/*/weight.bin`과 `hw/prebuilt/BOOT.BIN`은 생성 캐시가 아니므로 제외하지 않는다.

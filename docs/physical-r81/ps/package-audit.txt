@@ -1,0 +1,7 @@
+Fresh compile: C:\work\r81-route-qa\physical/p/ps.runs/synth_1/sys_wrapper.tcl
+All 15 RTL references and current fabric.v present; actual synth log references current controller, axi_bottleneck, fabric. No historical DCP read.
+BD=ps,rst,dma,accel,gp,hp
+bit SHA256=6CC62FAFE9F0A8B4386659B709A02ED9C3A571563B3F82EADAA48D6C8CE584F0
+embedded_bit_SHA256=6CC62FAFE9F0A8B4386659B709A02ED9C3A571563B3F82EADAA48D6C8CE584F0
+XSA SHA256=648723BC8A75B74E16BBD6C66A183012B95B62A6C6197CF736DE17DA3D0E24D9
+PASS

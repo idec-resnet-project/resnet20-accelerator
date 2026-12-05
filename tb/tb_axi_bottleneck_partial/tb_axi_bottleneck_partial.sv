@@ -11,9 +11,6 @@ module tb_axi_bottleneck_partial;
     // --------------------------------
     logic clk = 0;
     wire nrst;
-    always #1 clk = ~clk;
-
-    assign nrst = !ctrl.reset_request;
 
     // --------------------------------
     // Bus interfaces
@@ -24,10 +21,18 @@ module tb_axi_bottleneck_partial;
     axis_if     bias_axis    (clk, nrst);
     axis_if     output_axis  (clk, nrst);
 
+    // --------------------------------
+    // Continuous drive and clock
+    // --------------------------------
+    // #1마다 클럭이 반전되고 reset_request는 반전돼 nrst에 들어간다. 첫 전송은 UVM이 이 리셋을 해제한 뒤 시작한다.
+    assign nrst = !ctrl.reset_request;
+
     // All input words carry two valid bytes.
     assign feature_axis.tkeep = 2'b11;
     assign kernel_axis.tkeep  = 2'b11;
     assign bias_axis.tkeep    = 2'b11;
+
+    always #1 clk = ~clk;
 
     // --------------------------------
     // DUT port map
@@ -45,6 +50,7 @@ module tb_axi_bottleneck_partial;
         .AXI_LITE_ADDR_WIDTH        (32),
         .AXI_LITE_DATA_WIDTH        (32),
         .CONFIG_DEFAULT             ('0),
+        // 18·24·6은 이 비교용 구성의 메모리 주소 폭이다. 주소를 넓혀도 R7 컨트롤러의 시작 명령표가 바뀌지는 않는다.
         .BRAM_FEATRE_CAPACITY       (18),
         .BRAM_KERNEL_CAPACITY       (24),
         .BRAM_BIAS_CAPACITY         (6),
@@ -92,6 +98,7 @@ module tb_axi_bottleneck_partial;
         .s_axis_kernel_tdata   (kernel_axis.tdata),
         .s_axis_kernel_tvalid  (kernel_axis.tvalid),
         .s_axis_kernel_tlast   (kernel_axis.tlast),
+        // 커널의 READY는 DUT에서 TB로 돌아온다. 특징 맵이나 바이어스 포트가 READY여도 커널 워드가 수락된 것은 아니다.
         .s_axis_kernel_tready  (kernel_axis.tready),
 
         // Bias input DMA
@@ -105,6 +112,7 @@ module tb_axi_bottleneck_partial;
         .m_axis_output_tkeep   (output_axis.tkeep),
         .m_axis_output_tvalid  (output_axis.tvalid),
         .m_axis_output_tlast   (output_axis.tlast),
+        // 결과 데이터와 TLAST는 DUT가, READY는 수신 에이전트가 구동한다. 둘 사이에 실제 DMA는 없다.
         .m_axis_output_tready  (output_axis.tready)
     );
 
@@ -117,14 +125,17 @@ module tb_axi_bottleneck_partial;
         string tb_dir;
 
         if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
+        // 비교용 partial은 마지막 블록의 8×8×64 특징 맵을 첫 INPUT으로 넣는다. R7의 고정 첫 행과 달라 전체 추론 통과 사례가 아니다.
         cfg = build_model_config(model_data_dir(tb_dir));
 
         uvm_config_db#(model_run_config)::set(null, "uvm_test_top", "run_cfg", cfg);
+        // ctrl* 아래의 드라이버와 모니터는 같은 ctrl 핀을 쓴다. 각 스트림도 포트 이름별 경로에 따로 등록한다.
         uvm_config_db#(virtual axi_lite_if)::set(null, "uvm_test_top.env.ctrl*", "vif", ctrl);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.feature*", "vif", feature_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.kernel*", "vif", kernel_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.bias*", "vif", bias_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.output*", "vif", output_axis);
+        // 테스트 클래스는 전체 추론과 같아도 실행할 명령은 위에서 넘긴 partial 계획이다.
         run_test("model_inference_test");
     end
 

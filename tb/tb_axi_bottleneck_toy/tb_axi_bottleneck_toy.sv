@@ -11,9 +11,6 @@ module tb_axi_bottleneck_toy;
     // --------------------------------
     logic clk = 0;
     wire nrst;
-    always #1 clk = ~clk;
-
-    assign nrst = !ctrl.reset_request;
 
     // --------------------------------
     // Bus interfaces
@@ -25,10 +22,19 @@ module tb_axi_bottleneck_toy;
     axis_if     bias_axis    (clk, nrst);
     axis_if     output_axis  (clk, nrst);
 
+    // --------------------------------
+    // Continuous drive and clock
+    // --------------------------------
+    // UVM이 reset_request를 1로 쓰면 DUT와 모든 에이전트가 보는 nrst는 0이 된다.
+    assign nrst = !ctrl.reset_request;
+
     // All input words carry two valid bytes.
     assign feature_axis.tkeep = 2'b11;
     assign kernel_axis.tkeep  = 2'b11;
     assign bias_axis.tkeep    = 2'b11;
+
+    // #1은 반 주기다. Toy 시퀀스의 대기와 PERF는 상승 에지 사이의 한 주기(2 ns)를 기준으로 센다.
+    always #1 clk = ~clk;
 
     // --------------------------------
     // DUT port map
@@ -46,6 +52,7 @@ module tb_axi_bottleneck_toy;
         .AXI_LITE_ADDR_WIDTH        (32),
         .AXI_LITE_DATA_WIDTH        (32),
         .CONFIG_DEFAULT             ('0),
+        // 9·12·3은 특징 맵·커널·바이어스의 주소 폭이다. 예를 들어 특징 맵 주소 9비트는 뱅크당 512워드를 가리킨다.
         .BRAM_FEATRE_CAPACITY       (9),
         .BRAM_KERNEL_CAPACITY       (12),
         .BRAM_BIAS_CAPACITY         (3),
@@ -108,6 +115,7 @@ module tb_axi_bottleneck_toy;
         .m_axis_output_tkeep   (output_axis.tkeep),
         .m_axis_output_tvalid  (output_axis.tvalid),
         .m_axis_output_tlast   (output_axis.tlast),
+        // 마지막 로짓을 내놓았어도 출력 에이전트가 READY를 올려야 TLAST가 붙은 워드가 수락된다.
         .m_axis_output_tready  (output_axis.tready)
     );
 
@@ -120,16 +128,19 @@ module tb_axi_bottleneck_toy;
         string tb_dir;
 
         if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
+        // 이 top은 Toy의 5개 명령과 로짓 3개를 검사한다. 아래 timeout은 기대 실행 시간이 아니라 대기 한도다.
         cfg = build_model_config(model_data_dir(tb_dir));
         cfg.timeout_cycles = TIMEOUT_CYCLES;
 
         // 모델 경로와 제한 주기를 UVM에 넘긴다. 공통 스코어보드는 전송 수·TLAST와 부동소수점 기준 대비 로짓 SNR을 검사한다.
         uvm_config_db#(model_run_config)::set(null, "uvm_test_top", "run_cfg", cfg);
+        // ctrl*에는 제어 드라이버와 모니터가 함께 걸린다. 아래 네 스트림은 같은 vif 키를 쓰되 각자 다른 경로로 구분한다.
         uvm_config_db#(virtual axi_lite_if)::set(null, "uvm_test_top.env.ctrl*", "vif", ctrl);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.feature*", "vif", feature_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.kernel*", "vif", kernel_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.bias*", "vif", bias_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.output*", "vif", output_axis);
+        // 공통 테스트가 DUT를 리셋한 뒤 Toy 계획을 실행한다. 마지막 로짓 뒤에도 READY를 다시 열어 추가 전송이 없는지 본다.
         run_test("model_inference_test");
     end
 

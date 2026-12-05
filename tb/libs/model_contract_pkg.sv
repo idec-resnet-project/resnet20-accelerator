@@ -7,6 +7,7 @@ package model_contract_pkg;
 
     // Convert a channel-major stream position to its pixel-major position.
     function automatic int feature_hwc_index(int chw_index, int pixels, int channels);
+        // CHW에서 나머지는 픽셀 번호, 몫은 채널 번호다. 같은 원소가 HWC 원본의 어디에 있는지 구한다.
         return (chw_index % pixels) * channels + chw_index / pixels;
     endfunction
 
@@ -31,6 +32,7 @@ package model_contract_pkg;
 
     class model_command;
         bit [31:0] instruction;
+        // payload는 입력 세 포트만 담는다. RESULT는 보낼 데이터 대신 받을 워드 수와 비교 파일을 지정한다.
         model_packet payload[3];
         int result_count;
         string reference_logits_path;
@@ -44,6 +46,7 @@ package model_contract_pkg;
     // Register map and run configuration
     // --------------------------------
     class model_run_config;
+        // 같은 주소에 쓰면 명령이고, 읽으면 하위 28비트의 명령값과 상위 4비트의 응답이 돌아온다.
         bit [31:0] command_addr = 32'h6000_0000;
         bit [31:0] status_addr = 32'h6000_0000;
         bit [31:0] done_mask = 32'h1000_0000;
@@ -51,6 +54,7 @@ package model_contract_pkg;
         int timeout_cycles = 10_000_000;
         int clock_period_ns = 2;
         int status_poll_gap_cycles = 0;
+        // 이 하한은 float 로짓과 비교할 때 쓴다. R6 정수 워드 일치 여부는 별도 판정이다.
         real min_logit_snr_db = 50.0;
         model_command commands[$];
     endclass

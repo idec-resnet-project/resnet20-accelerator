@@ -1,0 +1,4 @@
+[DIRECTED_PASS] bad_op wrong_row early_missing_last_feature_kernel_bias stalls busy_cmd reset_feature_param_run_drain_output final_stall x_z
+[EQ_COUNTS] cycles=7554 post=7554 outputs=33 bits=173
+[CASE_PASS] directed cycles=7554 post=7554 bits=173
+[RUN_PASS] mode=final cases=directed

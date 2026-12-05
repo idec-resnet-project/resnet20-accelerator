@@ -3,10 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ResNet-20 가속기 설계 도감 · SingleMAC R7 기준</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<title>SingleMAC R8.1 설계 도감 · PC판</title>
 <style>
 :root{
   /* VOICE: 설계 검토 회의에 펼치는 도면철, 담담하게
@@ -248,26 +245,20 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
 
 .num{font-variant-numeric:tabular-nums}
 </style>
-</head>
-<body>
-<header class="top">
-  <h1>ResNet-20 가속기 설계 도감: SingleMAC R7 기준</h1>
-  <p>사진 한 장이 들어와 로짓 10개가 되기까지, 모델 입출력에서 버퍼 주소 한 칸까지 따라가요. R7은 R2 계열 controller와 호섭 MAC(48비트 누산)을 팀 브랜치 1.0.0 구조에 옮긴 설계예요. 아래에서 R7 리뷰와 시험 결과를 먼저 보고, R6에서만 잰 값은 비교 자료로 읽으면 돼요.</p>
-  <div class="row" style="margin-top:12px">
-    <span class="st ok">RTL·로그에서 확인</span><span class="note" style="margin:0">표에 적힌 판의 소스·실행 기록 기준</span>
-    <span class="st plan">환산·추정</span><span class="note" style="margin:0">계산값, 실측 아님</span>
-    <span class="st open">확인할 것</span>
-    <span class="st risk">보드 미검증</span>
-  </div>
-</header>
-<div class="navwrap"><nav class="tabs" id="tabs" aria-label="묶음"></nav><div class="subnav" id="subnav" aria-label="이 묶음의 장"></div></div>
-<main>
+<style>.fg7{--ed:var(--flow,#0f766e);background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;margin:16px 0 22px;padding:clamp(12px,2.5vw,25px);max-width:850px;min-width:0}.fg7 .rub{color:var(--ed);font:700 13px/1.5 var(--sans);letter-spacing:.02em}.fg7 h3{margin:3px 0 12px;font-size:clamp(20px,3vw,26px);line-height:1.35}.fg7 p{margin:6px 0}.fg7 .modes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}.fg7 .modes button{border:1px solid var(--line);color:var(--ink);background:var(--surface);font:inherit;font-size:15px;font-weight:650;border-radius:8px;padding:7px 13px;min-height:44px;cursor:pointer}.fg7 .modes button[aria-pressed=true]{color:var(--ed);border-color:var(--ed);background:var(--flow-soft)}.fg7 .scheme{width:min(100%,600px);display:block;margin:auto;color:var(--ed)}.fg7 .scheme rect{fill:var(--sunk);stroke:var(--line)}.fg7 .scheme .picked{fill:var(--flow-soft);stroke:var(--ed)}.fg7 .scheme text{font:650 14px var(--sans);fill:var(--ink);text-anchor:middle}.fg7 .scheme text.edge{font:600 11px var(--sans);fill:var(--ed)}.fg7 .explain{padding:10px 12px;background:var(--sunk);border-left:3px solid var(--ed);border-radius:3px;line-height:1.6}.fg7 .next{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}.fg7 .next a{min-height:44px;display:inline-flex;align-items:center}.fg7 .branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}.fg7 .branch{border-top:2px solid var(--ed);padding:9px 0}.fg7 .branch strong{display:block;font-size:21px;color:var(--ed)}.fg7 .forktop{background:var(--sunk);padding:9px 12px;text-align:center;border-radius:8px}.fg7 .meter{height:7px;background:var(--line);border-radius:8px;margin:8px 0}.fg7 .meter i{height:100%;display:block;background:var(--ed);border-radius:8px}.fg7 small{color:var(--muted)}.fg7 .foot{font-size:14px;color:var(--muted);margin:12px 0 0}.fg7 .scope{padding:9px;border:1px dashed var(--line);border-radius:7px}.fg7 [hidden]{display:none!important}</style><style>.r81-title,.r81-artnav{max-width:1340px;margin:auto;padding:18px clamp(16px,4vw,60px)}.r81-title{border-top:5px solid #126558;padding-block:24px 18px}.r81-title small,.r81-mini,.r81 .eyebrow{color:#126558;font-weight:750;letter-spacing:.055em}.r81-title h1{font-size:clamp(26px,3.4vw,45px);line-height:1.16;letter-spacing:-.055em;margin:4px 0 10px}.r81-title p{margin:0;color:var(--muted)}.r81-artnav,.r81-seg,#r81-ruler{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.r81-artnav{border-top:1px solid var(--line);padding-block:5px}.r81-artnav a,.r81-seg button,#r81-ruler button,.r81-step button,.r81 select{min-height:44px;line-height:1.32;display:inline-flex;align-items:center;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 13px;font:600 14px var(--sans);cursor:pointer;text-decoration:none}.r81-artnav a{border-color:transparent}.r81-artnav [aria-current],.r81-seg [aria-pressed=true],#r81-ruler [aria-pressed=true]{background:#106255;color:white}.r81-artnav a:focus-visible,.r81 :focus-visible{outline:3px solid #2563eb;outline-offset:2px}.r81{max-width:1280px;margin-inline:auto}.r81 h2{font-size:clamp(24px,3vw,36px);letter-spacing:-.045em}.r81 .lead{max-width:74ch}.r81 h3{margin:0 0 8px;font-size:20px}.r81 p{max-width:78ch}.r81-map,.r81-index,.r81-clockbody{display:grid;gap:16px}.r81-map{grid-template-columns:repeat(3,minmax(0,1fr));margin:20px 0 24px}.r81-map a{display:block;border-top:3px solid #126558;text-decoration:none;padding:12px 10px 12px 0;color:var(--ink)}.r81-map a span,.r81-map a b,.r81-readout b{display:block}.r81-map a span{color:var(--muted);font-size:14px}.r81-index{grid-template-columns:1fr 1fr;border-top:1px solid var(--line);padding:20px 0}.r81-index>div,.r81-clockbody>div,.r81-scope{min-width:0}.r81-index p{margin:8px 0}.r81 dl{margin:4px 0}.r81 dt{font:650 14px/1.55 var(--mono);margin:8px 0 2px}.r81 dd{margin:0}.r81-foot,.r81-archive{font-size:14px;color:var(--muted);padding-top:10px;border-top:1px solid var(--line)}.r81-archive{border-color:#cbd5e1;font-weight:600}.r81-archive a,.r81 a:not(.r81-map a){color:#145d69}.r81-scope{background:#f6f8f8;padding:clamp(12px,2vw,24px);border:1px solid #d3dfdc;border-radius:12px}.r81-scope label{display:block;font-weight:650;font-size:13px;color:#3e6059}.r81 select{max-width:100%;margin:4px 0 10px}.r81-clockbody{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:start;margin-top:12px;gap:22px}.r81-surface,.r81-readout{background:#fff;border-radius:8px;padding:14px}.r81-mini{font-size:12px}.r81-wave{overflow-x:auto;overscroll-behavior-x:contain}.r81-matrix{display:grid;grid-template-columns:minmax(100px,1.5fr) repeat(var(--n),minmax(56px,1fr));width:max-content;min-width:100%;font:600 13px/1.4 var(--mono);font-variant-numeric:tabular-nums}.r81-matrix>*{padding:10px 5px;border-bottom:1px solid #dce5e2;text-align:center;white-space:nowrap;color:#39504b}.r81-matrix b:first-child,.r81-matrix code{text-align:left}.r81-matrix .picked{background:#d7eee6;color:#144f43}.r81-matrix .high{box-shadow:inset 0 2px #277364}.r81-step{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #dce5e2;padding-bottom:8px}.r81-step button{width:44px;justify-content:center;font-size:22px}.r81-step button:disabled{opacity:.35}.r81-readout small,.r81-readout b{display:block}.r81-readout small{color:#47675d;font-size:12px;margin:10px 0 2px}.r81-readout p{border-top:1px solid var(--line);padding-top:10px;margin-bottom:0}.r81-call{padding:12px 16px;border-left:3px solid #126558;background:#edf5f2}.r81 summary{min-height:44px;padding:8px 0;cursor:pointer;font-weight:650}.r81-bankfig{margin:12px 0 20px;padding:8px 12px 14px;background:#f4f7f6;border-radius:8px}.r81-bankfig svg{display:block;max-width:580px;width:100%;margin:0 auto;color:#126558}.r81-bankfig rect{fill:white;stroke:#5f837a}.r81-bankfig text{font:650 16px var(--sans);text-anchor:middle;fill:#153f37}.r81-bankfig figcaption{max-width:72ch;margin:auto}body.r81-mobile .r81-title{max-width:760px;padding:16px}body.r81-mobile .r81-title h1{font-size:27px}body.r81-mobile .r81-artnav{max-width:760px}body.r81-mobile .r81-clockbody,body.r81-mobile .r81-index{grid-template-columns:minmax(0,1fr)}body.r81-mobile .r81-map{grid-template-columns:1fr;gap:0;margin:12px 0}body.r81-mobile .r81-map a{border-top:1px solid #c8dad6;padding:8px 0;min-height:50px}body.r81-mobile .r81-clockbody{gap:10px}body.r81-mobile #r81-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body.r81-tablet .r81-title{padding-inline:20px}body.r81-tablet .r81-artnav{padding-inline:14px}body.r81-tablet .navwrap{position:sticky;top:0}body.r81-tablet nav.tabs,body.r81-tablet .subnav{display:flex;flex-wrap:nowrap;max-width:100%;overflow:auto;padding:5px 12px;scrollbar-width:thin}body.r81-tablet nav.tabs a,body.r81-tablet .subnav a{min-height:44px;align-items:center;flex:none}body.r81-tablet main{padding-inline:16px}body.r81-tablet .r81-clockbody{grid-template-columns:minmax(0,1.18fr) minmax(220px,.82fr);gap:12px}body.r81-tablet .scroll{overscroll-behavior-x:contain}body.r81-tablet main .btn,body.r81-tablet select{min-height:44px}@media(min-width:1000px){body.r81-tablet .navwrap{float:left;position:sticky;width:168px;top:0;max-height:95vh;overflow:auto}body.r81-tablet nav.tabs,body.r81-tablet .subnav{flex-direction:column}body.r81-tablet main{margin-left:168px}}@media(max-width:650px){.r81-clockbody,body.r81-tablet .r81-clockbody,.r81-index,.r81-map{grid-template-columns:minmax(0,1fr)}.r81-map{gap:0}.r81-title p{font-size:14px}.r81-bankfig svg text{font-size:18px}.r81-artnav{flex-wrap:nowrap;overflow:auto}.r81-artnav a{white-space:nowrap}.r81 .lead{font-size:16px}.r81-surface,.r81-readout{padding:10px}} #r81-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#r81-pair>div+div{border-left:1px solid #d4e1dd;padding-left:10px}.r81-step strong{font-variant-numeric:tabular-nums}</style></head>
+<body class="r81-pc"><header class="r81-title"><small>SingleMAC　/　R8.1　/　PC판</small><h1>ResNet-20 가속기 설계 도감</h1><p>명령 디코드부터 출력 수락까지, 소스와 도면을 나란히 읽어요.</p></header><nav class="r81-artnav" aria-label="같은 도감의 판형"><a href="design_atlas_R8.1.html" aria-current="page">PC판</a><a href="SingleMAC-R8.1-Atlas-Mobile.html" >모바일판</a><a href="SingleMAC-R8.1-Atlas-Tablet.html" >태블릿판</a></nav>
 
-<section id="overview">
-  <div class="eyebrow">00</div><h2>한 장 요약</h2>
-  <p class="lead">CPU(PS)가 <b>명령 30개</b>를 차례로 보내고, FPGA 회로(PL)가 명령마다 <b>한 층씩</b> 계산해요. 곱셈기는 DSP 하나뿐이라(단일 MAC) 한 클럭에 곱셈 하나씩, 한 장에 약 4,081만 번을 순서대로 해요.</p>
+<div class="navwrap"><nav class="tabs" id="tabs" aria-label="묶음"></nav><div class="subnav" id="subnav" aria-label="이 묶음의 장"></div></div>
+<main><section id="r81" class="r81"><div class="eyebrow">01</div><h2>명령 한 줄이 결과가 되기까지</h2><p class="lead">PS가 명령을 쓰면 컨트롤러가 표에서 현재 층을 찾아요. 읽기 주소를 낸 에지, 코어가 데이터를 받은 에지, 결과가 메모리에 쓰인 에지는 서로 달라요.</p><div class="r81-map"><a href="#r81-clock"><b>01　에지 따라가기</b><span>상태와 응답이 갈라지는 순간</span></a><a href="#r81-bank"><b>02　뱅크 따라가기</b><span>FB0·FB1과 잔차 버퍼의 역할</span></a><a href="#r81-proof"><b>03　근거 확인하기</b><span>RTL 시뮬레이션과 FPGA 구현 구분</span></a></div><div class="r81-index"><div><h3>명령표</h3><p>ResNet-20은 입력을 포함해 30행, Toy는 5행이에요. INPUT은 0행에서 모델을 고르고, 그 뒤에는 <code>cnt_layer</code>가 가리키는 행의 명령과 <code>cfg_update[27:0]</code>을 대조해요. 연산 바이트가 같아도 행이 다르면 거절해요.</p><p>두 일반 <code>case (lookup_row_index)</code>로 ResNet과 Toy의 순번을 고르고, 35개 행에서 이름을 붙인 형상 상수 18개를 공유해요. 합성 대상 컨트롤러에 <code>for</code>·<code>generate</code>·<code>task</code>·<code>function</code> 선언은 없어요.</p></div><div><h3>파형에서 먼저 찾을 세 신호</h3><dl><dt>state_now</dt><dd>현재 내부 상태를 나타내는 one-hot 값이에요.</dd><dt>layer_state</dt><dd>DECODE 에지에서 저장한 연산 종류예요.</dd><dt>resp_state → cfg_response_out</dt><dd>소프트웨어가 읽는 4비트 응답이에요. 내부 상태의 복사본이 아니에요.</dd></dl></div></div><p class="r81-foot">소스 위치 <code>C:\work\SingleMAC-R8_1-hoseop-acc48</code> · <a href="../rtl/compute/controller.sv">controller.sv</a> · <a href="../rtl/compute/top_bottleneck.sv">top_bottleneck.sv</a> · <a href="../rtl/core/core.sv">core.sv</a></p></section>
+<section id="r81-clock" class="r81"><div class="eyebrow">02</div><h2>상승 에지 하나씩 읽기</h2><p class="lead">같은 열의 ‘직전’에서 조건을 읽고 ‘직후’에서 레지스터 값을 확인해요. 각 장면의 E 번호는 그 장면 안에서만 이어져요. 실측 파형이 아니라 RTL의 조건을 펼친 예예요.</p><div class="r81-scope"><label for="r81-scene">관찰 구간</label><select id="r81-scene"></select><div id="r81-ruler" aria-label="에지 선택"></div><div class="r81-clockbody"><div><p id="r81-intro"></p><div class="r81-surface"><span class="r81-mini">에지 연속도 · 각 칸은 해당 E의 직후</span><div class="r81-wave" tabindex="0" aria-label="가로로 읽는 클럭 도식"><div id="r81-wave"></div></div></div></div><div class="r81-readout" aria-live="polite"><div class="r81-step"><button type="button" id="r81-prev" aria-label="이전 상승 에지">‹</button><strong id="r81-counter"></strong><button type="button" id="r81-next" aria-label="다음 상승 에지">›</button></div><div id="r81-pair"></div><p id="r81-note"></p></div></div></div><p class="r81-call"><b>RUN과 0x4는 동의어가 아니에요.</b> IN_PARAM에서 양쪽 done을 보거나 DECODE에서 단순 SKIP을 고르면 RUN에 들어가며 응답은 0x4예요. 하지만 <code>resp_state</code>의 case에는 STATE_RUN이 없어요. 다음 RUN 에지에서는 default가 0x0을 적어요. <code>state_now</code>는 그때도 RUN일 수 있어요. 반대로 IDLE의 DONE(0x1)은 새 명령을 받기 전까지 남을 수 있어요.</p><details open><summary>실제 Toy 파형과 나란히 보기</summary><p><a href="../verification/controller-r81/README.md">R8.1 Toy UVM 기록</a>에서 패딩 탭의 E0~E4는 n741~745예요. E3 직후 FB 값은 <code>fdc0</code>이지만 코어 입력은 <code>0000</code>이고 E4 상승 에지에서 직전의 0을 받아요.</p><p>다른 구간인 일반 합성곱의 마지막 탭은 n2468이 E0예요. 그때 내부 RUN에서 DRAIN으로 가지만 응답은 0x0 그대로예요. E35 직후 out_enable이 올라오고, E36에 FB1[63]을 써서 63→64가 돼요. E37에 IDLE/DONE이 돼요. 최종 FC의 n5252~5253에서는 valid·ready·last가 1·0·1이라 주소 2와 데이터 0x01FA가 그대로예요. n5254에서 1·1·1로 수락해 IDLE/DONE과 output_end=1이 되고 n5255에서는 output_end가 0이에요.</p></details><details><summary>어떤 오류와 대기를 구분하나요?</summary><p>명령 불일치는 0x8, 수락한 feature·kernel·bias 워드의 TLAST 위치 오류는 0xA예요. 마지막 주소보다 일찍 오거나 마지막 주소에서 빠진 경우 모두 오류예요. ERROR 에지의 default가 다음 응답을 0x0으로 돌려요. 0xC와 0xE는 정의만 있고 이 분기에서는 내보내지 않아요.</p><p>입력 valid가 0이면 해당 수신 카운터는 늘지 않아요. kernel과 bias는 서로 다른 ready/done을 써요. 출력 ready가 0이면 최종 데이터·valid·last와 주소를 유지해요. 연산 중에 새 cfg_enable이 올라와도 명령을 쌓아 둘 큐는 없어요.</p></details></section>
+<section id="r81-bank" class="r81"><div class="eyebrow">03</div><h2>어느 뱅크에 남는지 보기</h2><p class="lead">ResNet의 첫 명령들을 예로 들어요. <code>fmem_active_bank</code>는 다음 주 경로가 읽을 뱅크이지, 매번 마지막으로 쓴 뱅크는 아니에요.</p><div id="r81-bankbuttons" class="r81-seg"></div><figure class="r81-bankfig"><div id="r81-bankgraph"></div><figcaption id="r81-bankcaption" aria-live="polite"></figcaption></figure><p><code>core_result_write = out_enable &amp; (in_run_state | in_drain_state)</code>예요. 이 에지에만 <code>cnt_output</code>이 늘어요. SKIP(0x80)과 투영(0xC0)은 <code>is_skip</code>이 1이라 RB에 써요. 잔차를 더하는 연산은 반대로 <code>feed_skip</code>이 선 슬롯에서 RB를 읽어요. 이름은 비슷해도 방향이 달라요.</p><p class="r81-foot"><a href="../rtl/compute/buffer.v">동기 읽기 buffer.v</a> · <a href="../rtl/compute/top_bottleneck.sv">패딩·잔차·FB 데이터 선택</a> · <a href="#buffers">R6·R7 보존 도면: 버퍼</a></p></section>
+<section id="r81-proof" class="r81"><div class="eyebrow">04</div><h2>어디까지 확인했나요?</h2><div class="r81-index"><div><h3>R8.1 기능 검증</h3><p>Vivado XSim: R8.1 단독 Toy 5개 명령·5,246클럭·정수 로짓 3/3, ResNet-20 30개 명령·41,389,432클럭·10/10 일치예요. 두 시험 모두 마지막 TLAST 뒤 READY 8클럭 동안 추가 전송은 0개였어요. R7과 결합한 별도 시험은 시작·종료 감시까지 41,389,497클럭 동안 출력 33개를 매 상승 에지와 갱신 직후에 비교했어요. 전체 보드 실측 시간이나 모든 입력에 대한 형식적 증명은 아니에요.</p><p>로짓 워드와 클럭 수는 모델·테스트벤치·버전을 함께 읽어요. RTL 시뮬레이션은 실제 보드에서의 추론 시간을 보장하지 않아요.</p></div><div><h3>R8.1 FPGA 구현</h3><p>100 MHz, Vivado 2025.1 배치·배선 통과. 가속기 OOC setup/hold +0.920/+0.070 ns, PS+DMA 통합 +1.020/+0.011 ns예요. 보드 설계는 11,731/11,731개 nets를 배선했고 오류·내부 미제약 끝점은 0개예요. XSA 내장 bit가 배포 bit와 일치함을 확인했지만 실보드 부팅·전력은 측정하지 않았어요.</p><p>컨트롤러 단독 합성, PS 통합 배치·배선, 비트스트림 생성, SD 부팅과 실물 추론은 각각 다른 확인 단계예요.</p></div></div><p class="r81-foot">이번 판의 근거　<a href="../rtl/compute/controller.sv">컨트롤러 RTL</a> · <a href="../verification/controller-r81/README.md">기능 시험과 재현 방법</a> · <a href="../verification/controller-r81/wave/wave.log">에지별 원시 파형</a> · <a href="physical-r81/README.md">배치·배선 보고서</a></p><details open><summary>이전 판의 숫자는 따로 읽어요</summary><p><a href="../verification/controller-r8/README.md">R8 비교·실행 기록</a>의 Toy 5,246클럭(3/3)과 ResNet-20 41,389,432클럭(10/10)은 R8의 값이에요. <a href="#ppa">구판 PPA 도면</a>과 <code>docs/physical-r7/</code>는 R7 기록이고, SNR 등 R6 자료는 각 표의 판 표기를 따라요. <code>hw/prebuilt/</code>의 기존 이미지만으로 R8.1 보드 확인을 대신할 수 없어요.</p></details><p><a href="#overview">이전 판의 18장 열기</a> · <a href="#r81-clock">현재 신호 타이밍으로 돌아가기</a></p></section>
+
+<section id="overview"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">00</div><h2>가속기 개요</h2>
+  <p class="lead">Zynq의 프로세서 시스템(PS)이 ResNet-20 추론 한 번에 <b>명령 30개</b>를 보내요. 프로그래머블 로직(PL)의 가속기는 입력 저장, 특징 맵 복사, 합성곱, 분류 연산을 차례로 수행해요. 하나의 곱셈기와 48비트 누산기를 쓰는 단일 MAC 구조라서, 입력 한 장당 약 4,081만 번의 곱셈을 순서대로 처리해요.</p><figure class="fg7" id="first-paths"><div class="rub">시스템 블록도 읽기 · Zynq-7000</div><h3>명령을 쓰는 길과 데이터가 움직이는 길</h3><div class="modes" role="group" aria-label="표시할 경로"><button type="button" aria-pressed="true" data-scene="0">제어 경로</button><button type="button" aria-pressed="false" data-scene="1">입력 경로</button><button type="button" aria-pressed="false" data-scene="2">출력 경로</button></div><div data-pane="0" ><svg class="scheme" viewBox="0 0 324 166" role="img" aria-label="PS가 GP0 경유 DMA 제어 레지스터와 가속기 명령 레지스터를 설정한다"><defs><marker id="zcmd" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="picked" x="75" y="4" width="174" height="32" rx="6"/><text x="162" y="25">PS  ·  Cortex-A9</text><path d="M162 37L162 73" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#zcmd)"/><text class="edge" x="222" y="59">GP0 · SmartConnect</text><path d="M77 90V74H248V90" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M77 88L77 101" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#zcmd)"/><path d="M248 88L248 101" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#zcmd)"/><rect  x="8" y="103" width="139" height="32" rx="6"/><text x="77.5" y="124">DMA 레지스터</text><rect  x="176" y="103" width="140" height="32" rx="6"/><text x="246" y="124">가속기 레지스터</text><text class="edge" x="77" y="153">0x40400000</text><text class="edge" x="247" y="153">CMD  0x60000000</text></svg><p class="explain"><b>CPU가 무엇을 시킬까?</b><br>CPU는 전송 주소와 길이를 DMA에 쓰고, 수행할 명령을 가속기에 씁니다. 이 AXI4-Lite 경로로 이미지 전체를 보내지는 않습니다.</p></div><div data-pane="1" hidden><svg class="scheme" viewBox="0 0 324 166" role="img" aria-label="DMA가 DDR을 읽고 입력을 가속기로 전송한다"><defs><marker id="zin" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect  x="5" y="6" width="100" height="32" rx="6"/><text x="55" y="27">DDR</text><rect class="picked" x="181" y="6" width="138" height="32" rx="6"/><text x="250" y="27">AXI DMA</text><path d="M106 22L178 22" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#zin)"/><text class="edge" x="142" y="50">HP0 읽기</text><path d="M249 40L249 100" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#zin)"/><text class="edge" x="173" y="77">MM2S · 스트림</text><rect  x="136" y="104" width="182" height="32" rx="6"/><text x="227" y="125">fabric → 가속기</text><text class="edge" x="219" y="154">feature / kernel / bias</text></svg><p class="explain"><b>입력과 가중치는 어떻게 들어갈까?</b><br>MM2S(Memory-Mapped to Stream)는 DDR의 워드를 읽어 스트림으로 보냅니다. R7의 fabric은 ROUTE 레지스터 값에 따라 입력을 특징 맵·가중치·바이어스 포트 중 하나로 연결합니다.</p></div><div data-pane="2" hidden><svg class="scheme" viewBox="0 0 324 166" role="img" aria-label="가속기에서 나온 결과 스트림을 DMA가 DDR에 쓴다"><defs><marker id="zout" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8z" fill="currentColor"/></marker></defs><rect class="picked" x="9" y="7" width="165" height="32" rx="6"/><text x="91.5" y="28">가속기  ·  로짓 출력</text><path d="M94 41L94 101" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#zout)"/><text class="edge" x="159" y="74">AXI4-Stream</text><rect  x="12" y="105" width="155" height="32" rx="6"/><text x="89.5" y="126">AXI DMA · S2MM</text><path d="M169 121L224 121" fill="none" stroke="currentColor" stroke-width="2.4" marker-end="url(#zout)"/><rect  x="228" y="105" width="89" height="32" rx="6"/><text x="272.5" y="126">DDR</text><text class="edge" x="264" y="152">HP0 쓰기</text></svg><p class="explain"><b>분류 점수는 어디에 남을까?</b><br>S2MM(Stream to Memory-Mapped)은 반대 방향입니다. 가속기가 보낸 16비트 로짓 10개를 DMA가 DDR에 씁니다. 로짓은 확률이 아니라 클래스별 점수입니다.</p></div><div class="next"><a href="#system">보드 전체 배선</a><a href="#timing">1워드 전송 파형</a><a href="#glossary">용어 찾아보기</a></div></figure>
   <aside class="card" aria-labelledby="review-title" style="border-left:4px solid var(--flow);margin:0 0 16px">
-    <h3 id="review-title">R7 리뷰: 어느 경계에서 틀릴 수 있나</h3>
+    <h3 id="review-title">R7 검토 결과: 명령·리셋·출력 경계</h3>
     <ul style="margin:0;padding-left:20px">
       <li><b>새 명령을 읽을 때:</b> 새 명령값 옆에 직전 명령의 DONE이 붙으면 이미 끝난 것처럼 보여요. 명령을 넘기는 클럭의 상태 읽기에서 그 DONE을 0으로 돌려줘요.</li>
       <li><b>출력 VALID가 1일 때 리셋하면:</b> 대기 중이던 로짓이 넘어가지 않도록 출력 VALID와 안쪽 READY를 즉시 막아요. 다시 시작한 Toy에서는 새 로짓 3개만 받아요.</li>
@@ -277,19 +268,19 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
     <p class="note"><a href="#verify">검증 결과</a> · <a href="#ppa">R7 배선·부팅 이미지와 R6 비교 기준</a> · OOC·PS 통합 배선은 100 MHz에서 통과했고, 실물 부팅·추론은 아직 없어요.</p>
   </aside>
   <div class="pipe" style="margin-bottom:14px">
-    <div class="bx flow"><b>입력</b><small>32×32×3 사진<br>3,072 워드</small></div><div class="arr">→</div>
+    <div class="bx flow"><b>입력</b><small>32×32×3 사진<br>3,072워드</small></div><div class="arr">→</div>
     <div class="bx"><b>PS · ARM</b><small>inference.c<br>명령·가중치 전송</small></div><div class="arr">⇄</div>
     <div class="bx acc"><b>PL · 가속기</b><small>fabric → controller + core<br>버퍼 5개</small></div><div class="arr">→</div>
-    <div class="bx ok"><b>출력</b><small>로짓 10 워드<br>가장 큰 값 = 분류</small></div>
+    <div class="bx ok"><b>출력</b><small>로짓 10 워드<br>최댓값의 클래스 = 예측 결과</small></div>
   </div>
   <div class="grid g4" id="tiles"></div>
-  <p class="note">한 장 시간은 팀 브랜치의 AXI UVM 테스트벤치에서 명령 30개를 실행하고 채점을 마칠 때까지 걸린 41,389,432클럭을 100 MHz로 환산한 413.89432 ms예요. 출력 대기 6클럭은 포함하고, TLAST 뒤 추가 전송 검사 8클럭은 제외해요. 실제 PS 실행 시간과 DDR·DMA 지연은 들어 있지 않아요. 보드 실측은 아직 없어요.</p>
+  <p class="note">한 장 시간은 팀 브랜치의 AXI UVM 테스트벤치에서 명령 30개를 실행하고 결과 대조를 마칠 때까지 걸린 41,389,432클럭을 100 MHz로 환산한 413.89432 ms예요. 출력 대기 6클럭은 포함하고, TLAST 뒤 추가 전송 검사 8클럭은 제외해요. 실제 PS 실행 시간과 DDR·DMA 지연은 들어 있지 않아요. 보드 실측은 아직 없어요.</p>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>R7이 출발한 자리 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>R2에서 R7까지의 설계 변경 <span class="st ok">RTL·로그에서 확인</span></h3>
       <table>
         <tr><th>판</th><th>가져온 것과 달라진 것</th></tr>
-        <tr><td class="mono">R2</td><td>이 도감의 controller와 정수 기준값이 여기서 왔어요. R3 팀 통합본의 controller와는 다른 계보예요.</td></tr>
+        <tr><td class="mono">R2</td><td>이 도감의 컨트롤러와 정수 기준값이 여기서 왔어요. R3 팀 통합본의 컨트롤러와는 다른 계보예요.</td></tr>
         <tr><td class="mono">R4 → R5 01</td><td>호섭 MAC으로 바꿔 비교한 뒤 ZedBoard의 PS · DDR · DMA를 이었어요. BRAM 주소와 제어 레지스터의 동기 리셋 보완이 들어갔어요.</td></tr>
         <tr><td class="mono">R6</td><td>R5 01의 합성 RTL 15개 중 <code>mac_accumulate.v</code> 한 곳만 바꿨어요. 누산기를 34비트에서 48비트로 넓혔고, 입출력 Q5.10 약속은 그대로예요.</td></tr>
         <tr><td class="mono">R7</td><td>R6에서 출발해 폴더를 팀 브랜치 1.0.0 구조에 맞췄고, 명령 상태 읽기와 리셋 경계를 보완했어요. 그 브랜치의 AXI UVM과 <code>tb_core</code> 테스트벤치로 Toy와 ResNet-20을 통과했어요.</td></tr>
@@ -300,10 +291,10 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <h3>11/17 도감에서 달라진 것</h3>
       <table>
         <tr><th>무엇</th><th>11/17</th><th>지금 (R7)</th></tr>
-        <tr><td>숫자 형식</td><td>Q7.8</td><td>Q5.10, 누산 48비트</td></tr>
+        <tr><td>고정소수점 형식</td><td>Q7.8</td><td>Q5.10, 누산 48비트</td></tr>
         <tr><td>controller</td><td>설계안, 상태 틀만</td><td>RTL 완성, 30/30 DONE</td></tr>
-        <tr><td>명령 풀이</td><td>규칙으로 계산</td><td>30행 표와 28비트 대조</td></tr>
-        <tr><td>RTL 시뮬</td><td>0회</td><td>팀 브랜치 TB로 로짓 일치</td></tr>
+        <tr><td>명령 디코딩</td><td>규칙으로 계산</td><td>30행 표와 28비트 대조</td></tr>
+        <tr><td>RTL 시뮬레이션</td><td>0회</td><td>팀 브랜치 TB로 로짓 일치</td></tr>
         <tr><td>보드 설계</td><td>없음</td><td>가속기 단독·PS 통합 설계 모두 100 MHz 배선 통과. 보드 실측은 없어요</td></tr>
       </table>
       <p class="note">항목별 자세한 대조는 「진척과 남은 일」 장에 있어요.</p>
@@ -317,16 +308,16 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <tr><td>폴더</td><td>팀 브랜치 1.0.0과 같은 자리: <code>rtl/compute</code> · <code>rtl/core</code> · <code>tb</code> · <code>scripts</code> · <code>fpga/zedboard</code> · <code>hw</code> · <code>verification</code> · <code>docs</code>. RTL 목록은 <code>rtl/profile.f</code> 하나</td></tr>
       <tr><td>시험</td><td>팀 브랜치의 AXI UVM(XSim)과 <code>tb_core</code>(Verilator)로 Toy와 ResNet-20 통과. SNR과 정수 워드 일치 여부를 함께 봐요</td></tr>
       <tr><td>클럭 (ResNet-20)</td><td>AXI UVM 41,389,432 · 코어 직접 40,900,102 · R6 방식 리플레이 41,248,174(R6와 같음)</td></tr>
-      <tr><td>못 돌리는 시험</td><td>브랜치의 partial · conv1x1 · conv3x3 · conv3x3stride · stepbystep. controller가 정해진 명령 순서만 받아서예요</td></tr>
+      <tr><td>못 돌리는 시험</td><td>브랜치의 partial · conv1x1 · conv3x3 · conv3x3stride · stepbystep. 컨트롤러가 정해진 명령 순서만 받아서예요</td></tr>
       <tr><td>가속기 단독 제약</td><td>핀 없는 한 줄짜리 <code>ooc_100mhz.xdc</code></td></tr>
       <tr><td>물리 결과</td><td><a href="#ppa">배선과 PPA</a>에서 R7 결과와 R6 비교 기록을 구분해요. 배선 통과는 보드 부팅을 뜻하지 않아요</td></tr>
     </table>
   </div>
 </section>
 
-<section id="model-io">
-  <div class="eyebrow">01</div><h2>모델 입출력</h2>
-  <p class="lead">입력은 32×32 컬러 사진 한 장, 출력은 클래스 10개의 점수(로짓)예요. 점수가 가장 큰 클래스가 답이에요. 가속기 안에서는 모든 값이 16비트 정수 한 워드예요.</p>
+<section id="model-io"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">01</div><h2>모델 입력과 출력</h2>
+  <p class="lead">32×32 영상의 세 채널을 <b>16비트 워드 3,072개</b>로 보내면 가속기가 클래스별 점수(로짓) 10개를 돌려줘요. 가장 높은 점수의 클래스가 예측 결과예요. 입출력 워드의 형식은 부호 있는 Q5.10이고, 내부 누산기는 48비트를 써요.</p>
   <div class="grid g2">
     <div class="card">
       <h3>입력 <span class="st ok">RTL·로그에서 확인</span></h3>
@@ -337,7 +328,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
           <dt>워드 수</dt><dd>3,072</dd>
           <dt>형식</dt><dd>int16, Q5.10</dd>
           <dt>파일</dt><dd>HEX 3,072줄 (input_q5_10.hex)</dd>
-          <dt>보내는 순서</dt><dd>y → x → 채널 (HWC)</dd>
+          <dt>직렬 전송 순서</dt><dd>픽셀마다 채널을 먼저 전송하고 다음 열·행으로 이동(HWC)</dd>
           <dt>주소</dt><dd>(y·32 + x)·3 + c</dd>
           <dt>통로</dt><dd>DMA MM2S → ROUTE 0 → FB0</dd>
         </dl>
@@ -348,17 +339,30 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <h3>출력 <span class="st ok">RTL·로그에서 확인</span></h3>
       <div class="row" id="lgbtn" role="group" aria-label="입력 고르기" style="gap:6px;margin-bottom:8px"></div>
       <div class="scroll"><svg id="logits" viewBox="0 0 520 262" style="width:100%;min-width:420px" role="img" aria-label="로짓 막대 그래프"></svg></div>
-      <p class="note">막대 = RTL이 내보낸 워드 ÷ 1024, 세로 눈금 = float 기준값. 둘의 차이를 SNR로 재요: <b id="snrtxt"></b>. 시험 패턴이라 클래스 이름 자체에는 의미가 없어요.</p>
+      <p class="note">막대 = RTL이 내보낸 워드 ÷ 1024, 세로 표시선 = 부동소수점 기준값. 전체 로짓의 기준 신호 전력과 오차 전력으로 SNR을 계산해요: <b id="snrtxt"></b>. 시험 패턴이라 클래스 이름 자체에는 의미가 없어요.</p>
     </div>
   </div>
 </section>
 
-<section id="q510">
-  <div class="eyebrow">02</div><h2>숫자 형식 Q5.10</h2>
-  <p class="lead">소수를 쓰는 대신 <b>실수 × 1024</b>를 16비트 정수로 저장해요. 부호 1비트, 정수 5비트, 소수 10비트라서 Q5.10이에요. 범위는 −32 ~ +31.999, 한 칸은 1/1024예요. 11/17 도감은 Q7.8로 적었는데, 지금 가속기는 팀 core와 같은 Q5.10을 써요.</p>
+<section id="q510"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">02</div><h2>고정소수점 형식 Q5.10</h2>
+  <p class="lead">R7은 값을 부호 있는 16비트 정수로 저장하고 <b>저장값 ÷ 1024</b>로 해석해요. 이 문서의 Q5.10은 부호 1비트, 정수부 5비트, 소수부 10비트예요. 한 단위는 1/1024이고 표현 범위는 −32부터 32 − 1/1024까지예요. 11/17 자료의 Q7.8과 구분해요.</p><style>
+.term-fixed{margin:0 0 18px;padding:clamp(12px,2vw,22px);border:1px solid var(--line,GrayText);border-radius:8px;color:var(--ink,CanvasText);background:var(--surface,Canvas);box-sizing:border-box;min-width:0;max-width:100%;font:inherit}
+.term-fixed figcaption{font-size:18px;font-weight:700;line-height:1.4;margin:0 0 12px}.term-fixed .tf-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px 24px;align-items:center;max-width:800px}.term-fixed svg{width:100%;max-width:390px;min-width:0;height:auto;display:block}.term-fixed svg text{fill:currentColor;font:600 13px var(--sans,system-ui);text-anchor:middle}.term-fixed svg .tf-bits{font:600 17px var(--mono,monospace)}.term-fixed p{font-size:15px;line-height:1.55;margin:0}.term-fixed .tf-flow{padding:0;margin:18px 0 0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px 20px;max-width:1000px}.term-fixed li{border-top:1px solid var(--line,GrayText);padding:8px 0 0}.term-fixed li b{font-size:15px;display:block;margin:0 0 3px}.term-fixed .tf-num{font-family:var(--mono,monospace);font-variant-numeric:tabular-nums}
+</style>
+<figure class="term-fixed" lang="ko">
+<figcaption>0xFE00을 Q5.10으로 읽으면 −0.5</figcaption>
+<div class="tf-top"><svg viewBox="0 0 286 67" role="img" aria-label="0xFE00의 16비트 구성: 부호 비트 1, 정수부 11111, 소수부 1000000000."><title>부호 · 정수부 · 소수부로 나눈 0xFE00</title>
+<g fill="none" stroke="currentColor" stroke-width="1.1"><rect x="1" y="2" width="284" height="60" rx="6"/><path d="M50 2V62M133 2V62"/></g><g fill="currentColor" opacity=".07"><rect x="134" y="3" width="150" height="58" rx="4"/></g>
+<text x="26" y="23">부호</text><text x="92" y="23">정수 5비트</text><text x="209" y="23">소수 10비트</text>
+<text class="tf-bits" x="26" y="49">1</text><text class="tf-bits" x="92" y="49">11111</text><text class="tf-bits" x="209" y="49">1000000000</text></svg>
+<p><span class="tf-num">0xFE00</span>은 16비트 2의 보수로 <b>−512</b>예요. 소수부가 10비트이므로 실제 값은 <span class="tf-num">−512 ÷ 1024 = −0.5</span>예요.</p></div>
+<ol class="tf-flow" role="list"><li><b>① 곱셈 · 32비트</b><p>입력과 가중치의 소수부는 각각 10비트예요. 둘을 곱하면 소수부가 <b style="display:inline">20비트(Q20)</b>가 돼요.</p></li><li><b>② 누산 · 48비트</b><p>부호 있는 48비트 누산기에 곱을 더해요. 편향(bias)도 10비트 왼쪽으로 옮겨 곱과 소수점 위치를 맞춰요.</p></li><li><b>③ post_mac · 16비트</b><p>최종 합을 1024로 나눠 한 번만 반올림해요. 딱 중간이면 0에서 먼 쪽을 택하고, 결과가 −32768~32767을 넘으면 가까운 끝값으로 포화시켜요.</p></li></ol>
+</figure>
+
   <div class="grid g2">
     <div class="card">
-      <h3>직접 바꿔 보기</h3>
+      <h3>실수와 Q5.10 정수 워드 변환</h3>
       <div class="row"><label for="qin">실수</label><input id="qin" type="number" step="0.01" value="1.5"><span id="qout" class="mono"></span></div>
       <div id="qbits" class="row" style="gap:3px;margin-top:10px"></div>
       <p class="note">반올림은 가장 가까운 값, 딱 중간이면 0에서 먼 쪽이에요. 범위를 넘으면 끝값으로 잘라요(포화).</p>
@@ -377,12 +381,12 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
     </div>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>실제 값으로 본 MAC 한 번 <span class="st plan">도감에서 다시 계산</span></h3>
+    <h3>출력값 하나의 MAC 계산 예 <span class="st plan">고정소수점 재계산</span></h3>
     <p class="note" id="mactxt" style="margin:0 0 8px"></p>
     <div class="scroll"><svg id="macacc" viewBox="0 0 760 170" style="width:100%;min-width:560px" role="img" aria-label="누산기 값이 27번 곱셈 동안 변하는 모습"></svg></div>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>왜 48비트인가 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>48비트 누산기를 쓰는 이유 <span class="st ok">RTL·로그에서 확인</span></h3>
     <p style="margin:0 0 10px;max-width:84ch">(−32768) × (−32768) = 2³⁰을 8번 더하면 2³³이 돼요. 부호 있는 34비트의 최댓값은 2³³ − 1이라 여기서 부호가 뒤집혀요. 뒤쪽의 포화 회로는 이미 뒤집힌 부호를 되돌릴 수 없어요.</p>
     <div class="scroll"><table style="min-width:520px">
       <tr><th>8탭 경계 시험 (bias 0)</th><th class="r">34비트 (R5까지)</th><th class="r">48비트 (R6 · R7)</th></tr>
@@ -395,34 +399,34 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
 </section>
 
-<section id="network">
-  <div class="eyebrow">03</div><h2>네트워크 구조</h2>
-  <p class="lead">ResNet-20은 3×3 합성곱을 쌓은 모델이에요. 두 층을 지난 결과에 <b>블록 입력을 그대로 더하는 지름길</b>(residual)이 핵심이에요. 크기가 바뀌는 블록 두 곳에서는 지름길도 1×1 합성곱을 거쳐요.</p>
+<section id="network"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">03</div><h2>ResNet-20 잔차 블록</h2>
+  <p class="lead">잔차 블록에서는 <b>두 합성곱을 거친 주 경로의 출력에 단축 경로(shortcut)의 값을 더한 뒤</b> ReLU를 적용해요. 입출력 크기가 같으면 단축 경로는 블록 입력을 그대로 전달해요. 해상도가 줄고 채널 수가 늘어나는 두 블록에서는 1×1 투영 합성곱으로 크기를 맞춰요.</p>
   <div class="card scroll"><div id="netfig" style="min-width:760px"></div></div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>보통 블록 (7개)</h3>
+      <h3>항등 단축 경로를 쓰는 잔차 블록 (7개)</h3>
       <div class="pipe tight"><div class="bx">X</div><div class="arr">→</div><div class="bx acc"><b>conv1</b><small>3×3 + ReLU</small></div><div class="arr">→</div><div class="bx acc"><b>conv2</b><small>3×3</small></div><div class="arr">→</div><div class="bx flow"><b>+ X</b><small>→ ReLU</small></div></div>
-      <p class="note">명령 3개: SKIP(X를 RB에 보관) → CONV_RELU → RESIDUAL_RELU</p>
+      <p class="note">명령 3개: SKIP(X를 RB에 복사) → CONV_RELU → RESIDUAL_RELU. 마지막 블록은 RESIDUAL_GAP으로 채널별 평균까지 구해요.</p>
     </div>
     <div class="card">
-      <h3>크기가 줄어드는 블록 (2개)</h3>
-      <div class="pipe tight"><div class="bx">X</div><div class="arr">→</div><div class="bx acc"><b>conv1</b><small>3×3, 2칸씩</small></div><div class="arr">→</div><div class="bx acc"><b>conv2</b><small>3×3</small></div><div class="arr">→</div><div class="bx flow"><b>+ proj(X)</b><small>1×1, 2칸씩</small></div></div>
-      <p class="note">명령 3개: SKIP_CONV(지름길을 먼저 계산) → CONV_RELU → RESIDUAL_RELU. 가로·세로는 절반, 채널은 2배.</p>
+      <h3>투영 단축 경로를 쓰는 잔차 블록 (2개)</h3>
+      <div class="pipe tight"><div class="bx">X</div><div class="arr">→</div><div class="bx acc"><b>conv1</b><small>3×3, 스트라이드 2</small></div><div class="arr">→</div><div class="bx acc"><b>conv2</b><small>3×3</small></div><div class="arr">→</div><div class="bx flow"><b>+ proj(X)</b><small>1×1, 스트라이드 2</small></div></div>
+      <p class="note">명령 3개: SKIP_CONV(단축 경로의 1×1 투영) → CONV_RELU → RESIDUAL_RELU. 가로·세로는 절반, 채널은 2배.</p>
     </div>
   </div>
 </section>
 
-<section id="system">
-  <div class="eyebrow">04</div><h2>시스템 PS ↔ PL</h2>
-  <p class="lead">Zynq 칩 안에 CPU(PS)와 FPGA(PL)가 같이 있어요. PS는 <b>무엇을 계산할지</b> 정하고 데이터를 흘려보내요. PL은 받은 것을 버퍼에 담고 계산해요. 둘 사이 통로는 레지스터 2개(명령, 보낼 곳)와 DMA 하나의 송신·수신 스트림이에요.</p>
+<section id="system"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">04</div><h2>PS·PL 제어와 데이터 전송</h2>
+  <p class="lead">Zynq의 프로세서 시스템(PS)은 AXI4-Lite로 가속기의 명령과 전송 경로를 설정해요. 입력·가중치·출력은 CPU가 워드마다 복사하지 않고, <b>DMA가 DDR 메모리와 PL의 가속기 사이</b>에서 AXI4-Stream으로 옮겨요.</p>
   <div class="card">
-    <h3>값이 도는 길 <span class="st ok">RTL·로그에서 확인</span> <span class="st risk">실물 전송은 미검증</span></h3>
+    <h3>PS·DMA·가속기 사이의 전송 경로 <span class="st ok">RTL·로그에서 확인</span> <span class="st risk">실물 전송은 미검증</span></h3>
     <div class="row" id="bdbtn" role="group" aria-label="단계 고르기" style="gap:6px"></div>
     <div class="row" style="margin-top:8px"><button class="btn" id="bdplay" type="button">▶ 한 바퀴 돌려 보기</button><button class="btn" id="bdcur" type="button" hidden></button></div>
     <div class="scroll" style="margin-top:10px"><svg id="bdsvg" class="bd" viewBox="0 0 1040 640" style="width:100%;min-width:920px" role="img" aria-label="PS, IP, PL 사이로 명령과 데이터가 도는 블록도"></svg></div>
     <div id="bdinfo" style="margin-top:12px" aria-live="polite"></div>
-    <p class="note">명령 하나는 1 → (2 또는 3) → 4·5·6 중 하나 → 7 순서로 한 바퀴 돌아요. 이것을 30번 되풀이하고, 마지막 명령에서만 8번이 붙어요. 송신 DMA는 하나예요. 가운데 상자 세 개는 같은 MM2S 채널을 ROUTE 값(0 · 1 · 2)에 따라 차례로 쓰는 모습이에요.</p>
+    <p class="note">모든 명령은 1번에서 시작하지만 이후 경로는 달라요. INPUT은 2번에서 입력을 저장하고, SKIP은 파라미터 수신 없이 5a에서 복사해요. 합성곱은 3번에서 커널·편향을 받은 뒤 계산해요. FC_OUT은 로짓을 8번으로 내보낸 뒤 DONE을 확인해요. 송신 채널(MM2S)은 하나예요. 가운데 상자 세 개는 같은 MM2S 채널을 ROUTE 값(0 · 1 · 2)에 따라 차례로 쓰는 모습이에요.</p>
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
@@ -432,10 +436,10 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
         <div class="bx flow"><b>2 데이터 전송</b><small>ROUTE 쓰고 DMA 송신<br>끝날 때까지 대기</small></div><div class="arr">→</div>
         <div class="bx"><b>3 상태 읽기 반복</b><small>상위 4비트가 1(DONE)<br>될 때까지</small></div>
       </div>
-      <p class="note">kernel을 다 보낸 뒤 ROUTE를 바꿔 bias를 보내요. 마지막 명령(FC_OUT)만 명령을 쓰기 전에 수신 DMA를 먼저 켜 둬요. 로짓 10개가 다 들어온 것과 길이 20바이트를 확인한 뒤에 DONE을 기다려요. 근거: <code>hw/sw/inference.c</code></p>
+      <p class="note">kernel을 다 보낸 뒤 ROUTE를 바꿔 bias를 보내요. 마지막 명령(FC_OUT)만 명령을 쓰기 전에 수신 DMA(S2MM)를 먼저 켜 둬요. 로짓 10개가 다 들어온 것과 길이 20바이트를 확인한 뒤에 DONE을 기다려요. 근거: <code>hw/sw/inference.c</code></p>
     </div>
     <div class="card">
-      <h3>상태 레지스터 (읽기) <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>CMD 레지스터 읽기: 명령과 응답 코드 <span class="st ok">RTL·로그에서 확인</span></h3>
       <dl class="kv">
         <dt>[31:28]</dt><dd>controller 응답 (아래 값)</dd>
         <dt>[27:0]</dt><dd>마지막에 쓴 명령 그대로</dd>
@@ -444,12 +448,12 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
         <dt>오류</dt><dd>8 DECODE_ERROR · A INPUT_ERROR (bit 31)</dd>
         <dt>예</dt><dd>FC_OUT 0x02400042 → DONE 0x12400042</dd>
       </dl>
-      <p class="note">응답은 지금 FSM 상태가 아니에요. IDLE로 돌아온 뒤에도 직전 DONE이나 오류가 남아 있고, controller가 다음 명령을 받으면 응답을 지워요. 그 전에 읽기 주소를 수락해도 <code>cfg_write</code>와 직전 DONE이 겹치면 상위 4비트는 0으로 저장해요. 다른 상태까지 가리는 것은 아니에요. <code>0xC</code>와 <code>0xE</code>는 이름만 있고 내보내는 곳이 없어요.</p>
+      <p class="note">응답은 지금 FSM 상태가 아니에요. IDLE로 돌아온 뒤에도 직전 DONE이나 오류가 남아 있고, 컨트롤러가 다음 명령을 받으면 응답을 지워요. 그 전에 읽기 주소를 수락해도 <code>cfg_write</code>와 직전 DONE이 겹치면 상위 4비트는 0으로 저장해요. 다른 상태까지 가리는 것은 아니에요. <code>0xC</code>와 <code>0xE</code>는 이름만 있고 내보내는 곳이 없어요.</p>
     </div>
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>주소 지도 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>메모리 맵 <span class="st ok">RTL·로그에서 확인</span></h3>
       <table>
         <tr><th>주소</th><th>무엇</th></tr>
         <tr><td class="mono">0x6000_0000</td><td>CMD. 명령 쓰기와 상태 읽기 (가속기, 8 KiB 구간)</td></tr>
@@ -461,7 +465,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <p class="note">11/17에는 TB의 0x6000_0000과 C 예시의 0x43C0_0000이 달랐어요. 지금은 블록 디자인 주소와 펌웨어 상수가 같아요. 근거: <code>fpga/zedboard/_gen/ps/reports/address_map.txt</code> (PS 프로젝트를 만들면 생겨요)</p>
     </div>
     <div class="card">
-      <h3>메모리는 두 군데, 조종하는 쪽이 달라요 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>DDR과 BRAM의 주소를 누가 생성하나 <span class="st ok">RTL·로그에서 확인</span></h3>
       <div class="scroll"><div style="min-width:560px;display:grid;grid-template-columns:1fr 24px 1fr 24px 1fr;gap:6px 6px;align-items:stretch">
         <div></div><div></div>
         <div class="bx acc"><b>inference.c</b><small>DMA에 시작 주소와 길이를 써 줌</small></div><div></div>
@@ -471,7 +475,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
         <div class="bx"><b>AXI DMA</b><small>IP · DDR 주소를 대신 냄<br>메모리 ↔ 스트림</small></div><div class="arr">⇄</div>
         <div class="bx"><b>BRAM 버퍼</b><small>PL 쪽<br>FB0 · FB1 · KB · BB · RB</small></div>
       </div></div>
-      <p class="note">파랑 = 이 설계에 들어 있는 코드, 흰색 = 가져다 쓰는 것. DDR을 다루는 RTL은 PL에 없어요. 펌웨어는 명령마다 묶음 안의 위치와 길이를 표(<code>models.h</code>)에서 읽어 DMA에 넘기고, controller는 들어오는 값을 BRAM에 0번 주소부터 쌓아요.</p>
+      <p class="note">파랑 = 이 설계에 들어 있는 코드, 흰색 = 가져다 쓰는 것. 가속기 RTL은 DDR 주소를 직접 생성하지 않아요. DDR 버스 트랜잭션은 AXI DMA IP가 처리해요. 펌웨어는 명령마다 묶음 안의 위치와 길이를 표(<code>models.h</code>)에서 읽어 DMA에 넘기고, 컨트롤러는 들어오는 값을 BRAM에 0번 주소부터 쌓아요.</p>
     </div>
   </div>
   <div class="card" style="margin-top:14px">
@@ -508,7 +512,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <table>
         <tr><th>무엇</th><th>내용</th></tr>
         <tr><td>클럭</td><td>보드 발진기 Y9, LVCMOS33, 10.000 ns. 같은 넷이 fabric, DMA, SmartConnect, PS의 GP0·HP0 클럭으로 가요. PS의 FCLK0은 쓰지 않아요.</td></tr>
-        <tr><td>리셋</td><td>출력 포트는 <code>io_sync[1]</code>로 VALID와 안쪽 READY를 막아요. 리셋은 즉시 걸리고 두 클럭에 걸쳐 풀려요. 내부 <code>rst_n_sync</code>는 클럭 에지에서 <code>io_sync[0]</code>을 받아요. controller와 BRAM으로 가는 리셋은 동기식이고, 내부 리셋 중에는 feature·kernel·bias 입력도 수락하지 않아요.</td></tr>
+        <tr><td>리셋</td><td>출력 포트는 <code>io_sync[1]</code>로 VALID와 안쪽 READY를 막아요. 리셋은 즉시 걸리고 두 클럭에 걸쳐 풀려요. 내부 <code>rst_n_sync</code>는 클럭 에지에서 <code>io_sync[0]</code>을 받아요. 컨트롤러와 BRAM으로 가는 리셋은 동기식이고, 내부 리셋 중에는 feature·kernel·bias 입력도 수락하지 않아요.</td></tr>
         <tr><td>리셋 중 AXI-Lite</td><td><code>AWREADY</code>와 <code>ARREADY</code>를 내려 둬요. 안 그러면 리셋이 풀리기 전의 쓰기를 잃어요.</td></tr>
         <tr><td>가속기 단독(OOC)</td><td>핀 없이 <code>create_clock -period 10.000 [get_ports s_axi_aclk]</code> 한 줄이 분석 조건이에요.</td></tr>
       </table>
@@ -530,16 +534,16 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
 </section>
 
-<section id="commands">
-  <div class="eyebrow">05</div><h2>명령 30개</h2>
-  <p class="lead">명령 한 워드(28비트)가 한 층의 일을 말해 줘요. 아래에서 명령을 하나 고르면 비트, 풀이한 값, 쓰는 버퍼, 계산 결과가 같이 바뀌어요. controller는 하위 28비트 전체가 <b>지금 차례의 행과 같은지</b> 검사해요.</p>
+<section id="commands"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">05</div><h2>ResNet-20 명령표: 30개 명령</h2>
+  <p class="lead">ResNet-20 추론은 <b>30행의 고정 명령표</b>를 따라가요. 한 명령은 입력을 받거나 버퍼를 복사할 수도 있고, 합성곱·잔차 덧셈·활성화를 함께 수행할 수도 있어요. 컨트롤러는 32비트 CMD 레지스터의 하위 28비트가 현재 행의 값과 일치할 때만 실행해요. 명령을 고르면 비트 필드와 버퍼 사용을 확인할 수 있어요.</p>
   <div class="card">
     <div class="scroll"><div class="bits" id="bits"></div></div>
-    <p class="note">파랑 = 크기, 청록 = 보폭·패딩, 노랑 = 할 일. 크기 칸의 뜻은 명령 종류에 따라 달라요. 곱셈을 하는 명령은 채널 칸이 출력 채널 수, 높이·너비 칸이 커널 크기예요. INPUT과 SKIP은 입력의 채널 · 높이 · 너비예요. 읽을 때 [31:28]에는 controller 응답이 들어가요.</p>
+    <p class="note">파랑 = 크기 필드, 청록 = 스트라이드·패딩, 노랑 = 연산 제어 비트. 크기 칸의 뜻은 명령 종류에 따라 달라요. 곱셈을 하는 명령은 채널 칸이 출력 채널 수, 높이·너비 칸이 커널 크기예요. INPUT과 SKIP은 입력의 채널 · 높이 · 너비예요. 읽을 때 [31:28]에는 controller 응답이 들어가요.</p>
   </div>
   <div class="card" style="margin-top:14px">
     <div class="row" id="strip" style="gap:5px" role="group" aria-label="명령 고르기"></div>
-    <p class="note">테두리 색 = 그 명령이 읽는 feature 버퍼 (파랑 FB0, 초록 FB1). IN 입력 · SK 보관 · SC 지름길 계산 · A conv1 · B conv2 · B+G conv2와 GAP · FC</p>
+    <p class="note">테두리 색 = 해당 명령의 특징 맵 읽기 뱅크 (파랑 FB0, 초록 FB1). IN 입력 · SK 단축 경로 복사 · SC 투영 합성곱 · A 첫 합성곱 · B 두 번째 합성곱과 잔차 합산 · B+G 잔차 합산과 GAP · FC 완전연결 분류</p>
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card"><h3 id="ctitle"></h3><dl class="kv" id="cdec"></dl></div>
@@ -549,17 +553,17 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
     <p class="note">청록 = 읽기, 파랑 = 쓰기. 막대는 버퍼 용량 대비 들어 있는 양이에요.</p></div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>명령을 푸는 방법 (DECODE) <span class="st ok">RTL·로그에서 확인</span></h3>
-      <p style="margin:0 0 10px">11/17에는 「출력 채널과 커널 크기를 규칙으로 구할지, 30줄 표로 둘지」가 팀 결정으로 남아 있었어요. 지금 controller는 <b>30행 표</b>를 안에 두고, 온 명령이 그 행과 같을 때만 실행해요.</p>
+      <h3>명령 디코딩과 표 대조 (DECODE) <span class="st ok">RTL·로그에서 확인</span></h3>
+      <p style="margin:0 0 10px">11/17에는 「출력 채널과 커널 크기를 규칙으로 구할지, 30줄 표로 둘지」가 팀 결정으로 남아 있었어요. 지금 컨트롤러는 <b>30행 표</b>를 안에 두고, 온 명령이 그 행과 같을 때만 실행해요.</p>
       <div class="grid g3">
-        <div class="bx acc"><b>행 고르기</b><code>INPUT이면 0행, 아니면 cnt_layer행</code></div>
+        <div class="bx acc"><b>명령 인덱스</b><code>INPUT이면 0행, 아니면 cnt_layer행</code></div>
         <div class="bx acc"><b>대조</b><code>cfg[27:0] == 행의 명령값</code></div>
         <div class="bx acc"><b>표에서 읽는 값</b><code>K · W · H · Cin · Cout</code></div>
         <div class="bx acc"><b>미리 계산해 둔 값</b><code>출력 크기 · 탭 수 · 끝 번호</code></div>
         <div class="bx acc"><b>core 설정</b><code>mac=b6 res=b5 relu=b4 gap=b2</code></div>
         <div class="bx warn"><b>안 맞으면</b><code>ERROR · 응답 0x8</code></div>
       </div>
-      <p class="note">명령 1과 3은 둘 다 <code>0x03C20A50</code>이에요. 비트로는 K=3, Cout=16까지만 알 수 있고 입력 채널 수는 표에서 와요. 그래서 출력 하나의 곱셈 수가 1행은 27, 3행은 144예요. 비트 조합만 맞춰서 새 층을 끼워 넣을 수는 없어요. 팀 브랜치의 partial · conv1x1 · conv3x3 · conv3x3stride · stepbystep 시험이 여기서 돌지 않는 것도 이 때문이에요. 근거: <code>rtl/compute/controller.sv</code>의 <code>layer_index</code>, <code>layer_cfg</code>, <code>command_matches</code></p>
+      <p class="note">명령 1과 3은 둘 다 <code>0x03C20A50</code>이에요. 비트로는 K=3, Cout=16까지만 알 수 있고 입력 채널 수는 표에서 와요. 그래서 출력 하나의 곱셈 수가 1행은 27, 3행은 144예요. 비트 조합만 맞춰서 새 명령을 임의로 끼워 넣을 수는 없어요. 팀 브랜치의 partial · conv1x1 · conv3x3 · conv3x3stride · stepbystep 시험이 여기서 돌지 않는 것도 이 때문이에요. 근거: <code>rtl/compute/controller.sv</code>의 <code>layer_index</code>, <code>layer_cfg</code>, <code>command_matches</code></p>
     </div>
     <div class="card">
       <h3>연산 바이트 [7:0] <span class="st ok">RTL·로그에서 확인</span></h3>
@@ -571,25 +575,25 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
         <tr><td class="mono">0x50</td><td class="mono">CONV_RELU</td><td>합성곱 + ReLU</td></tr>
         <tr><td class="mono">0x70</td><td class="mono">RESIDUAL_RELU</td><td>합성곱 + RB 더하기 + ReLU</td></tr>
         <tr><td class="mono">0x74</td><td class="mono">RESIDUAL_GAP</td><td>위에 더해 채널별 평균까지</td></tr>
-        <tr><td class="mono">0x42</td><td class="mono">FC_OUT</td><td>결과를 FB에 쓴 뒤 스트림으로 내보냄</td></tr>
+        <tr><td class="mono">0x42</td><td class="mono">FC_OUT</td><td>완전연결층의 로짓을 FB에 쓴 뒤 스트림으로 전송</td></tr>
         <tr><td class="mono">0x40</td><td class="mono">CONV</td><td>이름은 있지만 두 표에 행이 없어요</td></tr>
       </table>
       <p class="note">이 값은 내부 FSM의 one-hot 상태 번호와 달라요. 읽기 응답 니블과도 달라요.</p>
     </div>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>같은 controller에 든 작은 프로그램: Toy 5행 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>같은 컨트롤러의 Toy 모델 명령표: 5개 명령 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="scroll"><table id="toytab" style="min-width:720px"></table></div>
-    <p class="note">INPUT 명령값이 <code>0x09F7C01</code>이면 ResNet-20 표, 아니면 Toy 표를 골라요. Toy는 5개 명령 뒤 로짓 3개를 내요. 합계는 AXI UVM으로 5,246클럭, 직접 리플레이로 4,965클럭이에요. 전송량은 feature / kernel / bias / 출력 순서의 16비트 워드 수예요.</p>
+    <p class="note">INPUT 명령값이 <code>0x09F7C01</code>이면 ResNet-20 표, 그 외에는 Toy 표를 선택해요. 실제 실행은 해당 표의 INPUT 값과 일치할 때만 허용해요. Toy는 5개 명령 뒤 로짓 3개를 내요. 합계는 AXI UVM으로 5,246클럭, 직접 리플레이로 4,965클럭이에요. 전송량은 feature / kernel / bias / 출력 순서의 16비트 워드 수예요.</p>
   </div>
 </section>
 
-<section id="buffers">
-  <div class="eyebrow">06</div><h2>버퍼와 핑퐁</h2>
-  <p class="lead">feature 버퍼가 두 개(FB0, FB1)예요. 한쪽을 읽으면서 다른 쪽에 쓰고, 다음 층에서는 역할을 바꿔요. 그래서 <b>출력 버퍼가 복사 없이 그대로 다음 층의 입력</b>이 돼요. 지름길 값은 RB에 따로 둬요.</p>
+<section id="buffers"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">06</div><h2>특징 맵 버퍼와 핑퐁 방식</h2>
+  <p class="lead">컨트롤러는 현재 특징 맵을 FB0·FB1 중 한 버퍼에서 읽고, 다음 특징 맵을 반대쪽에 써요. <b>버퍼의 읽기·쓰기 역할을 바꿔</b> 다음 연산에 결과를 넘기는 방식이 핑퐁 버퍼예요. 단축 경로의 값은 RB에 따로 보관하므로 SKIP과 SKIP_CONV는 FB 역할을 바꾸지 않아요.</p>
   <div class="grid g2">
     <div class="card">
-      <h3>명령 종류별 역할 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>명령별 버퍼 읽기·쓰기와 뱅크 교대 <span class="st ok">RTL·로그에서 확인</span></h3>
       <table>
         <tr><th>명령</th><th>읽기</th><th>쓰기</th><th>교대</th></tr>
         <tr><td>INPUT</td><td>feature 스트림</td><td>FB0</td><td>cur ← 0</td></tr>
@@ -599,7 +603,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
         <tr><td>RESIDUAL_RELU (+GAP)</td><td>FB[cur] · KB · BB · RB</td><td>FB[~cur]</td><td>바꿈</td></tr>
         <tr><td>FC_OUT</td><td>FB[cur] · KB · BB</td><td>FB[~cur] 10워드 → 결과 스트림</td><td>안 바꿈</td></tr>
       </table>
-      <p class="note">cur = 지금 쓸 값이 들어 있는 FB 번호. RTL 이름은 <code>fmem_active_bank</code>예요. DRAIN이 끝나 IDLE로 갈 때, 결과를 FB에 쓴 명령에서만 뒤집어요. KB·BB는 명령마다 그 층의 가중치로 새로 채워요.</p>
+      <p class="note">cur는 현재 입력 특징 맵을 읽을 FB 뱅크 번호예요. RTL 이름은 <code>fmem_active_bank</code>예요. DRAIN에서 IDLE로 돌아갈 때 일반 합성곱과 잔차 합산 명령은 뱅크를 교대해요. FC_OUT은 반대쪽 FB에 결과를 쓰지만 뱅크를 교대하지 않아요. MAC을 사용하는 명령만 KB·BB에 커널과 편향을 새로 받아요.</p>
     </div>
     <div class="card">
       <h3>용량 <span class="st ok">RTL·로그에서 확인</span></h3>
@@ -616,30 +620,30 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
         <div class="bx acc"><b>명령 3 · CONV_RELU</b><small>FB1 읽기 → FB0 쓰기</small></div><div class="arr">→</div>
         <div class="bx ok"><b>명령 4 · RESIDUAL_RELU</b><small>FB0 + RB[0x0223] → FB1[0x0223]</small></div>
       </div>
-      <p class="note">지름길을 RB에 따로 두기 때문에, SKIP 직후의 합성곱이 같은 FB를 다시 읽을 수 있어요.</p>
+      <p class="note">단축 경로을 RB에 따로 두기 때문에, SKIP 직후의 합성곱이 같은 FB를 다시 읽을 수 있어요.</p>
     </div>
     <div class="card">
-      <h3>SKIP 복사는 그대로 뒀어요 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>SKIP 복사의 비용과 구현 선택 <span class="st ok">RTL·로그에서 확인</span></h3>
       <p style="margin:0;max-width:68ch" id="skiptxt"></p>
       <p class="note">11/17에는 「복사를 없애고 conv2가 반대쪽 FB에서 바로 읽는 방법」을 선택지로 적었어요. 지금 RTL은 복사를 유지해요. 없앴을 때 아낄 수 있는 양은 위 숫자 정도예요.</p>
     </div>
   </div>
 </section>
 
-<section id="core">
-  <div class="eyebrow">07</div><h2>연산 core</h2>
-  <p class="lead">core는 다섯 단계가 한 줄로 이어진 계산기예요. MAC은 호섭 MAC이고 누산기가 48비트예요. 일반 합성곱에서 마지막 탭을 낸 뒤 <b>36클럭 뒤</b>에 결과가 버퍼에 쓰여요. 꺼 둔 단계도 유효 신호는 같은 길을 지나요.</p>
+<section id="core"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">07</div><h2>연산 코어 파이프라인</h2>
+  <p class="lead">연산 코어는 <b>곱셈·누산(MAC) → 잔차 덧셈 → ReLU → 풀링 → 전역 평균 풀링(GAP)</b> 순서로 이어져요. 명령이 필요한 연산만 켜며, MAC 누산 폭은 48비트예요. 일반 합성곱에서 컨트롤러가 마지막 탭을 발행한 클럭을 E0로 잡으면 버퍼 쓰기는 E36이에요.</p>
   <div class="card">
     <div class="pipe tight">
       <div class="bx flow"><b>in_data</b><small>FB · RB · 0(패딩)</small></div><div class="arr">→</div>
       <div class="bx acc"><b>MAC</b><small>16×16 → 48비트 누산<br>반올림·포화 → 16</small></div><div class="arr">→</div>
-      <div class="bx acc"><b>residual</b><small>지름길 더함 · 포화</small></div><div class="arr">→</div>
+      <div class="bx acc"><b>잔차 덧셈</b><small>단축 경로 합산 · 포화</small></div><div class="arr">→</div>
       <div class="bx acc"><b>ReLU</b><small>음수는 0</small></div><div class="arr">→</div>
-      <div class="bx"><b>pooling</b><small>안 씀 · 통과</small></div><div class="arr">→</div>
-      <div class="bx acc"><b>GAP</b><small>채널별 평균 · 19 clk</small></div><div class="arr">→</div>
+      <div class="bx"><b>풀링</b><small>R7 명령표에서는 비활성</small></div><div class="arr">→</div>
+      <div class="bx acc"><b>GAP</b><small>채널별 공간 평균 · 19 clk</small></div><div class="arr">→</div>
       <div class="bx ok"><b>out_data</b><small>out_enable과 함께</small></div>
     </div>
-    <p class="note">core에는 ready 신호가 없어요. <code>in_enable = 1</code>인 클럭마다 값 하나를 받고, <code>out_enable = 1</code>인 클럭마다 결과 하나를 내요. 그래서 넣는 속도는 controller가 책임져요. GAP는 꺼 둬도 분모 1로 같은 파이프를 지나서 곧바로 나오지 않아요.</p>
+    <p class="note">코어에는 ready 신호가 없어요. <code>in_enable = 1</code>인 클럭마다 값 하나를 받고, <code>out_enable = 1</code>인 클럭마다 결과 하나를 내요. 그래서 넣는 속도는 컨트롤러가 책임져요. GAP는 꺼 둬도 분모 1로 같은 파이프를 지나서 곧바로 나오지 않아요.</p>
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
@@ -647,15 +651,15 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <table id="enmat"></table>
     </div>
     <div class="card">
-      <h3>지름길 값이 들어가는 방법 <span class="st ok">RTL·로그에서 확인</span></h3>
-      <p style="margin:0 0 8px">core에 skip 전용 포트가 없어요. residual 명령에서는 마지막 탭 <b>다음 유효 칸</b>에 지름길 값을 <code>in_data</code>로 넣어요. 그래서 출력 하나에 N+1칸이 필요해요.</p>
+      <h3>단축 경로 값을 코어에 정렬하는 방법 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <p style="margin:0 0 8px">코어에 skip 전용 포트가 없어요. residual 명령에서는 마지막 탭 <b>다음 유효 칸</b>에 단축 경로 값을 <code>in_data</code>로 넣어요. 그래서 출력 하나에 N+1칸이 필요해요.</p>
       <div class="row" style="gap:3px" id="slotfig"></div>
-      <p class="note">지름길 값은 MAC에 넣지 않아요. <code>skip0</code>부터 <code>skip6</code>까지 7단을 지연해서, 그동안 잡아 둔 MAC 결과와 만나게 해요. bias는 첫 탭 때 <code>bias × 1024</code>로 맞춰 누산기의 시작값이 돼요.</p>
+      <p class="note">단축 경로 값은 MAC에 넣지 않아요. <code>skip0</code>부터 <code>skip6</code>까지 7단을 지연해서, 그동안 잡아 둔 MAC 결과와 만나게 해요. bias는 첫 탭 때 <code>bias × 1024</code>로 맞춰 누산기의 시작값이 돼요.</p>
     </div>
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>MAC 한 탭이 지나는 길 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>MAC 데이터 경로와 고정소수점 후처리 <span class="st ok">RTL·로그에서 확인</span></h3>
       <div class="pipe tight">
         <div class="bx flow"><b>feature</b><small>16비트 Q5.10</small></div><div class="arr">×</div>
         <div class="bx flow"><b>weight</b><small>16비트 Q5.10</small></div><div class="arr">→</div>
@@ -673,9 +677,9 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
 </section>
 
-<section id="loop">
-  <div class="eyebrow">08</div><h2>주소 루프</h2>
-  <p class="lead">controller의 본체예요. 매 칸(슬롯)마다 <b>어느 버퍼의 몇 번 주소를 읽을지</b> 정해요. 버튼으로 한 칸씩 넘겨 보면 3×3 창이 입력 위를 움직이는 모습과 주소가 같이 보여요. 모든 명령에서 <b>출력 채널이 가장 바깥 루프</b>예요.</p>
+<section id="loop"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">08</div><h2>합성곱 루프와 버퍼 주소</h2>
+  <p class="lead">합성곱에서 컨트롤러는 <b>출력 채널, 출력 위치, 커널 탭</b> 순으로 반복하며 버퍼의 읽기 주소를 만들어요. 한 슬롯씩 이동하면 같은 출력값을 계산하는 동안 입력 좌표와 가중치 주소가 어떻게 바뀌는지 볼 수 있어요. 입력 범위를 벗어난 탭은 특징 맵 대신 0을 써요.</p>
   <div class="card">
     <div class="row" id="lcmd" style="gap:5px" role="group" aria-label="루프를 볼 명령"></div>
     <div class="row" style="margin-top:12px">
@@ -697,7 +701,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
     <div class="card">
       <h3>입력 위의 창 <small id="lgridcap" class="note"></small></h3>
       <div class="row" style="align-items:flex-start;gap:14px">
-        <canvas id="lgrid" width="306" height="306" style="width:306px;height:306px;max-width:100%;border:1px solid var(--line);border-radius:4px" aria-label="입력 feature map 위의 커널 창"></canvas>
+        <canvas id="lgrid" width="306" height="306" style="width:306px;height:306px;max-width:100%;border:1px solid var(--line);border-radius:4px" aria-label="입력 특징 맵 위의 커널 창"></canvas>
         <div class="stack" style="gap:6px;font-size:13px;flex:1 1 120px">
           <div><span style="display:inline-block;width:12px;height:12px;background:var(--accent-soft);border:1px solid var(--accent);vertical-align:-1px"></span> 창 (K×K)</div>
           <div><span style="display:inline-block;width:12px;height:12px;background:var(--accent);vertical-align:-1px"></span> 지금 읽는 칸</div>
@@ -710,11 +714,11 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   <div class="card" style="margin-top:14px">
     <h3>주소 식 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="grid g3">
-      <div class="bx flow"><b>feature (FB)</b><code>(iy·W + ix)·Cin + ic</code><small>iy = oy·s + ky − pad</small></div>
-      <div class="bx flow"><b>kernel (KB)</b><code>oc·N + t</code><small>t = (ic·K + ky)·K + kx</small></div>
-      <div class="bx flow"><b>bias (BB)</b><code>oc</code><small>첫 탭 때만 쓰임</small></div>
-      <div class="bx flow"><b>지름길 (RB)</b><code>(oy·Wo + ox)·Cout + oc</code><small>= 출력 주소와 같음</small></div>
-      <div class="bx acc"><b>출력 쓰기</b><code>(oy·Wo + ox)·Cout + oc</code><small>채널 안에서 Cout씩 건너뜀</small></div>
+      <div class="bx flow"><b>특징 맵 (FB)</b><code>(iy·W + ix)·Cin + ic</code><small>iy = oy·s + ky − pad</small></div>
+      <div class="bx flow"><b>커널 가중치 (KB)</b><code>oc·N + t</code><small>t = (ic·K + ky)·K + kx</small></div>
+      <div class="bx flow"><b>편향 (BB)</b><code>oc</code><small>첫 탭 때만 쓰임</small></div>
+      <div class="bx flow"><b>단축 경로 (RB)</b><code>(oy·Wo + ox)·Cout + oc</code><small>= 출력 주소와 같음</small></div>
+      <div class="bx acc"><b>출력 쓰기</b><code>(oy·Wo + ox)·Cout + oc</code><small>같은 채널의 다음 픽셀까지 Cout워드</small></div>
       <div class="bx warn"><b>GAP 명령만</b><code>0, 1, 2 … (채널 번호)</code><small>채널당 한 워드</small></div>
     </div>
     <table style="margin-top:12px">
@@ -722,26 +726,26 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <tr><td>픽셀 번호</td><td>너비가 2의 거듭제곱이라 <code>(행 &lt;&lt; log_w) | 열</code>로 붙여요</td></tr>
       <tr><td>채널 곱하기</td><td><code>픽셀 &lt;&lt; shift_ci</code>. Cin이 3일 때만 두 배 한 값에 원래 값을 더해요</td></tr>
       <tr><td>커널 시작 주소</td><td>채널이 바뀔 때마다 탭 수 N을 더해 가요 (<code>kmem_base_addr</code>)</td></tr>
-      <tr><td>출력·지름길 주소</td><td>픽셀마다 Cout을 더하고, 채널이 끝나면 다음 채널 번호에서 다시 시작해요</td></tr>
-      <tr><td>패딩</td><td>주소는 0을 내고 <code>feed_pad</code>를 올려 core에 0을 넣어요</td></tr>
+      <tr><td>출력·단축 경로 주소</td><td>픽셀마다 Cout을 더하고, 채널이 끝나면 다음 채널 번호에서 다시 시작해요</td></tr>
+      <tr><td>패딩</td><td>주소는 0을 내고 <code>feed_pad</code>를 올려 코어에 0을 넣어요</td></tr>
     </table>
     <p class="note">루프는 채널이 바깥이지만 메모리에 놓인 순서는 HWC 그대로예요. 채널을 바깥에 둔 이유는 GAP가 잇달아 들어온 값들을 평균하기 때문이에요. 이 식으로 30개 명령을 다시 계산한 로짓 10개가 RTL 로그의 값(−4206 … 1232)과 전부 같았어요.</p>
   </div>
 </section>
 
-<section id="fsm">
-  <div class="eyebrow">09</div><h2>controller 상태</h2>
-  <p class="lead">controller는 상태 8개를 오가요. 여기서는 <b>어떤 신호가 어떤 값일 때</b> 다음 상태로 가는지를 <code>rtl/compute/controller.sv</code>에 있는 이름 그대로 적었어요. 11/17에는 조건이 설계안이었고, 지금은 RTL이에요.</p>
+<section id="fsm"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">09</div><h2>컨트롤러 상태 기계(FSM)</h2>
+  <p class="lead">컨트롤러는 8개 상태로 구성된 유한 상태 기계(FSM)예요. 아래에서 <b>명령별 상태 전이 조건</b>과 그때 갱신하는 레지스터를 볼 수 있어요. 상태·신호 이름은 <code>rtl/compute/controller.sv</code>와 같아요. CMD 레지스터를 읽을 때 보이는 응답 코드는 내부 상태 비트와 달라요.</p>
   <div class="card">
-    <h3>명령 종류별로 지나는 길 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>명령별 FSM 전이 경로 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="row" id="fops" style="gap:6px" role="group" aria-label="명령 종류"></div>
     <div class="scroll" style="margin-top:10px"><svg id="fsvg" viewBox="0 0 1020 400" style="width:100%;min-width:860px" role="img" aria-label="controller 상태 전이도와 전이 조건"></svg></div>
     <h3 style="margin-top:14px" id="fstitle"></h3>
     <div class="scroll"><table id="fsteps" style="min-width:760px"></table></div>
-    <p class="note">점선 = 오류 길. 화살표는 순서이지 한 클럭이라는 뜻이 아니에요. 「이 명령에서」 칸의 숫자는 명령 표에서 계산한 값이에요. 상태는 one-hot 8비트라서 파형의 <code>state_now[7:0]</code>에서 비트 하나로 보여요. 기본 입력으로 30개 명령이 모두 DONE으로 끝났어요. 「걸린 클럭」은 AXI UVM 시험의 값이에요.</p>
+    <p class="note">점선은 오류 상태로 가는 전이예요. 화살표는 순서이지 한 클럭이라는 뜻이 아니에요. 「이 명령에서」 칸의 숫자는 명령 표에서 계산한 값이에요. 상태는 one-hot 8비트라서 파형의 <code>state_now[7:0]</code>에서 비트 하나로 보여요. 기본 입력으로 30개 명령이 모두 DONE으로 끝났어요. 「걸린 클럭」은 AXI UVM 시험의 값이에요.</p>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>전이표 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>상태 전이 조건 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="scroll"><table style="min-width:860px">
       <tr><th>지금</th><th>다음</th><th>조건</th><th>넘어가는 순간 하는 일</th></tr>
       <tr><td class="mono">IDLE</td><td class="mono">DECODE</td><td class="mono">~cfg_enable_past &amp; cfg_enable</td><td>cfg를 <code>cfg_update</code>에 잡아 둠. 응답을 0으로 지움</td></tr>
@@ -760,18 +764,18 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <tr><td class="mono">ERROR</td><td class="mono">IDLE</td><td class="mono">조건 없음, 다음 클럭</td><td>오류 응답은 그대로 남음</td></tr>
     </table></div>
     <dl class="kv" style="margin-top:12px">
-      <dt>cfg_enable</dt><dd style="font-family:var(--sans)">AXI-Lite로 명령을 쓴 다음 클럭에 1클럭 동안 1. <code>axi_lite_reg.v</code>의 <code>cfg_write</code>예요. controller는 IDLE에서만 상승 에지를 받아요</dd>
+      <dt>cfg_enable</dt><dd style="font-family:var(--sans)">AXI-Lite로 명령을 쓴 다음 클럭에 1클럭 동안 1. <code>axi_lite_reg.v</code>의 <code>cfg_write</code>예요. 컨트롤러는 IDLE에서만 상승 에지를 받아요</dd>
       <dt>command_matches</dt><dd style="font-family:var(--sans)">행의 명령값이 0이 아니고, 온 명령의 하위 28비트와 같음</dd>
       <dt>hs_f · hs_k · hs_b</dt><dd style="font-family:var(--sans)">그 스트림의 <code>valid &amp; ready</code>. 워드 하나가 실제로 넘어온 클럭</dd>
       <dt>kernel_done · bias_done</dt><dd style="font-family:var(--sans)">마지막 워드를 제자리에서 받으면 1로 세워 두는 표시. DECODE에서 0</dd>
-      <dt>slot_ends_output</dt><dd style="font-family:var(--sans)">보통 명령은 마지막 탭, residual 명령은 그 뒤의 지름길 칸</dd>
+      <dt>slot_ends_output</dt><dd style="font-family:var(--sans)">보통 명령은 마지막 탭, residual 명령은 그 뒤의 단축 경로 칸</dd>
       <dt>result_count</dt><dd style="font-family:var(--sans)">GAP 명령은 Cout, 나머지는 Ho·Wo·Cout</dd>
-      <dt>cfg 비트</dt><dd style="font-family:var(--sans)">[0] 입력 · [1] 출력 · [6:2] core 켜기 {mac, residual, relu, pooling, GAP} · [7] 지름길(결과를 RB에)</dd>
+      <dt>cfg 비트</dt><dd style="font-family:var(--sans)">[0] 입력 · [1] 출력 · [6:2] core 켜기 {mac, residual, relu, pooling, GAP} · [7] 단축 경로(결과를 RB에)</dd>
     </dl>
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>DECODE에서 잡아 두는 값 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>DECODE에서 저장하는 설정값 <span class="st ok">RTL·로그에서 확인</span></h3>
       <table>
         <tr><th>이름</th><th>식</th><th class="r">가장 큰 값</th></tr>
         <tr><td class="mono">size_kernel</td><td>행의 K</td><td class="r num">3</td></tr>
@@ -787,19 +791,19 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <p class="note">이 값들은 행마다 상수라서 합성할 때 계산돼요. 실행 중에 크기끼리 곱하는 곱셈기는 없어요. 11/17의 <code>run_len</code>은 만들지 않았고, 루프 카운터가 전부 끝 값인 클럭을 마지막 칸으로 봐요.</p>
     </div>
     <div class="card">
-      <h3>상태마다 내는 신호 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>상태별 제어 신호와 응답 코드 <span class="st ok">RTL·로그에서 확인</span></h3>
       <div class="scroll"><table style="min-width:540px">
         <tr><th>상태</th><th>tready</th><th>버퍼 쓰기</th><th>in_enable</th><th>응답 [31:28]</th></tr>
         <tr><td class="mono">IDLE</td><td>전부 0</td><td>없음</td><td class="num">0</td><td>직전 값 유지</td></tr>
         <tr><td class="mono">DECODE</td><td>전부 0</td><td>없음</td><td class="num">0</td><td class="mono">0 → 2 · 4 · 8</td></tr>
         <tr><td class="mono">IN_FEATURE</td><td>feature만 1</td><td>FB0 ← hs_f</td><td class="num">0</td><td class="mono">2</td></tr>
         <tr><td class="mono">IN_PARAM</td><td>kernel = ~kernel_done<br>bias = ~bias_done</td><td>KB ← hs_k<br>BB ← hs_b</td><td class="num">0</td><td class="mono">2</td></tr>
-        <tr><td class="mono">RUN</td><td>전부 0</td><td>FB[~cur] 또는 RB ← out_enable</td><td>칸을 낸 뒤 3클럭째에 1</td><td class="mono">4</td></tr>
-        <tr><td class="mono">DRAIN</td><td>전부 0</td><td>RUN과 같음</td><td>남은 칸만 흘러나옴</td><td class="mono">4</td></tr>
+        <tr><td class="mono">RUN</td><td>전부 0</td><td>FB[~cur] 또는 RB ← out_enable</td><td>칸을 낸 뒤 3클럭째에 1</td><td class="mono">진입 4, 다음 RUN 에지부터 0</td></tr>
+        <tr><td class="mono">DRAIN</td><td>전부 0</td><td>RUN과 같음</td><td>남은 칸만 흘러나옴</td><td class="mono">0 (종료 전)</td></tr>
         <tr><td class="mono">OUTPUT</td><td>전부 0</td><td>없음. FB[~cur]를 읽어 결과 스트림으로</td><td class="num">0</td><td class="mono">6</td></tr>
         <tr><td class="mono">ERROR</td><td>전부 0</td><td>없음</td><td class="num">0</td><td class="mono">8 또는 A</td></tr>
       </table></div>
-      <p class="note">DRAIN 동안에도 응답은 RUN(4)으로 남아요. 폴링 간격에 따라 중간 값은 안 읽힐 수 있어요. 경로별로 읽히는 순서는 「타이밍과 시간」 장에 있어요.</p>
+      <p class="note">RUN 진입 때의 4는 다음 RUN 에지에 0이 돼요. DRAIN에서는 완료 조건 전까지 0이에요. 폴링 간격에 따라 중간 값은 안 읽힐 수 있어요. 경로별로 읽히는 순서는 「파이프라인 지연과 추론 시간」 장에 있어요.</p>
     </div>
   </div>
   <div class="grid g2" style="margin-top:14px">
@@ -821,8 +825,8 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
     <div class="card">
       <h3>11/17에 적어 둔 주의점은 이렇게 됐어요</h3>
       <ul style="margin:0;padding-left:20px;font-size:14.5px">
-        <li><b>명령 받음은 펄스로.</b> 레지스터가 쓰기 다음 클럭에 1클럭 펄스를 내고, controller가 그 상승 에지를 봐요. 같은 값의 명령이 다시 와도 놓치지 않아요.</li>
-        <li><b>DONE은 다음 명령을 받는 순간 지워요.</b> controller가 IDLE에서 새 명령을 받으면 응답을 지워요. AXI 읽기도 명령 전달 클럭의 직전 DONE을 0으로 돌려줘요.</li>
+        <li><b>명령 받음은 펄스로.</b> 레지스터가 쓰기 다음 클럭에 1클럭 펄스를 내고, 컨트롤러가 그 상승 에지를 봐요. 같은 값의 명령이 다시 와도 놓치지 않아요.</li>
+        <li><b>DONE은 다음 명령을 받는 순간 지워요.</b> 컨트롤러가 IDLE에서 새 명령을 받으면 응답을 지워요. AXI 읽기도 명령 전달 클럭의 직전 DONE을 0으로 돌려줘요.</li>
         <li><b>IN_PARAM은 두 스트림이 따로 끝나요.</b> 먼저 끝난 쪽은 tready를 내리고 표시만 남겨요. 보드에서는 송신 채널이 하나라 kernel 다음에 bias가 와요.</li>
         <li><b>RUN의 끝은 넣는 쪽, DRAIN의 끝은 받는 쪽 기준이에요.</b> 첫 <code>out_enable</code>은 아직 넣는 도중에 나와서 RUN을 끝내지 않아요.</li>
         <li><b>cur는 DRAIN → IDLE에서만 뒤집어요.</b> FC_OUT은 OUTPUT으로 가기 때문에 뒤집지 않고, 방금 쓴 쪽을 읽어 보내요.</li>
@@ -836,56 +840,73 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
 </section>
 
-<section id="timing">
-  <div class="eyebrow">10</div><h2>타이밍과 시간</h2>
-  <p class="lead">메모리(BRAM)는 주소를 주면 <b>다음 클럭</b>에 값이 나와요. controller는 주소를 세 단에 걸쳐 만들고, 그 뒤 BRAM 한 클럭을 지나 core에 넣어요. 마지막 탭을 내도 마지막 결과는 아직 없어서, RUN 다음에 DRAIN이 있어요.</p>
+<section id="timing"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">10</div><h2>파이프라인 지연과 추론 시간</h2>
+  <p class="lead">컨트롤러가 발행한 주소는 3단 주소 파이프라인을 거쳐 블록 RAM(BRAM)에 도달하고, 읽은 값은 다음 클럭에 코어로 들어가요. 마지막 입력을 보낸 뒤에도 연산 결과가 남아 있어 <b>RUN에서 DRAIN으로 전이해 마지막 쓰기를 기다려요.</b> 아래 표는 이 지연과 명령 전체에 걸린 클럭 수를 구분해요.</p><style>
+.term-wave{margin:0 0 18px;padding:clamp(12px,2vw,22px);border:1px solid var(--line,GrayText);border-radius:8px;color:var(--ink,CanvasText);background:var(--surface,Canvas);box-sizing:border-box;min-width:0;max-width:100%;font:inherit}
+.term-wave figcaption{font-size:18px;font-weight:700;line-height:1.4;margin:0 0 12px}.term-wave .tw-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px 28px;align-items:center;max-width:1000px}.term-wave svg{width:100%;height:auto;min-width:0;max-width:540px;display:block}.term-wave svg text{font:600 13px var(--mono,monospace);fill:currentColor}.term-wave .tw-guide{stroke:currentColor;stroke-opacity:.4;stroke-dasharray:2 4;fill:none}.term-wave .tw-trace{fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}.term-wave .tw-stall{fill:currentColor;opacity:.065}.term-wave .tw-data{fill:var(--surface,Canvas);stroke:currentColor;stroke-width:1.6}.term-wave dl{margin:0;line-height:1.55;font-size:15px}.term-wave dt{font-weight:700}.term-wave dd{margin:2px 0 10px}.term-wave dd:last-child{margin-bottom:0}
+</style>
+<figure class="term-wave" lang="ko">
+<figcaption>AXI4-Stream: 네 번의 상승 에지에서 두 번 전송</figcaption>
+<div class="tw-layout"><svg viewBox="0 0 296 171" role="img" aria-label="AXI4-Stream 예시 파형. E1에서 A 전송. E2와 E3에서는 VALID가 1이고 READY가 0이라 B와 TLAST 1을 유지한다. E4에서 B와 TLAST가 함께 수락된다.">
+<title>상승 에지에서 읽는 AXI4-Stream 파형</title>
+<rect class="tw-stall" x="127" y="20" width="108" height="146" rx="4"/>
+<g class="tw-guide"><path d="M92 19V166 M148 19V166 M204 19V166 M260 19V166"/></g>
+<g text-anchor="middle"><text x="92" y="14">E1</text><text x="148" y="14">E2</text><text x="204" y="14">E3</text><text x="260" y="14">E4</text></g>
+<g><text x="1" y="43">CLK</text><text x="1" y="73">VALID</text><text x="1" y="102">READY</text><text x="1" y="132">TDATA</text><text x="1" y="159">TLAST</text></g>
+<g class="tw-trace"><path d="M62 48H92V32H120V48H148V32H176V48H204V32H232V48H260V32H288V48H293"/><path d="M62 64H280V80H293"/><path d="M62 93H112V109H238V93H293"/><path d="M62 161H112V145H280V161H293"/></g>
+<path class="tw-data" d="M62 118H108L112 126L108 134H62ZM112 126L116 118H276L280 126L276 134H116Z"/><path class="tw-guide" d="M280 126H293"/>
+<g text-anchor="middle"><text x="86" y="131">A</text><text x="183" y="131">B</text></g></svg>
+<dl><dt>E1 · 첫 beat</dt><dd>점선은 CLK의 상승 에지예요. E1에서 VALID와 READY가 모두 1이라 A가 전송돼요.</dd><dt>E2, E3 · 대기(stall)</dt><dd>READY가 0이라 전송은 없어요. 송신 쪽은 VALID=1, TDATA=B, TLAST=1을 그대로 유지해요.</dd><dt>E4 · 마지막 beat</dt><dd>READY가 다시 1이에요. 이 에지에서 B가 수락되고, 함께 수락된 TLAST가 패킷의 끝을 표시해요.</dd></dl>
+</div></figure>
+
   <div class="card">
-    <h3>마지막 탭 하나를 따라가기 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>마지막 탭 발행부터 버퍼 쓰기까지 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="scroll"><svg id="stage" viewBox="0 0 900 230" style="width:100%;min-width:820px" role="img" aria-label="마지막 탭이 발행된 뒤 결과가 쓰이기까지의 클럭 에지"></svg></div>
-    <p class="note">명령 1(일반 합성곱)의 마지막 출력점, 마지막 탭이에요. E0에 칸을 내면 FSM은 바로 DRAIN으로 가요. 그 탭의 결과는 E36에 FB에 쓰이고, E37에 DRAIN이 개수를 확인해 DONE을 남겨요. 탭들은 같은 파이프에서 겹쳐 흐르니까 37클럭이 명령 전체의 지연은 아니에요. residual 명령은 탭 뒤에 지름길 칸이 하나 더 있고, GAP를 켠 명령은 채널 하나가 끝나야 결과가 나와요. 11/17의 「마지막 곱셈 뒤 10클럭」은 기준 RTL에서 센 값이었고, 호섭 MAC과 100 MHz용 파이프라인이 들어간 지금 RTL에서는 이 그림이 맞아요.</p>
+    <p class="note">명령 1(일반 합성곱)의 마지막 출력점, 마지막 탭이에요. E0에 칸을 내면 FSM은 바로 DRAIN으로 가요. 그 탭의 결과는 E36에 FB에 쓰이고, E37에 DRAIN이 개수를 확인해 DONE을 남겨요. 탭들은 같은 파이프에서 겹쳐 흐르니까 37클럭이 명령 전체의 지연은 아니에요. residual 명령은 탭 뒤에 단축 경로 칸이 하나 더 있고, GAP를 켠 명령은 채널 하나가 끝나야 결과가 나와요. 11/17의 「마지막 곱셈 뒤 10클럭」은 기준 RTL에서 센 값이었고, 호섭 MAC과 100 MHz용 파이프라인이 들어간 지금 RTL에서는 이 그림이 맞아요.</p>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>명령별 걸린 클럭 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>명령별 실행 클럭 수 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="scroll"><svg id="clk" viewBox="0 0 900 210" style="width:100%;min-width:760px" role="img" aria-label="명령 30개의 클럭 수 막대 그래프"></svg></div>
     <p class="note" id="clktxt"></p>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>시험마다 클럭이 다른 이유 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>테스트벤치별 클럭 수와 측정 범위 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="scroll"><table style="min-width:720px">
       <tr><th>시험</th><th class="r">Toy</th><th class="r">ResNet-20</th><th>무엇이 들어 있나</th></tr>
-      <tr><td>코어 직접 (tb_core)</td><td class="r num">4,464</td><td class="r num">40,900,102</td><td>AXI와 controller 없이 core만. 층 설정, 입력 대기, 파이프 비우기 포함. 입력 사이 빈 클럭 0</td></tr>
+      <tr><td>코어 직접 (tb_core)</td><td class="r num">4,464</td><td class="r num">40,900,102</td><td>AXI와 controller 없이 코어만. 층 설정, 입력 대기, 파이프 비우기 포함. 입력 사이 빈 클럭 0</td></tr>
       <tr><td>R6 방식 직접 리플레이</td><td class="r num">4,965</td><td class="r num">41,248,174</td><td>가속기에 명령과 스트림 세 개를 직접. 명령을 쓰기 직전부터 DONE을 읽을 때까지. R6와 같은 값</td></tr>
-      <tr><td>AXI UVM (팀 브랜치 TB)</td><td class="r num">5,246</td><td class="r num">41,389,432</td><td>UVM의 전송, 상태 확인, 채점까지. 리셋과 TLAST 뒤 8클럭 검사 제외</td></tr>
+      <tr><td>AXI UVM (팀 브랜치 TB)</td><td class="r num">5,246</td><td class="r num">41,389,432</td><td>UVM의 전송, 상태 확인, 출력 대조까지. 리셋과 TLAST 뒤 8클럭 검사 제외</td></tr>
       <tr><td>펌웨어 순서 재생 (R6 기록)</td><td class="r num">5,021</td><td class="r num">41,249,191</td><td>fabric에 스트림 하나로, ROUTE를 바꿔 가며. R7에서는 다시 돌리지 않았어요</td></tr>
     </table></div>
     <p class="note">전송 간격, 출력 쪽 대기, 상태를 읽는 간격이 시험마다 달라서 클럭이 달라요. RTL의 속도가 달라진 것이 아니에요. 어느 것도 보드 실측이 아니에요.</p>
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>속도는 무엇에 묶여 있나 <span class="st plan">환산·추정</span></h3>
+      <h3>단일 MAC의 처리량 상한 <span class="st plan">환산·추정</span></h3>
       <dl class="kv" id="spd"></dl>
       <p class="note">곱-누산 한 쌍을 1 MAC으로 셌어요(패딩 탭 포함). 곱셈기 하나를 한 클럭도 쉬지 않고 써도 100 MHz에서는 위의 상한을 넘지 못해요. DMA만 바꿔서는 이 차이를 메우지 못해요.</p>
     </div>
     <div class="card">
-      <h3>PS가 읽게 되는 응답 순서 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>연속 에지에서 보이는 응답 순서 <span class="st ok">RTL·로그에서 확인</span></h3>
       <table>
         <tr><th>경로</th><th>응답 순서</th><th>DONE이 되는 때</th></tr>
         <tr><td>INPUT · 1개</td><td class="mono">0 → 2 → 1</td><td>마지막 feature 워드에서 valid · ready · tlast가 모두 1</td></tr>
-        <tr><td>SKIP 복사 · 7개</td><td class="mono">0 → 4 → 1</td><td>RB에 마지막 워드를 쓴 뒤</td></tr>
-        <tr><td>가중치가 있는 연산 · 21개</td><td class="mono">0 → 2 → 4 → 1</td><td>버퍼에 마지막 결과를 쓴 뒤. SKIP_CONV도 이 길</td></tr>
-        <tr><td>FC_OUT · 1개</td><td class="mono">0 → 2 → 4 → 6 → 1</td><td>마지막 로짓에서 valid · ready · tlast가 모두 1</td></tr>
+        <tr><td>SKIP 복사 · 7개</td><td class="mono">0 → 4 → 0 → 1</td><td>RB에 마지막 워드를 쓴 뒤</td></tr>
+        <tr><td>가중치가 있는 연산 · 21개</td><td class="mono">0 → 2 → 4 → 0 → 1</td><td>버퍼에 마지막 결과를 쓴 뒤. SKIP_CONV도 이 길</td></tr>
+        <tr><td>FC_OUT · 1개</td><td class="mono">0 → 2 → 4 → 0 → 6 → 1</td><td>마지막 로짓에서 valid · ready · tlast가 모두 1</td></tr>
       </table>
       <p class="note">스트림은 <code>TVALID</code>와 <code>TREADY</code>가 같이 1인 상승 에지에 한 워드가 넘어가요. ready가 내려가면 보내는 쪽이 데이터와 valid를 그대로 잡고 있어요. 레지스터의 DONE, DMA의 전송 완료, 펌웨어의 PASS는 서로 다른 판정이에요.</p>
     </div>
   </div>
 </section>
 
-<section id="modules">
-  <div class="eyebrow">11</div><h2>모듈 관계와 명세</h2>
-  <p class="lead">어느 모듈이 어느 모듈을 안에 세우는지, 그 사이에 어떤 신호가 오가는지 정리했어요. 파란 모듈 이름을 누르면 오른쪽에 포트가 나와요. 포트 이름과 비트 폭은 <code>rtl/compute</code>와 <code>rtl/core</code>의 파일 그대로이고, 이 계층 그림의 자원은 비교용으로 남긴 R6 보드 설계의 배선 뒤 값이에요. PS7 · DMA · SmartConnect의 핀 단위 연결표는 R6 폴더의 결과 문서에 있어요.</p>
+<section id="modules"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">11</div><h2>RTL 모듈 계층과 포트 명세</h2>
+  <p class="lead">상위 모듈 안에 어떤 하위 모듈 인스턴스가 있고, 어느 포트로 연결되는지 정리했어요. 모듈 이름을 누르면 <code>rtl/compute</code>와 <code>rtl/core</code>에 선언된 포트 이름과 비트 폭이 나와요. 계층별 자원 수는 R6 보드 설계의 배선 후 값이에요. PS7·DMA·SmartConnect의 핀 연결은 R6 결과 문서에 있어요.</p>
   <div class="grid g2">
-    <div class="card" style="align-self:start"><h3>누가 누구를 세우나 <span class="st ok">RTL·로그에서 확인</span></h3><div id="hier"></div>
-      <p class="note">모듈 이름 · 인스턴스 이름 · 파일 · 배선 뒤 자원 순서예요. 자원은 R6 보드 설계에서 그 인스턴스와 아래 계층을 합친 값이에요. 같은 <code>buffer</code>를 깊이만 바꿔 다섯 번 세워요. MAC 아래 세 파일(<code>_lhs</code>)은 호섭 MAC 원본 그대로예요.</p></div>
+    <div class="card" style="align-self:start"><h3>모듈 인스턴스 계층 <span class="st ok">RTL·로그에서 확인</span></h3><div id="hier"></div>
+      <p class="note">모듈 이름 · 인스턴스 이름 · 파일 · 배선 후 자원 순서예요. 자원은 R6 보드 설계에서 그 인스턴스와 아래 계층을 합친 값이에요. <code>buffer</code> 모듈은 깊이가 다른 인스턴스 다섯 개로 구현해요. MAC 아래 세 파일(<code>_lhs</code>)은 호섭 MAC 원본 그대로예요.</p></div>
     <div class="card"><h3 id="mname"></h3><p class="note" id="mdesc" style="margin:0 0 8px"></p><div class="scroll"><table id="mports"></table></div></div>
   </div>
   <div class="card" style="margin-top:14px">
@@ -894,7 +915,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
     <p class="note">11/17에는 제어 신호만 이어져 있고 데이터와 주소가 비어 있었어요. 지금은 전부 이어져 있어요. 04장 그림에서 「검증 범위」를 누르면 어디까지 확인했는지가 선으로 보여요.</p>
   </div>
   <div class="card" style="margin-top:14px">
-    <h3>11/17 코드와 달라진 점 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>11/17 자료와 현재 RTL의 차이 <span class="st ok">RTL·로그에서 확인</span></h3>
     <table>
       <tr><th>파일</th><th>11/17</th><th>지금 (R7)</th></tr>
       <tr><td class="mono">controller.sv</td><td>상태 이름과 틀만, 주소 포트 없음</td><td>카운터, 주소 3단, cur, <code>feed_pad</code> · <code>feed_skip</code>, 30행 명령 표까지 들어 있어요</td></tr>
@@ -905,13 +926,13 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <tr><td class="mono">core.sv</td><td>포트만 있고 내용 없음</td><td>호섭 MAC 어댑터(<code>mac_accumulate</code>)와 residual · ReLU · pooling · GAP를 줄로 이었어요</td></tr>
       <tr><td class="mono">보드 폴더</td><td>보드 파일과 핀 제약만 있음</td><td><code>fpga/zedboard</code>에 프로젝트 스크립트와 <code>fabric.v</code> 래퍼, 배선 결과는 <code>_gen</code>, 배포용 bit · XSA · BOOT.BIN은 <code>hw/prebuilt</code>에서 봐요</td></tr>
     </table>
-    <p class="note">11/17 열은 팀 저장소의 <code>feat/memory-jinhyeok-1.0.0</code> 작업본 기준이었어요. 지금 열은 R7 폴더(<code>SingleMAC-R7-hoseop-acc48</code>) 기준이에요. 폴더 구조는 팀 브랜치 1.0.0에 맞췄지만, controller와 core는 그 브랜치의 참조 설계가 아니라 R6에서 이어 온 R7 설계예요. 팀 저장소에 반영됐다는 뜻도 아니에요.</p>
+    <p class="note">11/17 열은 팀 저장소의 <code>feat/memory-jinhyeok-1.0.0</code> 작업본 기준이었어요. 지금 열은 R7 폴더(<code>SingleMAC-R7-hoseop-acc48</code>) 기준이에요. 폴더 구조는 팀 브랜치 1.0.0에 맞췄지만, 컨트롤러와 코어는 그 브랜치의 참조 설계가 아니라 R6에서 이어 온 R7 설계예요. 팀 저장소에 반영됐다는 뜻도 아니에요.</p>
   </div>
 </section>
 
-<section id="ports">
-  <div class="eyebrow">12</div><h2>포트 입출력 지도</h2>
-  <p class="lead">모듈마다 왼쪽에 받는 포트, 오른쪽에 내보내는 포트를 줄 세우고 <b>지금 코드에 있는 선</b>을 이었어요. 바깥에서 안쪽으로 세 장이에요. 선이나 포트 이름을 누르면 어디서 어디로 가는지 나와요.</p>
+<section id="ports"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">12</div><h2>모듈 간 포트 연결</h2>
+  <p class="lead">세 도면은 AXI 래퍼, 가속기 상위 모듈, 연산 코어 순서예요. 각 인스턴스의 왼쪽은 입력 포트, 오른쪽은 출력 포트예요. <b>신호선이나 포트 이름</b>을 누르면 RTL에서 연결한 출발점과 도착점을 확인할 수 있어요.</p>
   <div class="pmleg"><span><i></i>코드에 이어짐</span><span><i class="bus"></i>여러 비트</span><span><i class="plan"></i>여러 선을 한 줄로 묶어 그림</span><span><i class="x"></i>포트는 있는데 바깥에서 안 씀</span></div>
   <div class="card" style="margin-top:14px">
     <h3>① axi_bottleneck: 바깥 포트와 안쪽 이름 <span class="st ok">RTL·로그에서 확인</span></h3>
@@ -936,15 +957,15 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
     <h3>③ core 안쪽: 단계 다섯 개 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="scroll"><svg id="pmC" class="pm" viewBox="0 0 1290 330" style="width:100%;min-width:1120px" role="img" aria-label="core 안에서 MAC, residual, ReLU, pooling, GAP 다섯 단계의 포트가 줄지어 이어진 그림"></svg></div>
     <p class="note" id="pmC-info" aria-live="polite">선이나 포트 이름을 누르면 어디서 어디로 가는지 나와요.</p>
-    <p class="note">이 그림은 <code>rtl/core/core.sv</code> 기준이에요. <code>u_mac</code>은 호섭 MAC을 감싼 어댑터 <code>mac_accumulate</code>이고 소수 10비트로 세워져 있어요. <code>u_gap</code>의 모듈 이름은 <code>general_average_pooling</code>이에요. 지름길 값은 따로 포트가 없고 <code>in_data</code>로 한 번 더 들어와 7단 지연을 거쳐 residual에서 만나요.</p>
+    <p class="note">이 그림은 <code>rtl/core/core.sv</code> 기준이에요. <code>u_mac</code>은 호섭 MAC을 감싼 어댑터 <code>mac_accumulate</code>이고 소수 10비트로 세워져 있어요. <code>u_gap</code>의 모듈 이름은 <code>general_average_pooling</code>이에요. 단축 경로 값은 따로 포트가 없고 <code>in_data</code>로 한 번 더 들어와 7단 지연을 거쳐 residual에서 만나요.</p>
   </div>
 </section>
 
-<section id="files">
-  <div class="eyebrow">13</div><h2>파일 지도</h2>
-  <p class="lead">R7 폴더는 팀 브랜치 1.0.0과 같은 자리(<code>rtl/compute</code> · <code>rtl/core</code> · <code>tb</code> · <code>scripts</code> · <code>fpga/zedboard</code> · <code>hw</code>)에 파일을 둬요. 먼저 <b>재료와 쓰는 곳</b>을 표로 보고, 아래 지도에서 파일 하나하나의 관계를 눌러서 봐요. 관계는 인스턴스 선언, <code>rtl/profile.f</code>, 실행 스크립트의 경로에서 읽었어요.</p>
+<section id="files"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">13</div><h2>소스 파일과 빌드 경로</h2>
+  <p class="lead">R7은 팀 브랜치 1.0.0과 같은 디렉터리 구조를 써요. <code>rtl/compute</code>·<code>rtl/core</code>에는 설계 소스, <code>tb</code>에는 테스트벤치가 있어요. 합성 파일 목록(<code>rtl/profile.f</code>), 인스턴스 선언, <code>scripts</code>·<code>fpga/zedboard</code>·<code>hw</code>의 실행 경로를 따라 각 파일이 어디에 쓰이는지 정리했어요.</p>
   <div class="card">
-    <h3>재료와 쓰는 곳 <span class="st ok">RTL·로그에서 확인</span></h3>
+    <h3>소스·검증 자료별 사용처 <span class="st ok">RTL·로그에서 확인</span></h3>
     <div class="pipe tight" style="margin-bottom:12px">
       <div class="bx flow"><b>rtl/profile.f</b><small>합성 RTL 15개 목록</small></div><div class="arr">→</div>
       <div class="bx acc"><b>tb_core</b><small>Verilator · 코어 직접</small></div><div class="arr">→</div>
@@ -961,7 +982,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <tr><th>하고 싶은 일</th><th>R7 폴더 기준 명령</th><th>보게 되는 것</th></tr>
       <tr><td>Toy를 AXI로</td><td class="mono">scripts\behav_sim.bat tb_axi_bottleneck_toy</td><td>명령 5개, 로짓 3개. 처음에는 이것부터 돌려요</td></tr>
       <tr><td>ResNet-20 전체를 AXI로</td><td class="mono">scripts\behav_sim.bat tb_axi_bottleneck</td><td>명령 30개, 명령별 클럭, 로짓 10개와 SNR</td></tr>
-      <tr><td>코어만 직접</td><td class="mono">scripts\behav_sim.bat tb_core</td><td>AXI와 controller를 건너뛰고 <code>core</code>를 직접 구동. 층별 출력 수와 클럭</td></tr>
+      <tr><td>코어만 직접</td><td class="mono">scripts\behav_sim.bat tb_core</td><td>AXI와 컨트롤러를 건너뛰고 <code>core</code>를 직접 구동. 층별 출력 수와 클럭</td></tr>
       <tr><td>48비트 경계만</td><td class="mono">scripts\run-acc48.ps1</td><td>MAC 경계 9개와 65,535탭 창</td></tr>
       <tr><td>Vivado 프로젝트 만들기</td><td class="mono">pwsh -File fpga/zedboard/project.ps1 ooc<br>pwsh -File fpga/zedboard/project.ps1 ps<br>pwsh -File fpga/zedboard/project.ps1 check</td><td><code>_gen/ooc/ooc.xpr</code>(가속기만)와 <code>_gen/ps/ps.xpr</code>(PS + DMA). <code>-Build</code>를 붙이면 배선까지 해요</td></tr>
       <tr><td>펌웨어와 부팅 이미지 확인</td><td class="mono">pwsh -File hw/build.ps1</td><td>C 호스트 시험, ARM 빌드, Bootgen, 파티션 검사. 새 이미지는 <code>hw/build/boot-*</code>에 생겨요</td></tr>
@@ -983,9 +1004,9 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
 </section>
 
-<section id="verify">
-  <div class="eyebrow">14</div><h2>검증 결과</h2>
-  <p class="lead">정답은 단계별로 만들어요. 원래 모델(float) → 가중치만 정수 → 계산까지 정수 → RTL → 보드. 위 단계와 아래 단계의 결과가 같으면 그 단계는 통과예요. R7은 팀 브랜치의 테스트벤치로 <b>코어 직접 구동과 AXI 전체</b>를 통과했고, 보드는 아직이에요.</p>
+<section id="verify"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">14</div><h2>RTL 검증 결과</h2>
+  <p class="lead">R7은 코어 단독 시험과 AXI 통합 시험에서 Toy와 ResNet-20의 <b>출력 정수 워드가 기준값과 모두 일치</b>했어요. 부동소수점 모델과는 같은 비트열을 기대하지 않고 신호 대 잡음비(SNR)로 양자화 오차를 평가해요. 실물 보드에서의 부팅과 추론은 아직 검증하지 않았어요.</p><figure class="fg7" id="reference-split"><div class="rub">검증 결과 읽기 · ResNet-20 기본 입력 1장</div><h3>같은 로짓을 두 기준에 대조하는 이유</h3><div class="forktop"><b>RTL 출력</b> · Q5.10 부호 있는 16비트 워드 10개</div><div class="branches"><div class="branch"><small>① 정수 코드 그대로 ↔ R6 기준 워드</small><strong>10 / 10 일치</strong>비트 단위 일치(bit-exact match): 같은 인덱스의 정수 코드가 전부 같아야 통과합니다.</div><div class="branch"><small>② 실수로 환산 ↔ FP32 기준 로짓</small><strong>54.12 dB</strong>신호 대 잡음비(SNR): 각 워드를 1,024로 나눈 뒤, 기준 로짓의 에너지를 오차 에너지와 비교합니다.</div></div><p class="explain"><b>10/10은 사진 열 장을 맞혔다는 뜻이 아닙니다.</b> 사진 한 장에서 나온 클래스 점수 열 개가 정수 기준과 일치한 것입니다. 분류 정확도는 정답 라벨이 있는 이미지 집합으로 따로 측정합니다.</p></figure>
   <div class="card">
     <div class="pipe">
       <div class="bx ok"><b>원본 FP32</b><small>기준 로짓의 출처</small></div><div class="arr">→</div>
@@ -999,7 +1020,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>모델 일치 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>모델별 로짓 일치와 SNR <span class="st ok">RTL·로그에서 확인</span></h3>
       <table>
         <tr><th>시험</th><th>입력</th><th class="r">기준 워드 일치</th><th class="r">float 기준 SNR</th><th class="r">클럭</th></tr>
         <tr><td rowspan="2">코어 직접 (tb_core)</td><td>Toy</td><td class="r num">3 / 3</td><td class="r num">65.20 dB</td><td class="r num">4,464</td></tr>
@@ -1013,7 +1034,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <p class="note">세 시험은 서로 다른 테스트벤치로 같은 모델을 구동해요. 리뷰를 반영한 R7 RTL을 독립 재생기와 코어 직접 시험, AXI UVM으로 확인했어요. 클럭이 다른 것은 전송 간격, 출력 쪽 대기, 상태를 확인하는 방식이 달라서예요. Toy는 입력 사이에 빈 클럭 2개를 넣은 코어 시험(13,064클럭)에서도 3/3이었어요. 좌우반전은 최종 R7 RTL의 독립 리플레이에서도 10/10, 58.47 dB였어요. 팀 브랜치 UVM 수치에는 넣지 않았어요. Toy AXI UVM은 5,246클럭, 출력 대기 26클럭이에요. TB 주기 2 ns로는 10,492 ns, 100 MHz 환산으로는 0.05246 ms예요. ResNet-20 AXI UVM은 출력 대기 6클럭을 포함해 41,389,432클럭이에요. TB 주기 20 ns로는 827,788,640 ns, 100 MHz로는 413.89432 ms예요. 두 시험 모두 측정 뒤 READY 8클럭 동안 추가 워드는 0개였어요. 세 입력에서 맞았다는 것이 모든 입력에서 같다는 뜻은 아니에요.</p>
     </div>
     <div class="card">
-      <h3>따로 본 시험들 <span class="st ok">RTL·로그에서 확인</span></h3>
+      <h3>경계 조건과 실패 검출 시험 <span class="st ok">RTL·로그에서 확인</span></h3>
       <table>
         <tr><th>시험</th><th>결과</th></tr>
         <tr><td>MAC 경계값 9개</td><td>9/9. 34비트 사본은 두 값이 달라 같은 실행기에서 실패해요</td></tr>
@@ -1021,7 +1042,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
         <tr><td>오답 검출 · AXI</td><td>float 기준값 한 줄을 8.0으로 바꾸면 SNR 0.87 dB로 실패. 정수 기준값을 752에서 753으로 바꾸면 SNR은 통과해도 워드 비교에서 실패</td></tr>
         <tr><td>TLAST 뒤 추가 워드</td><td>Toy의 정상 로짓 뒤에 네 번째 워드 <code>0x4BAD</code>를 넣으면 SNR은 65.20 dB 그대로예요. READY를 8클럭 연 검사는 추가 전송을 잡아 실패시켰어요. 이 창이 끝난 뒤 처음 나타나는 워드까지 검사한 것은 아니에요.</td></tr>
         <tr><td>오답 검출 · 코어</td><td>Toy의 마지막 bias를 1 LSB 올리면 출력이 752에서 753으로 틀려요. SNR은 59.52 dB라 50 dB를 넘지만, 워드 비교가 잡아요</td></tr>
-        <tr><td>코어 산술 사전 시험</td><td>주소와 패딩, bias 한 번 읽기와 반올림, MAC 포화, 지름길 타이밍과 residual 포화</td></tr>
+        <tr><td>코어 산술 사전 시험</td><td>주소와 패딩, bias 한 번 읽기와 반올림, MAC 포화, 단축 경로 타이밍과 residual 포화</td></tr>
         <tr><td>fabric의 AXI 모서리</td><td>주소 해석, W가 AW보다 먼저 옴, 응답 지연, 명령 스트로브, ROUTE 잠금, TKEEP. XSim에서 통과</td></tr>
         <tr><td>AXI 상태·출력</td><td>XSim에서 쓰기 응답과 읽기 주소 수락을 겹쳤을 때 수정 전 <code>0x10C001C0</code>, 수정 뒤 <code>0x00C001C0</code>을 읽었어요. 결과 VALID가 멈춰 있는 동안 리셋하면 전송이 끊기고, 다시 시작한 Toy는 정확히 3워드 뒤에 DONE이 나와요. 근거: <code>docs/axi-review.txt</code></td></tr>
         <tr><td>펌웨어 입력 대조</td><td><code>hw/sw/pack.js</code>가 입력, 가중치, float 로짓, 명령 표의 TB·펌웨어 사본을 바이트 단위로 비교해요. replay의 정수 로짓도 TB 정수 기준과 맞아야 패킹해요. 한쪽 사본만 바꾼 시험 10건 모두 출력 파일을 쓰기 전에 멈췄어요.</td></tr>
@@ -1037,20 +1058,20 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <table>
         <tr><th>어디</th><th>맞춘 내용</th></tr>
         <tr><td>AXI 입력 순서</td><td>브랜치는 HWC 입력을 CHW로 바꿔 보내요. 이 가속기는 HWC 그대로 저장하니까 그 전처리를 뺐어요</td></tr>
-        <tr><td>지름길 값 넣는 법 (tb_core)</td><td>브랜치는 마지막 탭에 별도 포트로 줘요. 이 코어는 마지막 탭 <b>다음 유효 칸</b>의 <code>in_data</code>로 받아요. 드라이버와 대기 한도를 여기에 맞췄어요</td></tr>
+        <tr><td>단축 경로 값 넣는 법 (tb_core)</td><td>브랜치는 마지막 탭에 별도 포트로 줘요. 이 코어는 마지막 탭 <b>다음 유효 칸</b>의 <code>in_data</code>로 받아요. 드라이버와 대기 한도를 여기에 맞췄어요</td></tr>
         <tr><td>정수 워드 비교</td><td>SNR 50 dB 기준은 그대로 두고, 보관해 둔 정수 출력과 한 워드씩 비교하는 검사를 더했어요</td></tr>
         <tr><td>시험 대상</td><td><code>rtl/profile.f</code>의 15개만 올려요. 더미, C 계산 모델, 참조 RTL은 컴파일하지 않아요</td></tr>
       </table>
       <p class="note">입력 파일과 명령 순서는 팀 브랜치를 따르고, 마지막 TLAST 뒤의 추가 전송은 별도로 검사해요. AXI UVM의 클럭 주기는 Toy 2 ns, 전체 20 ns이고, 100 MHz 환산은 클럭 수 × 10 ns예요.</p>
     </div>
     <div class="card">
-      <h3>이 controller에서 돌지 않는 브랜치 시험 5개 <span class="st open">확인할 것</span></h3>
+      <h3>이 컨트롤러에서 돌지 않는 브랜치 시험 5개 <span class="st open">확인할 것</span></h3>
       <table>
         <tr><th>시험</th><th>멈추는 곳</th></tr>
         <tr><td class="mono">partial · conv3x3 · conv3x3stride</td><td>첫 INPUT 명령이 표의 0행과 달라요</td></tr>
         <tr><td class="mono">conv1x1 · stepbystep</td><td>Toy INPUT 뒤에 단독 합성곱과 출력을 보내서, 다음 명령이 표의 1행이 아니에요</td></tr>
       </table>
-      <p class="note">controller는 Toy와 ResNet-20의 정해진 명령 순서만 받아요(05장). 이 다섯 개를 통과시키려고 RTL이나 기준값을 바꾸지 않았어요. 원래 파일은 비교용으로 남겨 뒀고, 실행기는 컴파일 전에 이유를 알려 주고 멈춰요.</p>
+      <p class="note">컨트롤러는 Toy와 ResNet-20의 정해진 명령 순서만 받아요(05장). 이 다섯 개를 통과시키려고 RTL이나 기준값을 바꾸지 않았어요. 원래 파일은 비교용으로 남겨 뒀고, 실행기는 컴파일 전에 이유를 알려 주고 멈춰요.</p>
     </div>
   </div>
   <div class="card" style="margin-top:14px">
@@ -1062,7 +1083,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
   <div class="grid g2" style="margin-top:14px">
     <div class="card">
-      <h3>연산 블록 하나의 정밀도 <span class="st ok">RTL·로그에서 확인</span> <span class="st plan">R6에서 잰 값</span></h3>
+      <h3>연산 블록별 수치 정밀도 <span class="st ok">RTL·로그에서 확인</span> <span class="st plan">R6에서 잰 값</span></h3>
       <div class="scroll"><table style="min-width:520px">
         <tr><th>블록 · 조건</th><th class="r">출력 수</th><th class="r">실수 기준 SNR</th><th class="r">양자화된 입력 기준</th></tr>
         <tr><td>MAC 누산 · 9 / 64항</td><td class="r num">512 / 512</td><td class="r num">60.57 / 59.62 dB</td><td class="r">오차 없음</td></tr>
@@ -1091,9 +1112,9 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
 </section>
 
-<section id="ppa">
-  <div class="eyebrow">15</div><h2>배선과 PPA</h2>
-  <p class="lead">가속기만 따로 배선한 OOC와 PS · DMA를 붙인 ZedBoard 설계는 대상이 달라요. R6 비교표에는 당시 보고서의 값을 그대로 뒀어요. 배선 여유와 전력 추정치는 보드에서 잰 속도나 전력이 아니에요.</p>
+<section id="ppa"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">15</div><h2>배치·배선과 PPA</h2>
+  <p class="lead">전력·성능·면적(PPA)을 볼 때는 가속기 단독 구현(OOC)과 PS·DMA를 포함한 ZedBoard 통합 구현을 구분해야 해요. 아래에는 R7의 배선 후 타이밍과 R6 비교 자료를 나눠 실었어요. 타이밍 여유는 설계 제약을 만족했는지 나타내고, 전력은 도구의 추정치예요. 둘 다 보드 실측값은 아니에요.</p><figure class="fg7" id="signoff-scopes"><div class="rub">구현 보고서 읽기 · ZedBoard, 100 MHz</div><h3>설정한 주파수에서 데이터가 제때 도착하는가?</h3><div class="branches"><div class="branch"><small>Setup · 다음 캡처 에지 전</small><strong>WNS +1.014 ns</strong>가장 빠듯한 setup 검사에서도 데이터가 요구 시각보다 일찍 도착했습니다.</div><div class="branch"><small>Hold · 캡처 에지 직후</small><strong>WHS +0.010 ns</strong>가장 빠듯한 hold 검사에서도 데이터가 필요한 시간 동안 유지됐습니다.</div></div><p class="explain"><b>Slack은 여유 시간</b>입니다. 양수는 해당 제약 통과, 음수는 위반입니다. 두 값은 서로 다른 검사의 최악값이므로 더하지 않습니다.</p><p class="foot">범위: R7 PS+DMA 통합 배선 후 정적 타이밍 분석(STA). 1.879 W는 Vivado 온칩 전력 <b>추정</b>입니다. 보드 전원 입력에서 측정한 값이나 실제 추론 속도가 아닙니다.</p></figure>
   <div class="card" id="physical-r7" style="border-left:4px solid var(--flow);margin-bottom:14px">
     <h3>R7 수정 RTL · 100 MHz 배선</h3>
     <p>결과 포트의 리셋과 내부 동기 리셋을 분리한 RTL로 가속기 단독 설계와 PS·DMA 통합 설계를 다시 배선했어요. 두 설계 모두 100 MHz에서 setup과 hold를 통과했고, 첫 후보에서 발견한 BRAM 비동기 제어 경고도 사라졌어요.</p>
@@ -1130,7 +1151,7 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <h3>R6 임계 경로와 DRC 기록 <span class="st ok">RTL·로그에서 확인</span></h3>
       <table>
         <tr><th>무엇</th><th>내용</th></tr>
-        <tr><td>보드 임계 경로</td><td>controller의 <code>cnt_layer_reg[0]</code>에서 <code>lim_reg[mac_n][7]/CE</code>까지. 데이터 경로 8.650 ns 중 배선이 6.048 ns(69.9%)예요. MAC이 가장 느린 길이라는 근거는 없어요</td></tr>
+        <tr><td>보드 임계 경로</td><td>컨트롤러의 <code>cnt_layer_reg[0]</code>에서 <code>lim_reg[mac_n][7]/CE</code>까지. 데이터 경로 8.650 ns 중 배선이 6.048 ns(69.9%)예요. MAC이 가장 느린 길이라는 근거는 없어요</td></tr>
         <tr><td>BRAM 비동기 제어 DRC</td><td>REQP-1839/1840이 두 설계 모두 0건</td></tr>
         <tr><td>OOC에 남은 것</td><td>DPOP-2(곱셈기 출력 파이프라인) 1건, ZPS7-1(PS7이 없는 단독 설계) 1건</td></tr>
         <tr><td>보드에 남은 것</td><td>DPOP-2 1건, RTSTAT-10 1건, BRAM write-first 권고 4건</td></tr>
@@ -1168,11 +1189,11 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
   </div>
 </section>
 
-<section id="progress">
-  <div class="eyebrow">16</div><h2>진척과 남은 일</h2>
-  <p class="lead">11/17 도감이 「막힌 곳」과 「팀 결정 필요」로 적어 둔 것들이 지금 어떻게 됐는지 한 줄씩 맞춰 봤어요. 남은 큰 일은 <b>보드에서 실제로 돌려 보는 것</b>이에요.</p>
+<section id="progress"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">16</div><h2>구현 현황과 보드 검증 계획</h2>
+  <p class="lead">11/17 계획의 항목을 R7 소스와 실행 기록에 대조했어요. RTL 시뮬레이션과 100 MHz 배선 후 타이밍 검사는 통과했지만, <b>실물 ZedBoard에서 부팅해 추론 결과를 읽는 시험</b>은 남아 있어요.</p>
   <div class="card">
-    <h3>단계별로 어디까지 왔나</h3>
+    <h3>개발 단계별 완료 기준과 증거</h3>
     <div class="stack" id="road" style="gap:9px"></div>
     <p class="note">단계 이름은 11/17의 Step 3 계획(M0~M7) 그대로예요. 상태는 R7 폴더 기준이에요. 폴더 구조는 팀 브랜치 1.0.0에 맞췄지만 팀 저장소에 반영됐다는 뜻은 아니에요. 11/17 도감 부록의 11/15 FSM 도면 8장은 그날의 예상값(Q7.8, 지연 10클럭)이라 이 판에는 싣지 않았어요. 원래 파일에 그대로 있어요.</p>
   </div>
@@ -1192,8 +1213,8 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
       <tr><td>오류 뒤 다시 시작</td><td>리셋 코드 없음</td><td><span class="st open">일부</span> DMA는 리셋해요. 가속기 소프트 리셋은 없어서 모델 중간 재시도는 안 해요</td></tr>
       <tr><td>캐시 처리</td><td>주석으로만 있음</td><td><span class="st open">확인할 것</span> 펌웨어에 <code>dsb</code> 배리어는 있어요. 캐시 설정은 이 도감에서 확인하지 않았어요</td></tr>
       <tr><td>전체 시뮬을 돌리는 스크립트 없음</td><td>tb_axi_bottleneck을 돌릴 방법이 없음</td><td><span class="st ok">풀림</span> <code>scripts\behav_sim.bat tb_axi_bottleneck</code></td></tr>
-      <tr><td>시뮬과 합성에 rtl/compute가 안 들어감</td><td>기준 core만 시험 · 합성</td><td><span class="st ok">풀림</span> 시험과 프로젝트가 모두 <code>rtl/profile.f</code>의 15개를 읽어요</td></tr>
-      <tr><td>명령 풀이: 규칙이냐 표냐</td><td>팀 결정 필요</td><td><span class="st ok">정함</span> controller 안의 30행 표와 28비트 대조</td></tr>
+      <tr><td>시뮬과 합성에 rtl/compute가 안 들어감</td><td>기준 코어만 시험 · 합성</td><td><span class="st ok">풀림</span> 시험과 프로젝트가 모두 <code>rtl/profile.f</code>의 15개를 읽어요</td></tr>
+      <tr><td>명령 디코딩: 규칙이냐 표냐</td><td>팀 결정 필요</td><td><span class="st ok">정함</span> controller 안의 30행 표와 28비트 대조</td></tr>
       <tr><td>SKIP 복사를 없앨지</td><td>팀 결정 필요</td><td><span class="st ok">정함</span> 복사 유지</td></tr>
       <tr><td>FC_OUT의 DONE 시점</td><td>팀 결정 필요</td><td><span class="st ok">정함</span> 마지막 로짓이 넘어간 뒤</td></tr>
       <tr><td>weight.bin 형식</td><td>다시 뽑으면 일부 값이 1 달라짐</td><td><span class="st open">확인할 것</span> 팀 브랜치와 같은 Q5.10 파일을 써요. 다시 뽑은 파일과의 차이는 보지 않았어요</td></tr>
@@ -1218,41 +1239,45 @@ td.mx.use{background:var(--flow-soft)} td.mx.warn{background:var(--warn-soft)} t
         <tr><td>브랜치의 나머지 시험 5개</td><td>고정된 명령 순서라 돌지 않아요. 통과시키려고 RTL이나 기준값을 바꾸지 않았어요</td></tr>
         <tr><td>R7 BOOT.BIN</td><td>최종 PS 배선의 bit로 만든 배포 이미지예요. 세 파티션은 입력과 대조했지만 보드에서 부팅한 기록은 없어요</td></tr>
         <tr><td>413.89432 ms</td><td>실측이 아니에요. AXI UVM 시험의 클럭을 100 MHz로 바꾼 값이에요</td></tr>
-        <tr><td>팀 브랜치와의 차이</td><td>폴더 구조와 테스트벤치는 브랜치 1.0.0에서 왔지만, controller는 R2 계보이고 core는 호섭 MAC이에요. 브랜치의 controller · 참조 core와는 다른 코드예요</td></tr>
+        <tr><td>팀 브랜치와의 차이</td><td>폴더 구조와 테스트벤치는 브랜치 1.0.0에서 왔지만, 컨트롤러는 R2 계보이고 코어는 호섭 MAC이에요. 브랜치의 controller · 참조 코어와는 다른 코드예요</td></tr>
         <tr><td>파이프라인으로 달라진 클럭</td><td>판끼리 출력을 비교할 때는 같은 클럭 번호가 아니라 valid 순서로 맞춰요</td></tr>
       </table>
     </div>
   </div>
 </section>
 
-<section id="glossary">
-  <div class="eyebrow">17</div><h2>용어</h2>
+<section id="glossary"><p class="r81-archive">R6·R7 보존 장　·　신호 이름과 수치는 당시 판 기준이에요. <a href="#r81">R8.1 현재 설계</a>로 돌아가요.</p>
+  <div class="eyebrow">17</div><h2>용어집</h2>
+  <p class="lead">R7 도면과 RTL에서 쓰는 약어, 데이터 형식, 검증 지표를 정리했어요. 대문자 명령 이름과 소문자 신호 이름은 RTL 표기를 따랐어요.</p>
   <ul class="gloss">
-    <li><b>PS / PL</b> Zynq 칩의 CPU 쪽 / FPGA 회로 쪽.</li>
-    <li><b>AXI-Lite</b> CPU가 회로의 레지스터를 읽고 쓰는 통로. 느리지만 간단해요.</li>
-    <li><b>DMA · 스트림</b> 메모리의 데이터를 한 줄로 회로에 흘려보내는 통로. 마지막 워드에 TLAST 표시가 붙어요.</li>
-    <li><b>MM2S / S2MM</b> DMA의 송신(메모리 → 스트림) / 수신(스트림 → 메모리) 채널.</li>
-    <li><b>fabric · ROUTE</b> 가속기를 감싼 Verilog 래퍼와, 송신 스트림이 갈 곳을 고르는 레지스터.</li>
-    <li><b>BRAM</b> FPGA 안의 메모리 블록. 주소를 주면 다음 클럭에 값이 나와요.</li>
-    <li><b>MAC</b> 곱하고 더하기(Multiply-Accumulate). 합성곱은 이것의 반복이에요.</li>
-    <li><b>Q5.10</b> 실수 × 1024를 16비트 정수로 적는 형식. 한 칸이 1/1024.</li>
-    <li><b>포화</b> 범위를 넘는 값을 끝값으로 자르는 것.</li>
-    <li><b>feature map</b> 한 층의 출력. 가로×세로×채널 크기의 숫자 덩어리.</li>
-    <li><b>kernel · bias</b> 학습된 가중치. 곱하는 값과 처음에 더해 두는 값.</li>
-    <li><b>stride · padding</b> 창을 몇 칸씩 옮기는지 · 가장자리 바깥을 0으로 채우는 것.</li>
-    <li><b>residual · skip</b> 블록 입력을 출력에 더하는 지름길.</li>
-    <li><b>ReLU</b> 음수를 0으로 만드는 연산.</li>
-    <li><b>GAP</b> 채널마다 전체 평균을 내는 연산. 8×8×64가 64개 값이 돼요.</li>
-    <li><b>로짓</b> 클래스별 점수. 가장 큰 것이 예측이에요.</li>
-    <li><b>SNR</b> 기준값 대비 오차의 크기(dB). 클수록 기준과 가까워요.</li>
-    <li><b>탭 · 슬롯</b> 곱셈 한 번 · core에 값 하나를 넣는 한 칸(<code>in_enable</code> 한 번).</li>
-    <li><b>cur</b> FB0·FB1 중 지금 읽을 값이 든 쪽.</li>
-    <li><b>DRAIN</b> 마지막 칸을 넣은 뒤 남은 결과가 다 쓰일 때까지 기다리는 상태.</li>
-    <li><b>OOC</b> out-of-context. 바깥 핀 없이 모듈 하나만 따로 합성 · 배선하는 것.</li>
-    <li><b>WNS / WHS</b> 가장 빠듯한 setup / hold 여유. 0보다 크면 통과예요.</li>
+    <li><b>PS / PL</b> Zynq의 프로세서 시스템(Processing System)과 프로그래머블 로직(Programmable Logic). PS의 CPU가 펌웨어를 실행하고 PL에 가속기 회로를 구현해요.</li>
+    <li><b>AXI4-Lite</b> 메모리 주소로 제어·상태 레지스터를 읽고 쓰는 인터페이스. R7에서 PS는 CMD로 명령을 쓰고 같은 주소에서 상태를 읽어요.</li>
+    <li><b>DMA / AXI4-Stream</b> DMA(직접 메모리 접근)는 CPU 대신 메모리 데이터를 옮겨요. AXI4-Stream은 주소 없이 데이터를 주고받는 인터페이스예요.</li>
+    <li><b>MM2S / S2MM</b> AXI DMA의 송신 채널(Memory-Mapped to Stream)과 수신 채널(Stream to Memory-Mapped). 방향은 DDR 기준이에요.</li>
+    <li><b>TVALID · TREADY · TLAST</b> 송신 데이터 유효, 수신 가능, 패킷 마지막 전송을 나타내는 신호예요. TVALID와 TREADY가 모두 1인 클럭 상승 에지에서 전송이 성립해요.</li>
+    <li><b>fabric / ROUTE</b> 이 설계의 Verilog 래퍼와 경로 선택 레지스터. ROUTE 값에 따라 DMA 송신 스트림을 feature·kernel·bias 중 한 포트로 보내요.</li>
+    <li><b>BRAM</b> 블록 RAM(Block RAM). FPGA에 내장된 메모리예요. R7 버퍼는 읽기 주소를 받은 뒤 다음 클럭에 데이터를 내요.</li>
+    <li><b>특징 맵(feature map) / HWC</b> 각 공간 위치와 채널에 대응하는 값들의 배열. R7은 한 픽셀의 채널을 연속 주소에 두고 다음 열, 다음 행 순으로 저장해요.</li>
+    <li><b>커널(kernel) / 편향(bias)</b> 합성곱에서 입력에 곱하는 가중치와 출력 채널마다 더하는 상수예요. R7은 KB에 커널, BB에 편향을 보관해요.</li>
+    <li><b>스트라이드(stride) / 패딩(padding)</b> 커널 창의 이동 간격과 입력 가장자리의 처리 방식. R7은 입력 범위를 벗어난 위치에서 0을 사용해요.</li>
+    <li><b>MAC / DSP</b> MAC(Multiply-Accumulate)은 곱을 누산하는 연산이고, DSP는 FPGA의 산술 연산 자원이에요. R7은 DSP 하나로 곱셈을 처리하고 48비트로 누산해요.</li>
+    <li><b>Q5.10 / LSB</b> 이 설계의 부호 있는 16비트 고정소수점 형식. 정수 워드를 1024로 나누면 실수값이고, 최하위 비트(LSB) 한 단위는 1/1024예요.</li>
+    <li><b>반올림 / 포화(saturation)</b> 반올림은 가까운 표현값을 고르고, 포화는 표현 범위를 벗어난 값을 최솟값이나 최댓값으로 제한해요. R7의 MAC 후처리는 정확히 중간인 값을 0에서 먼 쪽으로 반올림해요.</li>
+    <li><b>잔차 블록 / 단축 경로(shortcut)</b> 잔차 블록은 주 경로의 결과에 단축 경로의 값을 더해요. 단축 경로는 입력을 그대로 전달하거나 1×1 투영 합성곱으로 크기를 맞춰요.</li>
+    <li><b>ReLU</b> 정류 선형 활성화 함수(Rectified Linear Unit). 입력이 음수면 0, 그 외에는 입력을 그대로 내요.</li>
+    <li><b>GAP / FC</b> 전역 평균 풀링(Global Average Pooling)은 채널별로 공간 평균을 구해요. 완전연결층(Fully Connected layer)은 그 특징들을 조합해 클래스별 점수를 계산해요.</li>
+    <li><b>로짓(logit)</b> 확률로 변환하기 전의 클래스별 점수. 가장 높은 점수에 해당하는 클래스 인덱스가 예측 결과예요.</li>
+    <li><b>명령(command) / 층(layer)</b> 명령은 컨트롤러가 고정 표에서 선택해 실행하는 단위이고, 층은 신경망을 구성하는 단위예요. 입력 복사만 하는 명령도 있고 여러 연산을 결합한 명령도 있어요.</li>
+    <li><b>탭(tap) / 슬롯(slot)</b> 탭은 출력값 하나를 계산할 때 사용하는 입력·가중치 한 쌍이에요. 슬롯은 컨트롤러가 발행하는 코어 입력 한 자리로, 단축 경로 값을 보내는 슬롯에서는 곱셈하지 않아요.</li>
+    <li><b>FB0·FB1 / RB / cur</b> FB0·FB1은 특징 맵을 번갈아 담는 버퍼이고 RB는 단축 경로용 버퍼예요. cur는 읽을 특징 맵이 있는 뱅크 번호예요.</li>
+    <li><b>FSM / DRAIN</b> 유한 상태 기계(Finite State Machine)는 현재 상태와 입력 조건에 따라 다음 상태를 결정해요. DRAIN에서는 새 입력을 발행하지 않고 남은 결과가 기록되기를 기다려요.</li>
+    <li><b>RTL / 테스트벤치(TB) / UVM</b> RTL은 클럭에 따른 레지스터 갱신과 조합 논리를 기술해요. TB는 설계에 입력을 주고 출력을 검사하는 환경이고, UVM은 검증 환경을 구성하는 표준 방법론이에요.</li>
+    <li><b>SNR / 워드 일치</b> 신호 대 잡음비(Signal-to-Noise Ratio)는 기준 신호 전력과 오차 전력의 비를 dB로 나타내요. SNR이 높을수록 상대 오차가 작아요. 정수 기준과의 워드 일치는 별도 검사예요.</li>
+    <li><b>OOC / PPA</b> OOC(Out-of-Context)는 상위 시스템 없이 가속기만 따로 합성·구현하는 방식이에요. PPA는 전력(Power), 성능(Performance), 면적(Area)을 뜻해요. FPGA에서는 면적을 자원 사용량으로 비교해요.</li>
+    <li><b>WNS / WHS</b> 셋업과 홀드 타이밍 검사에서 가장 작은 여유 시간(Worst Negative Slack / Worst Hold Slack)이에요. 음수면 해당 제약 위반이고, 0 이상이면 그 검사에서 위반이 없어요.</li>
   </ul>
 </section>
-<footer class="src">구성: 11/17 설계 도감 · 내용: SingleMAC-R7-hoseop-acc48 (rtl 15개 · tb · scripts · verification · fpga/zedboard · hw · docs), 배선·정밀도 수치는 각 표에 표시한 판 기준 · Vivado 2025.1 · ZedBoard 실측 없음</footer>
+<footer class="src">SingleMAC R8.1 · PC판　|　<a href="#r81">현재 설계</a> · <a href="#r81-proof">검증 근거</a> · <a href="#overview">R6·R7 보존 18장</a></footer>
 </main>
 
 <script>
@@ -1283,20 +1308,20 @@ const C=D.cmds, T=D.totals;
 function i16(b64){const s=atob(b64),dv=new DataView(new ArrayBuffer(s.length));for(let i=0;i<s.length;i++)dv.setUint8(i,s.charCodeAt(i));const a=new Int16Array(s.length/2);for(let i=0;i<a.length;i++)a[i]=dv.getInt16(i*2,true);return a;}
 const SHORT={INPUT:'IN',SKIP:'SK',SKIP_CONV:'SC',CONV_RELU:'A',RESIDUAL_RELU:'B',RESIDUAL_GAP:'B+G',FC_OUT:'FC'};
 function nice(c){
-  if(c.layer==='input')return '입력 받기'; if(c.layer==='stem')return '첫 합성곱'; if(c.layer==='fc')return '마지막 분류층';
-  const m=c.layer.match(/layer(\d)\.(\d)\.(\w+)/); const part={skip:'지름길 보관',projection:'지름길 계산',conv1:'conv1',conv2:'conv2'}[m[3]];
+  if(c.layer==='input')return '입력 받기'; if(c.layer==='stem')return '첫 합성곱'; if(c.layer==='fc')return '완전연결 분류층';
+  const m=c.layer.match(/layer(\d)\.(\d)\.(\w+)/); const part={skip:'단축 경로 보관',projection:'단축 경로 계산',conv1:'conv1',conv2:'conv2'}[m[3]];
   return `${m[1]}단계 블록 ${+m[2]+1} · ${part}`;
 }
 const TOTAL=T.uvm, MS=T.uvm/1e5;
 
 /* 00 요약 */
 $('tiles').innerHTML=[
-  ['명령','30','개 · 한 층에 하나'],
+  ['명령','30','개 · 입력·복사·연산 포함'],
   ['가중치',fmt(T.kernel+T.bias),'워드 · 543,380 B'],
-  ['곱셈',fmt(T.mac),'번 · 한 장마다'],
-  ['한 장 시간',MS.toFixed(5)+' ms','AXI UVM 환산 · '+(1e8/T.uvm).toFixed(3)+' FPS'],
+  ['곱셈·누산',fmt(T.mac),'번 · 한 장마다'],
+  [ '추론 시간 환산',MS.toFixed(5)+' ms','AXI UVM 환산 · '+(1e8/T.uvm).toFixed(3)+' FPS'],
   ['최종 로짓 SNR','54.12 dB','기준 워드와 10/10 일치'],
-  ['R7 PS 통합 setup 여유','+1.014 ns','100 MHz · WHS +0.010 ns · 보드 실측 아님'],
+  ['R7 PS 통합 셋업 여유(WNS)','+1.014 ns','100 MHz · WHS +0.010 ns · 보드 실측 아님'],
   ['출력 경계 검사','8클럭','마지막 TLAST 뒤 · 성능 측정 제외'],
   ['보드 실측','0회','실물 부팅·추론 기록 없음']
 ].map(([k,v,u])=>`<div class="card tile"><div class="k">${k}</div><div class="v num">${v}</div><div class="u">${u}</div></div>`).join('');
@@ -1323,7 +1348,7 @@ $('tiles').innerHTML=[
       s+=`<text class="mo" x="516" y="${y+12}" text-anchor="end">${v.toFixed(3)} · 0x${((L.raw[i]&0xFFFF)>>>0).toString(16).toUpperCase().padStart(4,'0')}</text>`;
     }
     $('logits').innerHTML=s;
-    $('snrtxt').textContent=L.snr.toFixed(2)+` dB · 가장 큰 값은 클래스 ${best} · 기준 워드와 ${n}/${n} 일치`;
+    $('snrtxt').textContent=L.snr.toFixed(2)+` dB · 예측 클래스 ${best} · 정수 기준 워드 ${n}/${n} 일치`;
     document.querySelectorAll('#lgbtn .btn').forEach(b=>{const on=b.dataset.k===cur;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
   }
   $('lgbtn').innerHTML=SETS.map(([k,t])=>`<button type="button" class="btn" data-k="${k}">${t}</button>`).join('');
@@ -1354,7 +1379,7 @@ $('qin').addEventListener('input',drawQ); drawQ();
   s+=`<text class="mo mu" x="54" y="${Y(hi)+4}" text-anchor="end">${ax(hi)}</text><text class="mo mu" x="54" y="${Y(lo)+4}" text-anchor="end">${ax(lo)}</text>`;
   s+=`<text class="mo" x="66" y="${Y(pts[0])+18}">시작 ${fmt(pts[0])}</text><text class="mo" x="736" y="${Y(m.acc)-9}" text-anchor="end">끝 ${fmt(m.acc)}</text>`;
   $('macacc').innerHTML=s;
-  $('mactxt').innerHTML=`명령 1(첫 합성곱)의 출력 한 칸(y=${m.y}, x=${m.x}, 채널 ${m.oc})이에요. 시작값은 bias ${m.bias} × 1024 = ${fmt(m.bias*1024)}. 입력×가중치를 27번 더해 ${fmt(m.acc)}가 되고, 1024로 나눠 반올림하면 <b>${m.rounded}</b>, ReLU를 지나 <b>${m.out}</b>(실수 ${(m.out/1024).toFixed(3)})이 FB1의 주소 ${fmt(m.addr)}에 들어가요.`;
+  $('mactxt').innerHTML=`명령 1(첫 합성곱)의 출력값 하나(y=${m.y}, x=${m.x}, 채널 ${m.oc})이에요. 시작값은 bias ${m.bias} × 1024 = ${fmt(m.bias*1024)}. 입력×가중치를 27번 더해 ${fmt(m.acc)}가 되고, 1024로 나눠 반올림하면 <b>${m.rounded}</b>, ReLU를 지나 <b>${m.out}</b>(실수 ${(m.out/1024).toFixed(3)})이 FB1의 주소 ${fmt(m.addr)}에 들어가요.`;
   $('acctxt').innerHTML=`이 도감이 기본 입력으로 30개 명령을 다시 계산했을 때 누산값의 크기는 가장 클 때 ${fmt(T.maxacc)}(약 2<sup>${Math.log2(T.maxacc).toFixed(1)}</sup>)였어요. 34비트의 한계 2³³에 한참 못 미쳐요. 그래서 모델 로짓은 34비트판과 48비트판이 같았고, 차이는 일부러 한계를 넘긴 경계 시험에서만 드러났어요. 근거: <code>verification/acc48/edge_tb.sv</code> · <code>docs/r6-regression.txt</code>`;
 })();
 
@@ -1379,8 +1404,8 @@ function bufState(upto){
   for(let i=0;i<=upto;i++){const c=C[i],cur='FB'+c.sel,nxt='FB'+(1-c.sel),dim=`${c.Ho}×${c.Wo}×${c.Cout}`;
     if(c.bits.mac){b.KB={t:`명령 ${i} 커널`,n:c.kern};b.BB={t:`명령 ${i} bias`,n:c.bias};}
     if(c.op==='INPUT')b[cur]={t:'입력 32×32×3',n:c.feat};
-    else if(c.op==='SKIP')b.RB={t:'지름길: '+b[cur].t,n:c.copy};
-    else if(c.op==='SKIP_CONV')b.RB={t:`지름길: 1×1 결과 ${dim}`,n:c.nout};
+    else if(c.op==='SKIP')b.RB={t:'단축 경로: '+b[cur].t,n:c.copy};
+    else if(c.op==='SKIP_CONV')b.RB={t:`단축 경로: 1×1 결과 ${dim}`,n:c.nout};
     else if(c.op==='FC_OUT')b[nxt]={t:'로짓 10개',n:10};
     else b[nxt]={t:c.bits.gap?'GAP 결과 64개':`명령 ${i} 출력 ${dim}`,n:c.nout};
   } return b;
@@ -1400,7 +1425,7 @@ function drawMaps(c){
     box.innerHTML=`<svg viewBox="0 0 ${w} 84" style="width:${w}px;max-width:100%">${c.vals.map((v,i)=>{const h=Math.abs(v)/mx*(v>=0?z-6:80-z);return `<rect x="${10+i*bw}" y="${v>=0?z-h:z}" width="${Math.max(2,bw-2)}" height="${h}" style="fill:var(--accent)"/>`;}).join('')}<line class="ax" x1="6" y1="${z}" x2="${w-6}" y2="${z}"/></svg>`;
     $('mnote').textContent=c.op==='FC_OUT'?`로짓 10개: ${c.vals.join(', ')} (÷1024 하면 실수). RTL 로그의 raw 값과 같아요. 결과 스트림으로 나가요.`:`채널마다 8×8 평균을 낸 64개 값이에요. 범위 ${c.st.min} ~ ${fmt(c.st.max)}.`;
   } else {
-    box.innerHTML=`<div class="bx">${c.op==='INPUT'?'계산 없이 입력 3,072 워드를 FB0에 받아요.':`곱셈 없이 ${c.rd[0]}의 ${fmt(c.copy)} 워드를 RB로 복사해요.`}</div>`;
+    box.innerHTML=`<div class="bx">${c.op==='INPUT'?'계산 없이 입력 3,072워드를 FB0에 받아요.':`곱셈 없이 ${c.rd[0]}의 ${fmt(c.copy)} 워드를 RB로 복사해요.`}</div>`;
     $('mnote').textContent='';
   }
 }
@@ -1411,7 +1436,7 @@ function selectCmd(i){
   $('bits').innerHTML=BITF.map(f=>`<div class="h">${f[0]}</div>`).join('')+BITF.map(f=>`<div class="${f[2]}">${f[1]}</div>`).join('')+vals.map(v=>`<div class="val">${v}</div>`).join('');
   $('ctitle').innerHTML=`명령 ${i} · ${nice(c)} <span class="mono" style="font-weight:400;color:var(--muted)">${c.op} ${c.word}</span>`;
   const rows=[['입력',`${c.H}×${c.W}×${c.Cin}`]];
-  if(c.bits.mac){rows.push(['출력',`${c.Ho}×${c.Wo}×${c.Cout}`+(c.bits.gap?' → GAP 64':'')],['커널',`${c.K}×${c.K}, 보폭 ${c.s}, 패딩 ${c.pad}`],['탭 수 N',`${c.N}`+(c.r?' (+1 지름길 칸)':'')],
+  if(c.bits.mac){rows.push(['출력',`${c.Ho}×${c.Wo}×${c.Cout}`+(c.bits.gap?' → GAP 후 64워드':'')],['커널',`${c.K}×${c.K}, 스트라이드 ${c.s}, 패딩 ${c.pad}`],['탭 수 N',`${c.N}`+(c.r?' (+1 단축 경로 칸)':'')],
     ['받는 가중치',`kernel ${fmt(c.kern)} + bias ${c.bias}`],['weight.bin 위치',`${fmt(c.woff)} B부터`],['슬롯 수',fmt(c.slots)]);}
   if(c.copy)rows.push(['복사',`${fmt(c.copy)} 워드`]); if(c.feat)rows.push(['받는 입력',`${fmt(c.feat)} 워드`]);
   rows.push(['읽기',c.rd.join(' · ').replace('stream','feature 스트림')],['쓰기',c.wr+(c.swap?' → 다음부터 여기가 cur':'')],['걸린 클럭',`AXI UVM ${fmt(c.uvm)} · 직접 리플레이 ${fmt(c.clk)}`+(c.core?` · 코어 직접 ${fmt(c.core)}`:'')],
@@ -1432,7 +1457,7 @@ $('caps').innerHTML=[['FB0',16384,16384],['FB1',16384,16384],['RB',16384,16384],
   `<div><div class="row" style="justify-content:space-between"><b class="mono">${k}</b><span class="num" style="font-size:13px">최대 ${fmt(u)} / ${fmt(c)} 워드</span></div><div class="prog"><i style="width:${u/c*100}%"></i></div></div>`).join('');
 (function(){
   const sk=C.filter(c=>c.op==='SKIP'), sum=sk.reduce((a,c)=>a+c.uvm,0);
-  $('skiptxt').innerHTML=`보통 블록 ${sk.length}개에서 SKIP이 FB[cur]를 RB로 복사해요. AXI UVM 시험에서 걸린 클럭은 크기에 따라 약 ${fmt(sk[0].uvm)} · ${fmt(sk[3].uvm)} · ${fmt(sk[5].uvm)}이고, 합쳐서 ${fmt(sum)}클럭이에요. 한 장 전체의 ${(sum/TOTAL*100).toFixed(2)}%예요.`;
+  $('skiptxt').innerHTML=`항등 단축 경로 블록 ${sk.length}개에서 SKIP이 FB[cur]를 RB로 복사해요. AXI UVM 시험에서 걸린 클럭은 크기에 따라 약 ${fmt(sk[0].uvm)} · ${fmt(sk[3].uvm)} · ${fmt(sk[5].uvm)}이고, 합쳐서 ${fmt(sum)}클럭이에요. 한 장 전체의 ${(sum/TOTAL*100).toFixed(2)}%예요.`;
 })();
 
 /* 07 core */
@@ -1440,9 +1465,9 @@ $('caps').innerHTML=[['FB0',16384,16384],['FB1',16384,16384],['RB',16384,16384],
   const ops=[['SKIP_CONV',1,0,0,0,'RB'],['CONV_RELU',1,0,1,0,'FB[~cur]'],['RESIDUAL_RELU',1,1,1,0,'FB[~cur]'],['RESIDUAL_GAP',1,1,1,1,'FB[~cur] 64개'],['FC_OUT',1,0,0,0,'FB[~cur] → 결과 스트림'],['SKIP',0,0,0,0,'RB (값 그대로)']];
   const dot=v=>v?'<span style="color:var(--accent)">●</span>':'<span style="color:var(--line)">○</span>';
   $('enmat').innerHTML='<tr><th>명령</th><th>MAC</th><th>residual</th><th>ReLU</th><th>GAP</th><th>결과</th></tr>'+ops.map(o=>`<tr><td class="mono">${o[0]}</td><td>${dot(o[1])}</td><td>${dot(o[2])}</td><td>${dot(o[3])}</td><td>${dot(o[4])}</td><td>${o[5]}</td></tr>`).join('')
-    +'<tr><td class="mono">INPUT</td><td colspan="4" style="color:var(--muted)">core를 쓰지 않음</td><td>FB0</td></tr>';
+    +'<tr><td class="mono">INPUT</td><td colspan="4" style="color:var(--muted)">코어를 쓰지 않음</td><td>FB0</td></tr>';
   const cell=(t,cl)=>`<span class="mono" style="padding:4px 8px;border-radius:5px;font-size:12.5px;background:var(--${cl}-soft);color:var(--${cl})">${t}</span>`;
-  $('slotfig').innerHTML=cell('t=0 (+bias)','accent')+cell('t=1','accent')+cell('…','accent')+cell('t=N−1','accent')+cell('지름길 칸 ← RB','flow')+'<span class="arr" style="font-size:16px">→ 7단 지연 뒤 합산 →</span>'+cell('결과 1개','ok');
+  $('slotfig').innerHTML=cell('t=0 (+bias)','accent')+cell('t=1','accent')+cell('…','accent')+cell('t=N−1','accent')+cell('단축 경로 칸 ← RB','flow')+'<span class="arr" style="font-size:16px">→ 7단 지연 뒤 합산 →</span>'+cell('결과 1개','ok');
 })();
 
 /* 08 주소 루프 */
@@ -1456,14 +1481,14 @@ function drawLoop(){
   $('lpos').textContent=`슬롯 ${fmt(ls)} / ${fmt(c.slots-1)}`;
   const L=(n,v,m)=>`for ${n.padEnd(2)} = <mark>${String(v).padStart(2)}</mark> / ${m}`;
   const order=[L('oc',o.oc,c.Cout-1),L('oy',o.y,c.Ho-1),L('ox',o.x,c.Wo-1)];
-  const lt=o.skip?`t  = <mark>${o.t}</mark> → 지름길 칸 (곱셈 아님)`:`for t  = <mark>${String(o.t).padStart(3)}</mark> / ${c.N-1}   → ic <mark>${o.ic}</mark> ky <mark>${o.ky}</mark> kx <mark>${o.kx}</mark>`;
+  const lt=o.skip?`t  = <mark>${o.t}</mark> → 단축 경로 칸 (곱셈 아님)`:`for t  = <mark>${String(o.t).padStart(3)}</mark> / ${c.N-1}   → ic <mark>${o.ic}</mark> ky <mark>${o.ky}</mark> kx <mark>${o.kx}</mark>`;
   $('lnest').innerHTML=order.map((s,k)=>' '.repeat(k)+s).join('\n')+'\n   '+lt+'\n(출력 채널이 가장 바깥 루프)';
   const box=(t,v,cl,sub)=>`<div class="bx ${cl}"><small>${t}</small><b>${v}</b><small>${sub||''}</small></div>`;
   $('laddr').innerHTML=
-    (o.skip?box('in_data 출처','RB','flow','지름길 값'):o.pad?box('in_data 출처','0','warn','패딩 · feed_pad'):box('FB'+c.sel+' 주소',fmt(o.fb),'flow',`(${o.iy}·${c.W}+${o.ix})·${c.Cin}+${o.ic}`))
+    (o.skip?box('in_data 출처','RB','flow','단축 경로 값'):o.pad?box('in_data 출처','0','warn','패딩 · feed_pad'):box('FB'+c.sel+' 주소',fmt(o.fb),'flow',`(${o.iy}·${c.W}+${o.ix})·${c.Cin}+${o.ic}`))
     +box('KB 주소',o.kb===null?'없음':fmt(o.kb),o.kb===null?'':'flow',o.kb===null?'':`${o.oc}·${c.N}+${o.t}`)
     +box('BB 주소',o.bb===null?'없음':o.bb,o.bb===null?'':'flow',o.bb===null?'첫 칸에만':'시작값으로')
-    +box('RB 주소',o.rb===null?'없음':fmt(o.rb),o.rb===null?'':'flow',c.r?(o.rb===null?'지름길 칸에만':''):'이 명령은 안 씀')
+    +box('RB 주소',o.rb===null?'없음':fmt(o.rb),o.rb===null?'':'flow',c.r?(o.rb===null?'단축 경로 칸에만':''):'이 명령은 안 씀')
     +box(c.wr+' 쓰기 주소',o.out===null?'없음':fmt(o.out),o.out===null?'':'acc',o.out===null?(gap?'채널 평균 뒤에':'마지막 칸에만'):(gap?'채널 평균 1개':'파이프를 지난 뒤 씀'));
   // 창 그림
   const cv=$('lgrid'),dpr=window.devicePixelRatio||1,S=306; if(cv.width!==S*dpr){cv.width=S*dpr;cv.height=S*dpr;}
@@ -1494,11 +1519,11 @@ const FL={idle_dec:[189,194,'cfg_enable ↑','middle'],dec_inf:[359,85,'0x01','m
   inf_idle:[287,41,'마지막 워드 + tlast → DONE','middle'],inp_run:[617,194,'둘 다 끝','middle'],run_drain:[831,194,'마지막 칸','middle'],
   drain_idle:[489,15,'cnt_output == result_count & ~cfg[1] → DONE','middle'],drain_out:[930,266,'… & cfg[1]','end'],out_idle:[489,392,'마지막 로짓 valid & ready & tlast → DONE','middle'],
   inp_err:[518,266,'tlast 어긋남','start'],dec_err:[304,315,'행과 불일치','start'],err_idle:[274,352,'다음 클럭 (오류 응답은 남음)','middle']};
-const FP={INPUT:{n:['IDLE','DECODE','IN_FEATURE'],e:['idle_dec','dec_inf','inf_idle'],t:'입력을 받아 FB0에 쌓고 끝나요. core는 쉬어요. 여기서도 tlast가 어긋나면 ERROR로 가요(그림에서는 선을 생략).'},
+const FP={INPUT:{n:['IDLE','DECODE','IN_FEATURE'],e:['idle_dec','dec_inf','inf_idle'],t:'입력을 받아 FB0에 쌓고 끝나요. 코어는 쉬어요. 여기서도 tlast가 어긋나면 ERROR로 가요(그림에서는 선을 생략).'},
   SKIP:{n:['IDLE','DECODE','RUN','DRAIN'],e:['idle_dec','dec_run','run_drain','drain_idle'],t:'가중치가 없어서 바로 RUN. MAC을 끄고 FB[cur]를 RB로 복사만 해요.'},
   SKIP_CONV:{n:['IDLE','DECODE','IN_PARAM','RUN','DRAIN'],e:['idle_dec','dec_inp','inp_run','run_drain','drain_idle'],t:'가중치를 받고 1×1 합성곱을 해서 결과를 RB에 써요. cur는 그대로예요.'},
   CONV_RELU:{n:['IDLE','DECODE','IN_PARAM','RUN','DRAIN'],e:['idle_dec','dec_inp','inp_run','run_drain','drain_idle'],t:'가중치를 받고 합성곱을 해서 FB[~cur]에 쓰고 cur를 바꿔요.'},
-  RESIDUAL_RELU:{n:['IDLE','DECODE','IN_PARAM','RUN','DRAIN'],e:['idle_dec','dec_inp','inp_run','run_drain','drain_idle'],t:'마지막 탭 뒤에 지름길 칸(RB)을 하나 더 넣어요. GAP가 붙으면 결과가 64개뿐이에요.'},
+  RESIDUAL_RELU:{n:['IDLE','DECODE','IN_PARAM','RUN','DRAIN'],e:['idle_dec','dec_inp','inp_run','run_drain','drain_idle'],t:'마지막 탭 뒤에 단축 경로 칸(RB)을 하나 더 넣어요. GAP가 붙으면 결과가 64개뿐이에요.'},
   FC_OUT:{n:['IDLE','DECODE','IN_PARAM','RUN','DRAIN','OUTPUT'],e:['idle_dec','dec_inp','inp_run','run_drain','drain_out','out_idle'],t:'계산 뒤 OUTPUT에서 로짓 10개를 결과 스트림으로 내보내요. cur는 뒤집지 않아요.'}};
 let fop='CONV_RELU';
 const FI={INPUT:0,SKIP:2,SKIP_CONV:11,CONV_RELU:1,RESIDUAL_RELU:4,FC_OUT:29};
@@ -1508,10 +1533,10 @@ function fsteps(o){ const c=C[FI[o]], g=C[28], wa='013678'.includes(String(c.i).
   const run=['RUN','DRAIN','core_issue & last_output_point & slot_ends_output',`${fmt(c.slots)}번째 칸 (출력 ${fmt(c.npix)}개 × 탭 ${c.N})`,'마지막 칸을 내고 넣기를 멈춤'];
   const dec=['DECODE','IN_PARAM',`행 ${c.i}${wa} 28비트 일치, mac 비트 = 1`,`K ${c.K} · 입력 ${c.H}×${c.W}×${c.Cin} · Cout ${c.Cout}를 표에서 읽음`,`k_last = ${fmt(c.kern-1)}, b_last = ${fmt(c.bias-1)}, mac_n = ${c.N}, results = ${fmt(c.npix)}`];
   if(o==='INPUT')return [first,['DECODE','IN_FEATURE','행 0과 28비트 일치, 연산 0x01','입력 비트 = 1',`f_last = 32·32·3 − 1 = ${fmt(c.feat-1)}, cur ← 0, cnt_layer ← 0`],['IN_FEATURE','IDLE','hs_f & dma_feature_last & (cnt_feature == f_last)',`cnt_feature == ${fmt(c.feat-1)}에서 tlast`,'마지막 워드를 FB0에 쓰고 DONE. 걸린 클럭 '+fmt(c.uvm)]];
-  if(o==='SKIP')return [first,['DECODE','RUN',`행 ${c.i}${wa} 28비트 일치, 연산 0x80`,'지름길 비트만 1',`복사할 워드 = 32·32·16 = ${fmt(c.copy)}, 응답 4`],['RUN','DRAIN','core_issue & last_output_point & slot_ends_output',`${fmt(c.copy)}번째 칸 (워드 하나에 한 칸)`,'FB[cur]의 마지막 주소를 냄'],['DRAIN','IDLE','(cnt_output == result_count) & ~cfg[1]',`RB에 ${fmt(c.copy)}번째 워드를 씀`,'DONE. cfg[7] = 1이라 cur는 그대로. 걸린 클럭 '+fmt(c.uvm)]];
+  if(o==='SKIP')return [first,['DECODE','RUN',`행 ${c.i}${wa} 28비트 일치, 연산 0x80`,'단축 경로 비트만 1',`복사 워드 수 = ${c.H}·${c.W}·${c.Cin} = ${fmt(c.copy)}, 응답 4`],['RUN','DRAIN','core_issue & last_output_point & slot_ends_output',`${fmt(c.copy)}번째 칸 (워드 하나에 한 칸)`,'FB[cur]의 마지막 주소를 냄'],['DRAIN','IDLE','(cnt_output == result_count) & ~cfg[1]',`RB에 ${fmt(c.copy)}번째 워드를 씀`,'DONE. cfg[7] = 1이라 cur는 그대로. 걸린 클럭 '+fmt(c.uvm)]];
   if(o==='SKIP_CONV')return [first,dec,par,run,['DRAIN','IDLE','(cnt_output == result_count) & ~cfg[1]',`cnt_output == ${fmt(c.nout)}`,'DONE. 결과는 RB에 있고 cur는 그대로. 걸린 클럭 '+fmt(c.uvm)]];
   if(o==='CONV_RELU')return [first,dec,par,run,['DRAIN','IDLE','(cnt_output == result_count) & ~cfg[1]',`cnt_output == ${fmt(c.nout)}`,'DONE. 결과는 FB[~cur]에 있고 cur를 뒤집음. 걸린 클럭 '+fmt(c.uvm)]];
-  if(o==='RESIDUAL_RELU')return [first,dec,par,['RUN','DRAIN','core_issue & last_output_point & slot_ends_output',`${fmt(c.slots)}번째 칸 (출력 ${fmt(c.npix)}개 × (탭 ${c.N} + 지름길 1))`,'마지막 지름길 칸을 냄'],['DRAIN','IDLE','(cnt_output == result_count) & ~cfg[1]',`cnt_output == ${fmt(c.nout)} (GAP이 붙은 명령 28은 ${g.nout})`,'DONE. cur를 뒤집음. 걸린 클럭 '+fmt(c.uvm)]];
+  if(o==='RESIDUAL_RELU')return [first,dec,par,['RUN','DRAIN','core_issue & last_output_point & slot_ends_output',`${fmt(c.slots)}번째 칸 (출력 ${fmt(c.npix)}개 × (탭 ${c.N} + 단축 경로 1))`,'마지막 단축 경로 칸을 냄'],['DRAIN','IDLE','(cnt_output == result_count) & ~cfg[1]',`cnt_output == ${fmt(c.nout)} (GAP를 켠 명령 28은 ${g.nout})`,'DONE. cur를 뒤집음. 걸린 클럭 '+fmt(c.uvm)]];
   return [first,dec,par,run,['DRAIN','OUTPUT','(cnt_output == result_count) & cfg[1]',`cnt_output == ${c.nout}`,'로짓 10개가 FB[~cur]에 있음. 응답 6'],['OUTPUT','IDLE','dma_result_valid & dma_result_ready & dma_result_last','10번째 워드가 넘어감','그 워드에 tlast. DONE. cnt_layer ← 0. 걸린 클럭 '+fmt(c.uvm)]];
 }
 function drawFsm(){
@@ -1558,11 +1583,11 @@ function drawClk(){
   [[0,'0'],[1.2e6,'120만'],[2.4e6,'240만']].forEach(([v,t])=>s+=`<line class="ln" x1="${X0}" y1="${Y(v)}" x2="892" y2="${Y(v)}"/><text class="mo mu" x="${X0-6}" y="${Y(v)+4}" text-anchor="end">${t}</text>`);
   C.forEach((c,i)=>{const v=c.uvm,h=Math.max(1.5,v/mx*H),col=c.bits.mac?(c.bits.skip?'var(--flow)':'var(--accent)'):'var(--muted)';
     s+=`<rect x="${X0+i*W+3}" y="${Y0-h}" width="${W-6}" height="${h}" rx="2" style="fill:${col};${i===sel?'stroke:var(--ink);stroke-width:2.5':''}"><title>명령 ${i} · ${c.word} · ${fmt(v)}클럭</title></rect><text class="mo ${i===sel?'':'mu'}" x="${X0+i*W+W/2}" y="${Y0+15}" text-anchor="middle" style="font-size:11px">${i}</text>`;});
-  s+=`<text class="mu" x="${X0}" y="${Y0+36}" style="font-size:12px">명령 번호 · 파랑 = 합성곱, 청록 = 지름길 계산, 회색 = 입력·복사 · 굵은 테두리 = 「명령 30개」에서 고른 명령 (${sel}번, ${fmt(C[sel].uvm)}클럭)</text>`;
+  s+=`<text class="mu" x="${X0}" y="${Y0+36}" style="font-size:12px">명령 번호 · 파랑 = 합성곱, 청록 = 단축 경로 계산, 회색 = 입력·복사 · 굵은 테두리 = 명령표에서 선택한 명령 (${sel}번, ${fmt(C[sel].uvm)}클럭)</text>`;
   $('clk').innerHTML=s;
-  $('clktxt').innerHTML=`팀 브랜치의 AXI UVM 테스트벤치로 명령 30개를 넣었을 때의 합계는 <b>${fmt(TOTAL)}클럭</b>이에요. 명령마다 UVM 실행의 시작부터 전송, 상태 확인, 채점이 끝날 때까지 세고 리셋은 뺐어요. 100 MHz로 바꾸면 ${MS.toFixed(5)} ms, 1초에 약 ${(1e8/T.uvm).toFixed(3)}장이에요. R7 RTL을 독립 재생기로 직접 구동하면 ${fmt(T.clk)}클럭, 코어만 직접 구동하면 ${fmt(T.core)}클럭이에요. 11/17의 추정은 41,246,896클럭이었어요. 곱셈 칸이 ${(T.slots/TOTAL*100).toFixed(1)}%라서 가중치를 받거나 복사하는 시간은 거의 보이지 않아요. 명령 1과 3은 명령값이 같아도 입력 채널이 3개와 16개라 클럭이 달라요. 실제 보드 시간은 아니에요.`;
+  $('clktxt').innerHTML=`팀 브랜치의 AXI UVM 테스트벤치로 명령 30개를 넣었을 때의 합계는 <b>${fmt(TOTAL)}클럭</b>이에요. 명령마다 UVM 실행의 시작부터 전송, 상태 확인, 채점이 끝날 때까지 세고 리셋은 뺐어요. 100 MHz로 바꾸면 ${MS.toFixed(5)} ms, 1초에 약 ${(1e8/T.uvm).toFixed(3)}장이에요. R7 RTL을 독립 재생기로 직접 구동하면 ${fmt(T.clk)}클럭, 코어만 직접 구동하면 ${fmt(T.core)}클럭이에요. 11/17의 추정은 41,246,896클럭이었어요. MAC 사용 명령의 입력 슬롯 수(곱셈 탭과 단축 경로 슬롯)는 전체 클럭 수의 ${(T.slots/TOTAL*100).toFixed(1)}%예요. 명령 1과 3은 명령값이 같아도 입력 채널이 3개와 16개라 클럭이 달라요. 실제 보드 시간은 아니에요.`;
 }
-$('spd').innerHTML=[['한 장의 MAC 수',fmt(T.mac)],['클럭당 MAC',(T.mac/T.uvm).toFixed(3)+' (나머지 '+((1-T.mac/T.uvm)*100).toFixed(2)+'%는 받기 · 복사 · 대기 · 확인)'],['곱셈기 하나의 상한',(1e8/T.mac).toFixed(3)+' FPS (100 MHz)'],['AXI UVM 환산',(1e8/T.uvm).toFixed(3)+' FPS'],['30 FPS에 필요한 양','평균 '+(30*T.mac/1e8).toFixed(2)+' MAC/클럭 → 병렬 MAC 최소 '+Math.ceil(30*T.mac/1e8)+'개']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
+$('spd').innerHTML=[['한 장의 MAC 수',fmt(T.mac)],['클럭당 MAC',(T.mac/T.uvm).toFixed(3)+' (나머지 '+((1-T.mac/T.uvm)*100).toFixed(2)+'%는 받기 · 복사 · 대기 · 확인)'],['곱셈기 하나의 상한',(1e8/T.mac).toFixed(3)+' FPS (100 MHz)'],['AXI UVM 환산',(1e8/T.uvm).toFixed(3)+' FPS'],['30 FPS에 필요한 연산 처리량','평균 '+(30*T.mac/1e8).toFixed(2)+' MAC/클럭 → 병렬 MAC 최소 '+Math.ceil(30*T.mac/1e8)+'개']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('');
 
 
 /* 11 모듈 */
@@ -1574,12 +1599,12 @@ const MODS={
    ['s_axis_feature_tdata','in','16','입력 스트림'],['s_axis_feature_tvalid / tready / tlast','in / out / in','1',''],['s_axis_kernel_tdata','in','16','커널 스트림'],['s_axis_kernel_tvalid / tready / tlast','in / out / in','1',''],
    ['s_axis_bias_tdata','in','16','bias 스트림'],['s_axis_bias_tvalid / tready / tlast','in / out / in','1',''],['m_axis_output_tdata','out','16','로짓 스트림'],['m_axis_output_tkeep','out','2','항상 모두 1'],['m_axis_output_tvalid / tready / tlast','out / in / out','1',''],
    ['BRAM_FEATRE_CAPACITY','param','14','FB·RB 주소 폭'],['BRAM_KERNEL_CAPACITY','param','16','KB 주소 폭'],['BRAM_BIAS_CAPACITY','param','6','BB 주소 폭']]},
- axi_lite_reg:{d:'명령 레지스터 1개. 읽으면 상위 4비트에 controller 응답이 실려요. 쓰기 다음 클럭에 1클럭 펄스를 내요. 리셋 중에는 AWREADY와 ARREADY를 내려 둬요. (rtl/compute/axi_lite_reg.v)',p:[['s_axi_aclk / aresetn','in','1',''],...AXIL,['cfg_data','out','32','controller로 가는 명령'],['cfg_write','out','1','쓰기 다음 클럭에 1클럭 펄스'],['cfg_status','in','4','controller 응답. 읽기 [31:28]']]},
- top_bottleneck:{d:'controller, core, 버퍼 다섯 개를 묶는 모듈. 패딩 0 · RB · FB 중 하나를 골라 core에 넣어요. (rtl/compute/top_bottleneck.sv)',p:[['clk / nrst','in','1',''],['cfg','in','32','명령'],['cfg_enable','in','1','명령이 새로 써졌다는 펄스'],['cfg_response','out','4','controller 응답'],['end_of_file','out','1','마지막 로짓 뒤 1클럭. 바깥에서 안 씀'],...ST('dma_feature','in'),['dma_feature_data','in','16',''],...ST('dma_kernel','in'),['dma_kernel_data','in','16',''],...ST('dma_bias','in'),['dma_bias_data','in','16',''],...ST('dma_result','out'),['dma_result_data','out','16','FB에서 읽은 값']]},
- controller:{d:'상태 머신, 30행 명령 표, 카운터, 주소 3단. 11/17에 「설계안」으로 적었던 포트가 이름만 조금 바뀌어 전부 들어 있어요. (rtl/compute/controller.sv)',p:[['clk / nrst','in','1',''],['cfg','in','32','명령'],['cfg_enable','in','1','쓰기 펄스. IDLE에서 상승 에지만 받음'],['cfg_response_out','out','4','응답. 읽기 [31:28]로 나감'],['mac_enable · residual_enable · relu_enable · pooling_enable · gap_enable','out','1','core 단계 켜기 (cfg[6:2])'],['mac_iteration','out','16','탭 수 N. SKIP은 1'],['pooling_iteration','out','16','항상 0'],['gap_iteration','out','16','출력 픽셀 수'],['end_of_file','out','1','마지막 로짓 전송 다음 클럭'],['in_enable','out','1','core에 값 넣기. 칸을 낸 뒤 3클럭째'],['feed_pad','out','1','이 클럭의 in_data는 0 (패딩)'],['feed_skip','out','1','이 클럭의 in_data는 RB (지름길)'],['out_enable','in','1','core 결과 나옴'],...ST('dma_feature','in'),...ST('dma_kernel','in'),...ST('dma_bias','in'),...ST('dma_result','out'),
+ axi_lite_reg:{d:'명령 레지스터 1개. 읽으면 상위 4비트에 controller 응답이 실려요. 쓰기 다음 클럭에 1클럭 펄스를 내요. 리셋 중에는 AWREADY와 ARREADY를 내려 둬요. (rtl/compute/axi_lite_reg.v)',p:[['s_axi_aclk / aresetn','in','1',''],...AXIL,['cfg_data','out','32','컨트롤러로 가는 명령'],['cfg_write','out','1','쓰기 다음 클럭에 1클럭 펄스'],['cfg_status','in','4','controller 응답. 읽기 [31:28]']]},
+ top_bottleneck:{d:'controller, core, 버퍼 다섯 개를 묶는 모듈. 패딩 0 · RB · FB 중 하나를 골라 코어에 넣어요. (rtl/compute/top_bottleneck.sv)',p:[['clk / nrst','in','1',''],['cfg','in','32','명령'],['cfg_enable','in','1','명령이 새로 써졌다는 펄스'],['cfg_response','out','4','controller 응답'],['end_of_file','out','1','마지막 로짓 뒤 1클럭. 바깥에서 안 씀'],...ST('dma_feature','in'),['dma_feature_data','in','16',''],...ST('dma_kernel','in'),['dma_kernel_data','in','16',''],...ST('dma_bias','in'),['dma_bias_data','in','16',''],...ST('dma_result','out'),['dma_result_data','out','16','FB에서 읽은 값']]},
+ controller:{d:'상태 기계(FSM), 30행 명령표, 카운터, 3단 주소 파이프라인. 11/17에 「설계안」으로 적었던 포트가 이름만 조금 바뀌어 전부 들어 있어요. (rtl/compute/controller.sv)',p:[['clk / nrst','in','1',''],['cfg','in','32','명령'],['cfg_enable','in','1','쓰기 펄스. IDLE에서 상승 에지만 받음'],['cfg_response_out','out','4','응답. 읽기 [31:28]로 나감'],['mac_enable · residual_enable · relu_enable · pooling_enable · gap_enable','out','1','core 단계 켜기 (cfg[6:2])'],['mac_iteration','out','16','탭 수 N. SKIP은 1'],['pooling_iteration','out','16','항상 0'],['gap_iteration','out','16','출력 픽셀 수'],['end_of_file','out','1','마지막 로짓 전송 다음 클럭'],['in_enable','out','1','코어에 값 넣기. 칸을 낸 뒤 3클럭째'],['feed_pad','out','1','이 클럭의 in_data는 0 (패딩)'],['feed_skip','out','1','이 클럭의 in_data는 RB (단축 경로)'],['out_enable','in','1','core 결과 나옴'],...ST('dma_feature','in'),...ST('dma_kernel','in'),...ST('dma_bias','in'),...ST('dma_result','out'),
    ['fmem_wr_en','out','1','FB 쓰기 허용'],['fmem_wr_bank','out','1','쓸 FB (0: FB0, 1: FB1)'],['fmem_wr_dma','out','1','1: 스트림 값, 0: core 결과'],['fmem_wr_addr / fmem_rd_addr','out','14',''],['fmem_rd_bank','out','1','읽을 FB'],['kmem_wr_en · kmem_wr_addr / kmem_rd_addr','out','1 · 16',''],['bmem_wr_en · bmem_wr_addr / bmem_rd_addr','out','1 · 6',''],['rmem_wr_en · rmem_wr_addr / rmem_rd_addr','out','1 · 14','']]},
- core:{d:'계산기. MAC, residual, ReLU, pooling, GAP를 한 줄로 이어요. 지름길 값을 7단 지연해 MAC 결과와 맞춰요. (rtl/core/core.sv)',p:[['clk / nrst','in','1',''],['mac_enable','in','1',''],['mac_iteration','in','16','탭 수 N'],['residual_enable','in','1',''],['relu_enable','in','1',''],['pooling_enable','in','1','안 씀'],['pooling_iteration','in','16',''],['gap_enable','in','1',''],['gap_iteration','in','16','평균 낼 개수'],['in_enable','in','1','이 클럭의 입력이 유효'],['in_data','in','16','feature, 0, 또는 지름길 값'],['kernel_data','in','16',''],['bias_data','in','16','첫 탭 때 읽음'],['out_enable','out','1','결과 유효'],['out_data','out','16','']]},
- mac_accumulate:{d:'호섭 MAC(mac_packed)을 감싼 어댑터. 마지막 탭을 알려 주고, MAC을 껐을 때의 우회 길을 줘요. R5에서 R6로 오며 바뀐 파일은 이것 하나예요. (rtl/core/mac_accumulate.v)',p:[['clk / nrst','in','1',''],['enable','in','1','0이면 값이 우회'],['iteration','in','16','탭 수'],['in_enable','in','1',''],['in_data · kernel_data · bias_data','in','16','부호 있는 Q5.10'],['last_input','out','1','이 탭이 출력 하나의 마지막'],['out_enable','out','1',''],['out_data','out','16',''],['INPUT_FRAC_BITS','param','10','core가 넘기는 소수 비트 수'],['ACC_W (mac_packed로)','param','47','최상위 비트 번호. 누산기는 [47:0] 48비트']]},
+ core:{d:'연산 코어. MAC, 잔차 덧셈, ReLU, 풀링, GAP가 직렬로 연결돼요. 단축 경로 값을 7단 지연해 MAC 결과와 맞춰요. (rtl/core/core.sv)',p:[['clk / nrst','in','1',''],['mac_enable','in','1',''],['mac_iteration','in','16','탭 수 N'],['residual_enable','in','1',''],['relu_enable','in','1',''],['pooling_enable','in','1','안 씀'],['pooling_iteration','in','16',''],['gap_enable','in','1',''],['gap_iteration','in','16','평균 낼 개수'],['in_enable','in','1','이 클럭의 입력이 유효'],['in_data','in','16','feature, 0, 또는 단축 경로 값'],['kernel_data','in','16',''],['bias_data','in','16','첫 탭 때 읽음'],['out_enable','out','1','결과 유효'],['out_data','out','16','']]},
+ mac_accumulate:{d:'호섭 MAC(mac_packed)을 감싼 어댑터. 마지막 탭을 알려 주고, MAC을 껐을 때의 우회 길을 줘요. R5에서 R6로 오며 바뀐 파일은 이것 하나예요. (rtl/core/mac_accumulate.v)',p:[['clk / nrst','in','1',''],['enable','in','1','0이면 값이 우회'],['iteration','in','16','탭 수'],['in_enable','in','1',''],['in_data · kernel_data · bias_data','in','16','부호 있는 Q5.10'],['last_input','out','1','이 탭이 출력 하나의 마지막'],['out_enable','out','1',''],['out_data','out','16',''],['INPUT_FRAC_BITS','param','10','코어가 넘기는 소수 비트 수'],['ACC_W (mac_packed로)','param','47','최상위 비트 번호. 누산기는 [47:0] 48비트']]},
  buffer:{d:'쓰기 포트 1개 + 읽기 포트 1개인 메모리. 읽기는 1클럭 늦게 나와요. 용량은 2^DEPTH 워드. 두 클럭 포트에 같은 clk를 이어요. (rtl/compute/buffer.v)',p:[['DEPTH','param','11 (기본)','주소 비트 수'],['BITWIDTH','param','16',''],['clka','in','1','쓰기 클럭'],['wea','in','1','쓰기 허용'],['addra','in','DEPTH','쓰기 주소'],['dina','in','16','쓸 값'],['clkb','in','1','읽기 클럭'],['addrb','in','DEPTH','읽기 주소'],['doutb','out','16','다음 클럭에 나옴']]}};
 let msel='controller';
 function drawMod(){
@@ -1590,7 +1615,7 @@ function drawMod(){
 
 /* 16 진척 */
 (function(){
-  const rows=[['M0','기준 하나로 고정','ok','끝남','rtl/profile.f의 RTL 15개와 계보 표'],['M1','컴파일 통과','ok','끝남','XSim · Verilator · Vivado 프로젝트'],['M2','core 혼자 검증','ok','끝남','tb_core 로짓 13/13 · MAC 경계 9/9 · 긴 누산 7/7'],['M3','controller + 주소, 한 층 일치','ok','끝남','R6에서 명령마다 버퍼에 쓴 워드를 기준과 대조'],['M4','명령 30개 전체 시뮬','ok','끝남','팀 브랜치 AXI UVM · 30/30 DONE · 로짓 10/10 · 54.12 dB'],['M5','Vivado 블록 디자인 · 합성','ok','배선 통과','R7 OOC·PS 통합 모두 100 MHz setup·hold 통과'],['M6','보드에서 실행','risk','실행 0회','R7 배포 이미지 파티션 확인 · 실물 부팅·추론 로그 없음'],['M7','결과 정리','open','진행 중','docs의 시험 기록과 이 도감. 실측 칸은 비어 있어요']];
+  const rows=[['M0','기준 하나로 고정','ok','끝남','rtl/profile.f의 RTL 15개와 계보 표'],['M1','컴파일 통과','ok','끝남','XSim · Verilator · Vivado 프로젝트'],['M2','연산 코어 단독 검증','ok','끝남','tb_core 로짓 13/13 · MAC 경계 9/9 · 긴 누산 7/7'],['M3','컨트롤러 주소와 명령별 버퍼 결과 대조','ok','끝남','R6에서 명령마다 버퍼에 쓴 워드를 기준과 대조'],['M4','명령 30개 통합 시뮬레이션','ok','끝남','팀 브랜치 AXI UVM · 30/30 DONE · 로짓 10/10 · 54.12 dB'],['M5','Vivado 블록 디자인 · 합성','ok','배선 통과','R7 OOC·PS 통합 모두 100 MHz setup·hold 통과'],['M6','보드에서 실행','risk','실행 0회','R7 배포 이미지 파티션 확인 · 실물 부팅·추론 로그 없음'],['M7','결과 정리','open','진행 중','docs의 시험 기록과 이 도감. 실측 칸은 비어 있어요']];
   $('road').innerHTML=rows.map(([n,t,c,s,d])=>`<div class="row" style="gap:10px;align-items:baseline;border-bottom:1px solid var(--line);padding-bottom:7px"><b class="mono" style="flex:0 0 30px">${n}</b><span style="flex:1 1 220px">${t}</span><span class="st ${c}" style="flex:0 0 auto">${s}</span><span class="note" style="margin:0;flex:2 1 300px">${d}</span></div>`).join('');
 })();
 
@@ -1628,7 +1653,7 @@ function drawMod(){
 
 /* 시작 상태 + 목차 */
 drawMod(); drawFsm(); setLoopCmd(1); selectCmd(1);
-const GROUPS=[['개요',['overview','model-io','q510','network']],['시스템',['system','commands','buffers']],['계산',['core','loop','fsm','timing']],['구조',['modules','ports','files']],['검증',['verify','ppa','progress','glossary']]];
+const GROUPS=[['R8.1 설계',["r81","r81-clock","r81-bank","r81-proof"]],['보존 · 개요',['overview','model-io','q510','network']],['보존 · 시스템',['system','commands','buffers']],['보존 · 계산',['core','loop','fsm','timing']],['보존 · 구조',['modules','ports','files']],['보존 · 검증',['verify','ppa','progress','glossary']]];
 const secOf={}; GROUPS.forEach(([n,ids],gi)=>ids.forEach(id=>secOf[id]=gi));
 $('tabs').innerHTML=GROUPS.map(([n,ids],i)=>`<a href="#${ids[0]}" data-g="${i}">${n}</a>`).join('');
 let curG=-1;
@@ -1647,25 +1672,25 @@ const redraw=()=>drawLoop();
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 
-/* 04 블록도: PS · IP · PL 사이로 값이 도는 길 */
+/* 04 블록도: PS · IP · PL 사이로 PS·DMA·가속기 사이의 전송 경로 */
 (function(){
 const NODE={
  cpu:[28,64,194,64,'ARM CPU','inference.c 실행'],
  gp:[290,64,148,64,'GP SmartConnect','GP0 → AXI-Lite'],
- reg:[540,64,160,64,'CMD · ROUTE','명령 · 상태 · 보낼 곳'],
+ reg:[540,64,160,64,'CMD · ROUTE','명령 · 응답 · 전송 경로'],
  ddr_w:[42,262,166,106,'가중치','271,690 워드'],
- ddr_i:[42,392,166,50,'입력 사진','3,072 워드'],
+ ddr_i:[42,392,166,50,'입력 사진','3,072워드'],
  ddr_l:[42,524,166,50,'로짓','10 워드'],
  kdma:[290,262,148,50,'MM2S · ROUTE 1','kernel 보낼 때'],
  bdma:[290,318,148,50,'MM2S · ROUTE 2','bias 보낼 때'],
  fdma:[290,392,148,50,'MM2S · ROUTE 0','feature 보낼 때'],
  odma:[290,524,148,50,'S2MM','스트림 → 메모리'],
- ctl:[544,178,458,52,'controller','상태 머신 · 명령 표 · 주소 만들기'],
+ ctl:[544,178,458,52,'controller','FSM · 명령표 · 주소 생성'],
  kb:[544,262,116,50,'KB','커널 · 2¹⁶'],
  bb:[544,318,116,50,'BB','bias · 2⁶'],
  fb0:[544,392,116,50,'FB0','feature · 2¹⁴'],
  fb1:[544,448,116,50,'FB1','feature · 2¹⁴'],
- rb:[544,516,116,50,'RB','지름길 · 2¹⁴'],
+ rb:[544,516,116,50,'RB','단축 경로 · 2¹⁴'],
  mux:[700,392,82,174,'입력 선택','FB · RB · 0'],
  core:[838,262,164,320,'core','']
 };
@@ -1745,28 +1770,28 @@ const PH=[
  {k:'prep',b:'0 준비',t:'0 · 준비: DDR에 올려 두기',st:[['ok','소스에서 확인'],['risk','보드 미검증']],p:'가중치와 입력은 펌웨어 이미지에 같이 묶여 있어요. JTAG로 내려받거나 SD의 BOOT.BIN으로 부팅하면 DDR에 올라가요. DMA는 DDR에 있는 것만 보낼 수 있어요.',
   kv:[['길','부팅 이미지 → DDR'],['양','ResNet-20 가중치 543,380 B · 입력 6,144 B (Toy 몫도 같이 묶임)'],['근거','hw/sw/pack.js · build.js · build/models.h'],['확인한 것','ELF 안의 묶음이 32바이트 정렬로 DDR 구간에 있는지, BOOT.BIN 세 파티션의 내용']],
   f:()=>({e:['cpu_ddr'],n:{cpu:'data',ddr_w:'data',ddr_i:'data'}})},
- {k:'cmd',b:'1 명령 쓰기',t:'1 · 명령 쓰기',st:[OK],p:'CPU가 32비트 명령 워드를 CMD 레지스터에 써요. 레지스터는 그 값을 cfg 선으로, 쓰였다는 표시를 1클럭 펄스로 controller에 넘겨요. controller는 지금 차례의 명령이 맞는지 30행 표와 대조해요.',
+ {k:'cmd',b:'1 명령 쓰기',t:'1 · 명령 쓰기',st:[OK],p:'CPU가 32비트 CMD 레지스터에 하위 28비트 명령 필드를 써요. 레지스터는 그 값을 cfg 선으로, 쓰였다는 표시를 1클럭 펄스로 컨트롤러에 넘겨요. 컨트롤러는 지금 차례의 명령이 맞는지 30행 표와 대조해요.',
   kv:[['길','CPU → GP0 → fabric → axi_lite_reg → controller'],['양','명령마다 1워드 · 모두 30번'],['근거','hw/sw/inference.c의 wr(CMD) · rtl/compute/axi_lite_reg.v · controller.sv DECODE']],
   f:()=>({e:['cpu_gp_w','gp_reg_a','gp_reg_b','reg_ctl'],n:{cpu:'ctl',gp:'ctl',reg:'ctl',ctl:'ctl'}})},
- {k:'inf',b:'2 입력 받기',t:'2 · 입력 받기 (명령 0에서 한 번)',st:[OK],p:'CPU가 ROUTE에 0을 쓰고 DMA에 시작 주소와 길이를 써 줘요. DMA가 DDR에서 입력을 읽어 스트림으로 보내고, fabric이 feature 포트로 넘겨요. controller는 쓰기 주소를 0부터 올리며 FB0에 쌓아요. 마지막 워드에 tlast가 제자리에 와야 DONE이에요.',
-  kv:[['길','DDR → DMA MM2S → fabric (ROUTE 0) → FB0'],['양',`3,072 워드 (32×32×3) · ${fmt(C[0].uvm)}클럭`],['근거','inference.c의 launch(TX) · controller.sv IN_FEATURE']],
+ {k:'inf',b:'2 입력 받기',t:'2 · 입력 받기 (명령 0에서 한 번)',st:[OK],p:'CPU가 ROUTE에 0을 쓰고 DMA에 시작 주소와 길이를 써 줘요. DMA가 DDR에서 입력을 읽어 스트림으로 보내고, fabric이 feature 포트로 넘겨요. 컨트롤러는 쓰기 주소를 0부터 올리며 FB0에 쌓아요. 마지막 워드에 tlast가 제자리에 와야 DONE이에요.',
+  kv:[['길','DDR → DMA MM2S → fabric (ROUTE 0) → FB0'],['양',`3,072워드 (32×32×3) · ${fmt(C[0].uvm)}클럭`],['근거','inference.c의 launch(TX) · controller.sv IN_FEATURE']],
   f:()=>({e:['cpu_gp_w:ctl','gp_dma','ddr_f','f_a','f_b','ctl_buf'],n:{cpu:'ctl',gp:'ctl',ddr_i:'data',fdma:'data',fb0:'data',ctl:'ctl'}})},
- {k:'inp',b:'3 가중치 받기',t:'3 · 가중치 받기 (계산 명령마다)',st:[OK],p:'ROUTE 1로 kernel을 다 보낸 뒤 ROUTE 2로 bias를 보내요. 어디부터 얼마나 보낼지는 표(models.h)에 명령마다 적혀 있어요. controller는 KB와 BB에 0번 주소부터 쌓고, 둘 다 끝나야 계산으로 넘어가요.',
+ {k:'inp',b:'3 가중치 받기',t:'3 · 커널·편향 수신 (MAC 사용 명령)',st:[OK],p:'ROUTE 1로 커널 가중치를 다 보낸 뒤 ROUTE 2로 편향을 보내요. 어디부터 얼마나 보낼지는 표(models.h)에 명령마다 적혀 있어요. 컨트롤러는 KB와 BB에 0번 주소부터 쌓고, 둘 다 끝나야 계산으로 넘어가요.',
   kv:[['길','DDR → DMA MM2S → fabric (ROUTE 1 · 2) → KB · BB'],['양',`kernel 최대 36,864 워드 · bias 최대 64 워드 · 계산 명령 ${NMAC}개`],['근거','inference.c의 route 반복 · controller.sv IN_PARAM']],
   f:()=>({e:['cpu_gp_w:ctl','gp_dma','ddr_k','k_a','k_b','ddr_b','b_a','b_b','ctl_buf'],n:{cpu:'ctl',gp:'ctl',ddr_w:'data',kdma:'data',bdma:'data',kb:'data',bb:'data',ctl:'ctl'}})},
- {k:'run',b:'4 계산',t:'4 · 계산',st:[OK],cur:1,p:'controller가 주소 세 개(feature · kernel · bias)를 만들어 버퍼에 줘요. 주소는 세 단을 거쳐 나가고, BRAM 한 클럭 뒤에 값이 core로 들어가요. core가 곱해서 더한 결과는 읽던 FB가 아닌 반대쪽 FB에 쌓여요. 명령이 끝나면 두 FB의 역할이 바뀌어요.',
+ {k:'run',b:'4 계산',t:'4 · 주 경로 합성곱',st:[OK],cur:1,p:'컨트롤러가 주소 세 개(feature · kernel · bias)를 만들어 버퍼에 줘요. 주소는 세 단을 거쳐 나가고, BRAM 한 클럭 뒤에 값이 코어로 들어가요. 코어가 곱해서 더한 결과는 읽던 FB가 아닌 반대쪽 FB에 쌓여요. 명령이 끝나면 두 FB의 역할이 바뀌어요.',
   kv:[['길','FB[cur] → 입력 선택 → core · KB · BB → core · core → FB[~cur]'],['양',`명령 1 기준 곱셈 ${fmt(C[1].slots)}번 · 출력 16,384 워드 · ${fmt(C[1].uvm)}클럭`],['근거','controller.sv RUN · DRAIN · top_bottleneck.sv · core.sv']],
   f:c=>run('fb'+c,'fb'+(1-c))},
- {k:'skc',b:'5a 지름길 복사',t:'5a · 지름길 보관: 그대로 복사 (SKIP)',st:[OK],cur:1,p:'곱셈을 하지 않아요. FB[cur]에서 읽은 값이 MAC을 끈 core를 그대로 지나 같은 주소로 RB에 쓰여요. FB 역할은 바뀌지 않아요.',
+ {k:'skc',b:'5a 단축 경로 복사',t:'5a · 단축 경로 보관: 그대로 복사 (SKIP)',st:[OK],cur:1,p:'곱셈을 하지 않아요. FB[cur]에서 읽은 값이 MAC을 끈 코어를 그대로 지나 같은 주소로 RB에 쓰여요. FB 역할은 바뀌지 않아요.',
   kv:[['길','FB[cur] → 입력 선택 → core (MAC 끔) → RB'],['양',`블록 입력 크기만큼 (최대 16,384 워드) · ${NSK}번 · 한 번에 ${fmt(C[2].uvm)}클럭 이하`],['근거','controller.sv의 copy_feature · mac_accumulate.v의 우회 길']],
   f:c=>({e:['ctl_buf','ctl_core','core_ctl','fb'+c+'_mux','mux_core','core_j','j_l',...busTo('rb')],n:{ctl:'ctl',['fb'+c]:'data',mux:'data',core:'res',rb:'res'}})},
- {k:'skv',b:'5b 지름길 conv',t:'5b · 지름길 보관: 1×1 conv (SKIP_CONV)',st:[OK],cur:1,p:'크기가 줄어드는 블록에서는 지름길도 계산이 필요해요. 4번과 같은 길로 계산하되, 결과를 FB가 아니라 RB에 써요. FB 역할은 바뀌지 않아요.',
+ {k:'skv',b:'5b 투영 합성곱',t:'5b · 단축 경로: 1×1 투영 합성곱 (SKIP_CONV)',st:[OK],cur:1,p:'크기가 줄어드는 블록에서는 단축 경로도 계산이 필요해요. 4번과 같은 길로 계산하되, 결과를 FB가 아니라 RB에 써요. FB 역할은 바뀌지 않아요.',
   kv:[['길','FB[cur] → core → RB'],['양',`${NSC}번 (크기가 줄어드는 블록) · ${fmt(C[11].uvm)} · ${fmt(C[20].uvm)}클럭`],['근거','controller.sv: cfg[7]이 1이면 결과를 RB에 쓰고 cur를 안 뒤집음']],
   f:c=>run('fb'+c,'rb')},
- {k:'res',b:'6 지름길 더하기',t:'6 · 지름길 더하기 (RESIDUAL_RELU)',st:[OK],cur:1,p:'블록의 두 번째 conv예요. 마지막 탭 바로 다음 칸에 RB 값을 in_data로 한 번 더 넣어요. core는 그 값을 7단 지연해 MAC 결과와 더해요.',
-  kv:[['길','4번과 같음 + RB → 입력 선택 → core'],['양','출력 1개마다 지름길 값 1개'],['근거','controller.sv의 issue_shortcut · feed_skip · core.sv의 waiting_for_skip']],
+ {k:'res',b:'6 단축 경로 더하기',t:'6 · 단축 경로 더하기 (RESIDUAL_RELU)',st:[OK],cur:1,p:'잔차 블록의 두 번째 합성곱이에요. 마지막 탭 바로 다음 칸에 RB 값을 in_data로 한 번 더 넣어요. 코어는 그 값을 7단 지연해 MAC 결과와 더해요.',
+  kv:[['길','4번과 같음 + RB → 입력 선택 → core'],['양','출력 1개마다 단축 경로 값 1개'],['근거','controller.sv의 issue_shortcut · feed_skip · core.sv의 waiting_for_skip']],
   f:c=>{const r=run('fb'+c,'fb'+(1-c)); r.e.push('rb_mux'); r.n.rb='data'; return r;}},
- {k:'poll',b:'7 끝 확인',t:'7 · 끝났는지 확인',st:[OK],p:'CPU가 CMD를 되풀이해서 읽어요. 상위 4비트가 1(DONE)이면 다음 명령으로 가고, bit 31(오류)이 서면 멈춰요.',
+ {k:'poll',b:'7 상태 폴링',t:'7 · 상태 레지스터 폴링',st:[OK],p:'CPU가 CMD를 되풀이해서 읽어요. 상위 4비트의 값이 0x1(DONE)이면 다음 명령으로 가고, bit 31(오류)이 서면 멈춰요.',
   kv:[['길','controller → axi_lite_reg → GP0 → CPU'],['근거','inference.c의 wait_bits(CMD) · axi_lite_reg.v의 rdata']],
   f:()=>({e:['ctl_reg','reg_gp_b','reg_gp_a','gp_cpu_r'],n:{ctl:'ctl',reg:'ctl',gp:'ctl',cpu:'ctl'}})},
  {k:'out',b:'8 결과 내보내기',t:'8 · 결과 내보내기 (마지막 명령 FC_OUT)',st:[OK],cur:1,p:'CPU가 수신 DMA를 먼저 켜고 명령을 써요. FC도 곱해서 더하는 계산이라, 4번과 같은 길로 로짓 10개를 FB[~cur]에 써요(파랑). 그다음 그 10개를 읽어 결과 스트림으로 내보내요(초록). DMA가 DDR에 쓰고, CPU가 DDR에서 읽어요.',
@@ -1856,7 +1881,7 @@ const F={ // id:[묶음, 이름, 역할, 꼬리표]
  r_axi:['rtl','compute/axi_bottleneck.sv','가장 바깥 모듈. AXI 포트를 받아 레지스터와 top에 나눠 줘요. 리셋 동기화가 여기 있어요.'],
  r_reg:['rtl','compute/axi_lite_reg.v','명령 레지스터 1개. 쓰기 펄스와 상태 읽기.'],
  r_top:['rtl','compute/top_bottleneck.sv','controller · core · 버퍼 5개를 묶고 core 입력을 골라요.'],
- r_ctl:['rtl','compute/controller.sv','상태 머신, 30행 명령 표, 카운터, 주소 3단. 주석은 명령 선택과 상태 전환, BRAM 읽기와 결과 쓰기를 구분해요.'],
+ r_ctl:['rtl','compute/controller.sv','상태 기계(FSM), 30행 명령표, 카운터, 3단 주소 파이프라인. 주석은 명령 선택과 상태 전환, BRAM 읽기와 결과 쓰기를 구분해요.'],
  r_buf:['rtl','compute/buffer.v','BRAM 한 개. 쓰기 포트 1개 + 읽기 포트 1개.'],
  r_core:['rtl','core/core.sv','MAC부터 GAP까지 다섯 단계를 줄로 이어요.'],
  r_acc:['rtl','core/mac_accumulate.v','호섭 MAC을 감싼 어댑터. 누산 폭 48비트를 넘기는 곳.'],
@@ -1864,8 +1889,8 @@ const F={ // id:[묶음, 이름, 역할, 꼬리표]
  r_sub:['rtl','core/residual.v · relu.v · pooling.v · general_average_pooling.v','MAC 뒤의 네 단계.'],
  b_axi:['tb','tb_axi_bottleneck/','ResNet-20 전체를 AXI로 넣는 UVM 시험의 맨 위.'],
  b_toy:['tb','tb_axi_bottleneck_toy/','Toy 명령 5개를 AXI로 넣는 UVM 시험의 맨 위.'],
- b_uns:['tb','tb_axi_bottleneck_partial · conv1x1 · conv3x3 · conv3x3stride · stepbystep','브랜치의 나머지 시험 5개. 이 controller의 고정 명령 순서와 맞지 않아요.','미지원'],
- b_core:['tb','tb_core/ (tb_core.sv · tb_core.f · include/)','AXI와 controller 없이 core를 직접 구동해요. 주소 순서, 드라이버, 채점이 include에 있어요.'],
+ b_uns:['tb','tb_axi_bottleneck_partial · conv1x1 · conv3x3 · conv3x3stride · stepbystep','브랜치의 나머지 시험 5개. 이 컨트롤러의 고정 명령 순서와 맞지 않아요.','미지원'],
+ b_core:['tb','tb_core/ (tb_core.sv · tb_core.f · include/)','AXI와 controller 없이 코어를 직접 구동해요. 주소 순서, 드라이버, 채점이 include에 있어요.'],
  b_uvm:['tb','libs/uvm/','AXI-Lite · 스트림 agent, 명령 순서, 채점, 시험 클래스.'],
  b_if:['tb','libs/interfaces/ · model_contract_pkg.sv','AXI-Lite와 스트림의 신호 묶음, TB와 모델이 함께 쓰는 약속.'],
  b_model:['tb','libs/models/resnet20 · toy (model_pkg · model_program · model_data)','모델별 명령 표와 데이터 읽기.'],
@@ -1970,7 +1995,7 @@ drawMap();
 /* 재료 × 쓰는 곳 */
 const COL=['AXI 전체 (UVM)','코어 직접 (tb_core)','48비트 경계','Vivado 프로젝트','펌웨어 · 부팅'];
 const MX=[
- ['RTL 15개 (rtl/profile.f)',['use','전부 올림'],['use','전부 읽고 core를 대상으로'],['use','MAC 파일만'],['use','전부 넣음'],['no','–']],
+ ['RTL 15개 (rtl/profile.f)',['use','전부 올림'],['use','전부 읽고 코어를 대상으로'],['use','MAC 파일만'],['use','전부 넣음'],['no','–']],
  ['fabric.v',['no','–'],['no','–'],['no','–'],['use','PS 프로젝트에 올림'],['no','–']],
  ['weight.bin · 입력',['use','tb/libs/models/*/data'],['use','같은 파일'],['no','–'],['no','–'],['warn','hw/sw/fixtures와 TB 사본 대조']],
  ['명령 표',['use','model_program.svh'],['warn','layers.txt · toy-layers.txt'],['no','–'],['use','controller.sv 안의 표'],['warn','fixtures의 model_program.svh']],
@@ -1979,7 +2004,7 @@ const MX=[
  ['돌리는 법',['use','behav_sim.bat tb_axi_bottleneck'],['use','behav_sim.bat tb_core'],['use','run-acc48.ps1'],['use','project.ps1 ooc · ps · check'],['plan','build.ps1 · BOOT.BIN · run_jtag.tcl']],
  ['결과가 남는 곳',['use','docs/perf-*.txt'],['use','verification/core/results'],['use','docs/r6-regression.txt'],['use','_gen/ 프로젝트·보고서'],['risk','보드 로그 없음']]
 ];
-$('fmx').innerHTML='<tr><th>재료 ＼ 쓰는 곳</th>'+COL.map(c=>`<th>${c}</th>`).join('')+'</tr>'+MX.map(([n,...cs])=>`<tr><th scope="row">${n}</th>${cs.map(([k,t])=>`<td class="mx ${k}">${t}</td>`).join('')}</tr>`).join('');
+$('fmx').innerHTML='<tr><th>파일 ＼ 사용처</th>'+COL.map(c=>`<th>${c}</th>`).join('')+'</tr>'+MX.map(([n,...cs])=>`<tr><th scope="row">${n}</th>${cs.map(([k,t])=>`<td class="mx ${k}">${t}</td>`).join('')}</tr>`).join('');
 })();
 
 $('hier').addEventListener('click',e=>{const b=e.target.closest('button[data-m]'); if(b){msel=b.dataset.m;drawMod();}});
@@ -2037,7 +2062,7 @@ PM.prototype.done=function(){ const svg=$(this.id), info=$(this.id+'-info'); svg
   m.wire('ext:s_axi_ar* · r*','reg.AR · R (읽기 8개)',{bus:1,info:'바깥 AXI-Lite 읽기 채널 ↔ u_axi_lite_reg (araddr · arprot · arvalid · arready · rdata · rresp · rvalid · rready)'});
   m.wire({x:232,y:m.y('reg.s_axi_aclk'),label:'s_axi_aclk'},'top.clk',{d:`M232,${m.y('reg.s_axi_aclk')}V${m.y('top.clk')}H600`,dot:[232,m.y('reg.s_axi_aclk')]});
   m.wire({x:252,y:m.y('reg.s_axi_aresetn'),label:'rst_n_sync (클럭 에지에서 갱신)'},'top.nrst',{d:`M252,${m.y('reg.s_axi_aresetn')}V${m.y('top.nrst')}H600`,dot:[252,m.y('reg.s_axi_aresetn')]});
-  m.wire('reg.cfg_data[31:0]','top.cfg[31:0]',{mx:580,bus:1,info:'u_axi_lite_reg.cfg_data → (wire cfg) → u_top_bottleneck.cfg · 32비트 명령'});
+  m.wire('reg.cfg_data[31:0]','top.cfg[31:0]',{mx:580,bus:1,info:'u_axi_lite_reg.cfg_data → (wire cfg) → u_top_bottleneck.cfg · 32비트 설정 버스(명령 필드 [27:0])'});
   m.wire('reg.cfg_write','top.cfg_enable',{mx:566,info:'u_axi_lite_reg.cfg_write → (wire cfg_enable) → u_top_bottleneck.cfg_enable · 쓰기 다음 클럭의 1클럭 펄스'});
   m.wire('top.cfg_response[3:0]','reg.cfg_status[3:0]',{mx:552,bus:1,info:'u_top_bottleneck.cfg_response → (wire cfg_response) → u_axi_lite_reg.cfg_status · 읽기 [31:28] 응답 · cfg_write와 겹친 직전 DONE만 0'});
   for(const n of ['feature','kernel','bias']) for(const [p,q,dir] of [['valid','tvalid',1],['ready','tready',0],['last','tlast',1],['data[15:0]','tdata[15:0]',1]]){
@@ -2065,7 +2090,7 @@ PM.prototype.done=function(){ const svg=$(this.id), info=$(this.id+'-info'); svg
   m.ext('end_of_file','R',1020,m.y('ctl.end_of_file')); m.wire('ctl.end_of_file','ext:end_of_file',{info:'u_controller.end_of_file → top의 end_of_file 포트. 한 층 위(axi_bottleneck)에서는 잇지 않았어요'});
   for(const p of CP) p==='out_enable'?m.wire('core.'+p,'ctl.'+p):m.wire('ctl.'+p,'core.'+p,{bus:p.includes('[')});
   m.wire('ctl.feed_pad','sel.feed_pad',{info:'u_controller.feed_pad → core_in_data 선택: 1이면 0 (패딩)'});
-  m.wire('ctl.feed_skip','sel.feed_skip',{info:'u_controller.feed_skip → core_in_data 선택: 1이면 RB 값 (지름길)'});
+  m.wire('ctl.feed_skip','sel.feed_skip',{info:'u_controller.feed_skip → core_in_data 선택: 1이면 RB 값 (단축 경로)'});
   m.wire('sel.in_data','core.in_data[15:0]',{bus:1,info:'core_in_data = feed_pad ? 0 : feed_skip ? rmem_rd_data : fmem_rd_data[fmem_rd_bank] → u_core.in_data'});
   // 버퍼 5개
   m.frame(225,700,770,158,'버퍼 5개 · buffer.v · 읽기는 다음 클럭');
@@ -2088,16 +2113,35 @@ PM.prototype.done=function(){ const svg=$(this.id), info=$(this.id+'-info'); svg
     m.box({id,x,y:Y,w:W,title:t,sub:mod.length>14?'':mod,cls:'b-top',L,R:Rr||['out_enable','out_data']});
     m.text(x+40,96,en,'pt','middle'); m.wire({x:x+40,y:101,label:'core 입력 '+en},{x:x+40,y:Y-1,label:t+'.enable'},{d:`M${x+40},101V${Y-1}`});
     if(it){ m.text(x+116,70,it,'pt','middle'); m.wire({x:x+116,y:75,label:'core 입력 '+it},{x:x+116,y:Y-1,label:t+'.iteration'},{d:`M${x+116},75V${Y-1}`,bus:1}); }
-    if(i){ const p=N[i-1][0]; m.wire(p+'.out_enable',id+'.in_enable',i===1?{info:'u_mac.out_enable (mac_valid). residual을 켠 명령에서는 7단 지연한 지름길 valid(skip_valid_pipe[6])가 대신 u_residual.in_enable로 가요'}:{}); m.wire(p+'.out_data',id+'.in_data',{bus:1}); } });
-  [['in_enable','in_enable'],['in_data[15:0]','in_data'],['kernel_data[15:0]','kernel_data'],['bias_data[15:0]','bias_data']].forEach(([e,p])=>{ m.ext(e,'L',144,m.y('mac.'+p)); m.wire('ext:'+e,'mac.'+p,p==='in_enable'?{info:'core 입력 in_enable → u_mac.in_enable. 지름길 칸을 기다리는 동안(waiting_for_skip)에는 MAC에 넣지 않아요'}:{bus:e.includes('[')}); });
+    if(i){ const p=N[i-1][0]; m.wire(p+'.out_enable',id+'.in_enable',i===1?{info:'u_mac.out_enable (mac_valid). residual을 켠 명령에서는 7단 지연한 단축 경로 valid(skip_valid_pipe[6])가 대신 u_residual.in_enable로 가요'}:{}); m.wire(p+'.out_data',id+'.in_data',{bus:1}); } });
+  [['in_enable','in_enable'],['in_data[15:0]','in_data'],['kernel_data[15:0]','kernel_data'],['bias_data[15:0]','bias_data']].forEach(([e,p])=>{ m.ext(e,'L',144,m.y('mac.'+p)); m.wire('ext:'+e,'mac.'+p,p==='in_enable'?{info:'core 입력 in_enable → u_mac.in_enable. 단축 경로 칸을 기다리는 동안(waiting_for_skip)에는 MAC에 넣지 않아요'}:{bus:e.includes('[')}); });
   const yi=m.y('mac.in_data'), rx=X0+W+G;
   m.wire({x:168,y:yi,label:'core 입력 in_data (마지막 탭 다음 칸)'},'res.skip_data',{d:`M168,${yi}V268H${rx-16}V${m.y('res.skip_data')}H${rx}`,dot:[168,yi],bus:1,info:'in_data → skip0 … skip6 (7단 지연) → u_residual.skip_data'});
-  m.text(180,286,'마지막 탭 다음 칸의 in_data가 지름길 값이에요. skip0 … skip6의 7단 지연으로 MAC 결과와 만나요','bs');
+  m.text(180,286,'마지막 탭 다음 칸의 in_data가 단축 경로 값이에요. skip0 … skip6의 7단 지연으로 MAC 결과와 만나요','bs');
   const gx=X0+4*(W+G)+W; m.ext('out_enable','R',gx+46,m.y('gap.out_enable')); m.ext('out_data[15:0]','R',gx+46,m.y('gap.out_data'));
   m.wire('gap.out_enable','ext:out_enable'); m.wire('gap.out_data','ext:out_data[15:0]',{bus:1});
   m.done(); })();
 })();
 
 </script>
-</body>
+<script>(()=>{let fig=document.getElementById('first-paths');for(const b of fig.querySelectorAll('button'))b.onclick=()=>{for(const s of fig.querySelectorAll('[data-pane]'))s.hidden=s.dataset.pane!==b.dataset.scene;for(const s of fig.querySelectorAll('button'))s.setAttribute('aria-pressed',String(s===b))}})()</script><script>(()=>{
+const el=n=>document.getElementById('r81-'+n), option=(text,value)=>new Option(text,value);
+// One column is one rising edge. Samples are post-edge; explanatory inputs are explicitly pre-edge.
+const scenes=[
+['명령 수락과 첫 입력','리셋 직후, ResNet INPUT(0x009F7C01)을 보내고 첫 워드 앞에서 한 클럭 쉬어요.',0,['state_now','resp_state','cnt_feature'],[['DECODE','0x0',0],['FEATURE','0x2',0],['FEATURE','0x2',0],['FEATURE','0x2',1]],[['IDLE · cfg_enable 상승','cfg_update ← cfg','명령을 잡아요. 아직 FB 쓰기는 없어요.'],['DECODE · 명령표 0행 일치','layer_state = MAC_INPUT','FB0을 고르고 입력 ready가 올라가요.'],['valid=0, ready=1','수락 없음 · 주소 0','ready만으로는 FB에 쓰지 않아요.'],['valid=1, ready=1, last=0','FB0[0] 쓰기 · 다음 주소 1','여기서 주소는 쓰기 직전의 cnt_feature예요.']]],
+['입력의 마지막 워드','ResNet에서는 3,072번째 워드를 주소 3,071에 써요. 정상 TLAST의 예예요.',0,['state_now','resp_state','cnt_feature'],[['FEATURE','0x2',3071],['IDLE','0x1',3072],['IDLE','0x1',3072]],[['cnt_feature=3070 · 수락, last=0','FB0[3070] 쓰기','마지막 번호와 총개수는 하나 차이예요.'],['cnt_feature=3071 · 수락, last=1','FB0[3071] 쓰기 · DONE','feature_end가 성립해 cnt_layer가 1이 돼요.'],['IDLE · 새 명령 없음','응답 0x1 유지','완료 응답은 반드시 한 클럭짜리 펄스가 아니에요.']]],
+['파라미터 대기와 RUN 응답','ResNet 첫 합성곱에서 bias가 먼저 끝나고 kernel의 마지막 워드가 늦게 오는 예예요.',0,['state_now','resp_state','kernel_done','bias_done'],[['PARAM','0x2',0,1],['PARAM','0x2',0,1],['PARAM','0x2',1,1],['RUN','0x4',1,1],['RUN','0x0',1,1]],[['bias 주소 15 · valid=ready=last=1','BB[15] 쓰기 · bias_ready=0','kernel은 독립이라 계속 받을 수 있어요.'],['kernel_valid=0 · kernel_ready=1','kernel 미수락','다른 채널을 기다리는 동안 bias 주소는 바뀌지 않아요.'],['kernel 주소 431 · valid=ready=last=1','KB[431] 쓰기 · kernel_done=1','양쪽 done이 지금 보이지만 FSM은 이 에지 직전 값을 읽었어요.'],['PARAM · kernel_done & bias_done','STATE_RUN · RESP_RUN(0x4)','RUN에 들어가고 첫 슬롯을 발행할 조건이 생겨요.'],['RUN · 첫 core_issue=1','STATE_RUN · RESP_IDLE(0x0)','응답 블록에는 RUN 분기가 없어요. 내부 연산은 계속돼요.']]],
+['주소 발행부터 코어 입력까지','긴 파라미터 적재 뒤 RUN의 첫 패딩 탭을 추적해요. 다음 슬롯도 매 클럭 연달아 발행해요.',0,['slot_valid_s1','slot_valid_s2','slot_valid_s3','in_enable'],[[1,0,0,0],[1,1,0,0],[1,1,1,0],[1,1,1,1],[1,1,1,1]],[['core_issue=1 · 첫 탭','addr_in_row_s1, addr_in_col_s1','패딩 좌표는 음수가 될 수 있어요.'],['S1 좌표와 채널','feature_out_of_bounds_s2=1','픽셀 번호와 경계 여부를 따로 저장해요.'],['S2 픽셀·채널','S3 주소 · 패딩 FB 주소 0','KB·BB·RB 주소도 S3에 맞춰 나와요. 주소가 보인다고 아직 읽은 건 아니에요.'],['BRAM이 S3 주소를 샘플','BRAM dout · in_enable=1 · feed_pad=1','동기 읽기값과 제어가 함께 나와요. 이 탭의 코어 입력은 FB[0]이 아니라 0이에요.'],['in_enable=1 · in_data=0','코어가 첫 탭을 받아요','같은 에지에서 BRAM은 이미 다음 슬롯의 주소를 읽어요.']]],
+['마지막 탭 발행과 DRAIN 진입','ResNet 첫 합성곱의 마지막 출력점이에요. 이 장면의 E0을 다음 장면의 기준으로도 써요.',0,['state_now','resp_state','all_slots_issued'],[['DRAIN','0x0',1],['DRAIN','0x0',1],['DRAIN','0x0',1]],[['RUN · core_issue=1 · run_end=1','STATE_DRAIN · 마지막 탭 S1','발행은 끝났지만 결과를 다 썼다는 뜻은 아니에요.'],['새 슬롯 발행 없음','마지막 탭 S2','앞에서 발행한 슬롯은 DRAIN 안에서도 진행해요.'],['마지막 탭 S2','마지막 탭 S3 · BRAM 주소','S3 주소는 다음 에지에 BRAM이 읽어요.']]],
+['마지막 쓰기와 중간층 DONE','같은 첫 합성곱의 마지막 탭 발행을 E0으로 잡은 예예요. E3~E33은 이 확대 구간에서 생략해요.',34,['state_now','resp_state','out_enable','cnt_output'],[['DRAIN','0x0',0,16383],['DRAIN','0x0',1,16383],['DRAIN','0x0',0,16384],['IDLE','0x1',0,16384]],[['앞선 16,383개 결과 저장 완료','마지막 결과를 기다려요','DRAIN은 새로운 탭을 내지 않지만 돌아온 결과는 받아요.'],['마지막 결과가 코어 끝단에 도달','out_enable=1 · 결과 유효','FB 쓰기 블록은 이 값이 선 다음 에지에서 받아요.'],['out_enable=1 · cnt_output=16383','FB1에 마지막 쓰기 · cnt_output=16384','쓰기가 끝나 drain_end가 1이 돼요. FSM은 아직 DRAIN이에요.'],['drain_end=1 · output_enable=0','IDLE · DONE · active_bank=1','다음 주 경로는 방금 채운 FB1을 읽어요.']]],
+['FC 송신 정체와 마지막 수락','ResNet FC의 열 번째 로짓이에요. 아홉 번째 워드를 수락하는 에지부터 봐요.',0,['state_now','resp_state','cnt_result','valid / last'],[['OUTPUT','0x6',9,'0 / 0'],['OUTPUT','0x6',9,'1 / 1'],['OUTPUT','0x6',9,'1 / 1'],['IDLE','0x1',10,'0 / 0'],['IDLE','0x1',0,'0 / 0']],[['cnt_result=8 · valid=ready=1','아홉 번째 수락 · loaded=0','주소가 9로 바뀌어도 열 번째 데이터는 아직 유효하지 않아요.'],['FB 읽기 주소 9 · valid=0','FB[9] 유효 · valid=last=1','마지막 데이터가 나온 것과 수락한 것은 달라요.'],['valid=last=1 · ready=0','주소·데이터·valid·last 유지','이 에지는 몇 번이고 반복될 수 있어요. cnt_result는 9예요.'],['valid=ready=last=1','IDLE · DONE · output_end=1','마지막 워드를 수락해 cnt_layer는 0이 돼요.'],['IDLE · pending 결과 없음','output_end=0 · cnt_result=0','한 클럭짜리 output_end와 남아 있는 DONE 응답을 구분해요.']]],
+['오류: 명령표 불일치','인코딩이 알려진 연산이라도 현재 모델의 해당 행과 다르면 실행하지 않아요.',0,['state_now','resp_state'],[['DECODE','0x0'],['ERROR','0x8'],['IDLE','0x0']],[['IDLE · cfg_enable 상승','cfg_update ← cfg','명령 쓰기 자체는 수락했어요.'],['DECODE · command_matches_row=0','STATE_ERROR · RESP_DECODE_ERROR','지금 행의 기대값과 실제 28비트 명령을 확인해요.'],['STATE_ERROR','STATE_IDLE · RESP_IDLE','오류 응답이 계속 남아 있지 않아요.']]],
+['오류: 잘못된 입력 TLAST','ResNet 입력 주소가 0인데 TLAST가 1인 예예요.',0,['state_now','resp_state','cnt_feature'],[['FEATURE','0x2',0],['ERROR','0xA',1],['IDLE','0x0',1]],[['valid=0 · last=1 · ready=1','수락 없음 · 오류 없음','TLAST 비교도 핸드셰이크 때만 해요.'],['valid=ready=last=1 · cnt_feature=0','FB0[0] 쓰기 · STATE_ERROR','워드는 수락했지만 마지막 위치는 3071이어야 해요. 마지막 위치에 TLAST가 빠져도 0xA예요.'],['STATE_ERROR','STATE_IDLE · RESP_IDLE','kernel·bias도 각 채널의 마지막 주소와 수락된 TLAST를 비교해요.']]]];
+const sel=el('scene');scenes.forEach(([name],i)=>sel.add(option(name,i)));let pos=0;
+function show(){const [name,intro,base,rows,cols,pairs]=scenes[+sel.value];el('intro').textContent=intro;el('ruler').innerHTML=cols.map((v,i)=>`<button type="button" data-edge="${i}" aria-pressed="${pos===i}">E${base+i}</button>`).join('');el('wave').innerHTML=`<div class="r81-matrix" style="--n:${cols.length}"><b>직후 값</b>${cols.map((_,i)=>`<b class="${i===pos?'picked':''}">E${base+i}</b>`).join('')}${rows.map((r,j)=>`<code>${r}</code>`+cols.map((c,i)=>`<span class="${pos===i?'picked':''} ${c[j]===1?'high':''}">${c[j]}</span>`).join('')).join('')}</div>`;el('counter').textContent=`E${base+pos} · ${pos+1} / ${pairs.length}`;let [pre,post,note]=pairs[pos];el('pair').innerHTML=`<div><small>상승 에지 직전</small><b>${pre}</b></div><div><small>같은 에지 직후</small><b>${post}</b></div>`;el('note').textContent=note;el('prev').disabled=pos===0;el('next').disabled=pos===pairs.length-1;}
+sel.onchange=()=>{pos=0;show()};el('prev').onclick=()=>{pos--;show()};el('next').onclick=()=>{pos++;show()};el('ruler').onclick=e=>{if(e.target.dataset.edge!==undefined){pos=+e.target.dataset.edge;show();el('ruler').children[pos].focus()}};show();
+const banks=[['입력 적재','DMA','수락한 입력','FB0','feature_hk','0행 · FB0부터 시작해요. ready와 valid가 함께 선 에지마다 한 워드를 써요.'],['첫 합성곱','FB0','호섭 MAC','FB1','out_enable','1행 · FB0에서 읽고 일반 결과는 FB1에 써요. 마지막 쓰기 다음 에지의 drain_end에서 active_bank가 1이 돼요.'],['단축 경로','FB1','복사 / 투영','RB','rmem_wr_en','2행 단순 SKIP 예예요. RB에 결과를 남기고 active_bank는 그대로 둬요. 투영 SKIP_CONV도 RB에 쓰지만 kernel·bias 적재와 MAC 연산을 거쳐요.'],['잔차 합산','FB + RB','MAC 뒤 잔차 합산','반대 FB','feed_skip','일반 탭은 활성 FB에서, 탭 뒤의 잔차 슬롯은 RB에서 와요. 같은 출력점의 MAC 결과와 더한 뒤 반대 FB에 써요.'],['FC 결과','반대 FB','동기 읽기','DMA','valid & ready','FC는 로짓을 반대 FB에 쓰고 active_bank를 뒤집지 않아요. OUTPUT에서 ~fmem_active_bank를 읽고, 수락한 에지마다 cnt_result를 올려요.']];
+const bx=el('bankbuttons');banks.forEach((b,i)=>{const btn=document.createElement('button');btn.type='button';btn.textContent=b[0];btn.onclick=()=>drawBank(i);bx.append(btn)});
+function drawBank(i){const [,a,b,c,sig,note]=banks[i];[...bx.children].forEach((x,j)=>x.setAttribute('aria-pressed',String(i===j)));const wrap=el('bankgraph');wrap.innerHTML=`<svg viewBox="0 0 580 120" role="img" aria-label="${a}에서 ${b}를 거쳐 ${c}로 가요"><defs><marker id="r81-arr" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="currentColor"/></marker></defs><path d="M149 58H208 M369 58H428" fill="none" stroke="currentColor" stroke-width="2.5" marker-end="url(#r81-arr)"/>${[a,b,c].map((t,k)=>`<g><rect x="${k*215+4}" y="34" width="140" height="48" rx="8"/><text x="${k*215+74}" y="63">${t}</text></g>`).join('')}</svg>`;el('bankcaption').innerHTML=`<code>${sig.replaceAll('&','&amp;')}</code>　${note}`};drawBank(0);
+})();</script></body>
 </html>

@@ -36,6 +36,7 @@
             repeat (4) @(posedge env.ctrl.driver.vif.clk);
 `ifdef TB_CORE_POST_SYNTHESIS
             // Xilinx primitives remain under global startup reset for 100 ns.
+            // 합성 후 시험에서만 프리미티브의 전역 리셋 시간이 지날 때까지 기다린다.
             #100ns;
 `endif
             @(negedge env.ctrl.driver.vif.clk);
@@ -52,8 +53,10 @@
             reset_dut();
             check_reset();
             seq.start(null);
+            // 결과값이 맞아도 VALID가 READY를 기다린 클럭이 하나도 없으면 출력 대기를 시험하지 못한 것이다.
             if (env.streams[RESULT].monitor.stall_cycles == 0)
                 test_fatal("NO_STALL", "Inference did not exercise result backpressure");
+            // seq가 PERF를 출력한 뒤에 마지막 TLAST 뒤의 추가 전송을 검사한다. 이 8클럭은 추론 시간에서 빠진다.
             env.streams[RESULT].driver.check_result_drain();
         endtask
 
@@ -69,6 +72,7 @@
             server = uvm_report_server::get_server();
             if (cfg.commands.size() == 0 || env.scoreboard.checked_commands != cfg.commands.size())
                 test_error("COMMAND_COUNT", "The command plan did not complete");
+            // 모든 명령이 채점되고 자체 오류와 UVM 오류가 모두 없을 때만 실행 스크립트용 통과 파일을 남긴다.
             if (!test_failed && server.get_severity_count(UVM_ERROR) == 0 &&
                 server.get_severity_count(UVM_FATAL) == 0) begin
                 status_file = $fopen("uvm_test_passed", "w");

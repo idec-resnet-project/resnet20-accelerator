@@ -1,0 +1,4 @@
+R7 controller 43B3D9A7FD56C33263D9FEFEFE9D48A74A94A8D80E1D1B867C3D5D0436DCF407
+R8 team-name controller 01F604FE13D97D42B67174CC7CFADFCB232D6F6334D77CC50EF0547590D241E4
+15 active RTL sources checked; only controller differs from R7.
+All 45 public port declarations and the parameter list preserved; 35 schedule rows decoded and compared; no user-defined function or task in controller RTL.

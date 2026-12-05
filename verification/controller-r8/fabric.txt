@@ -1,0 +1,1 @@
+PASS fabric: decode / strobes / routing / simultaneous B+AR snapshot / held VALID reset+release / restarted 3-beat result and DONE

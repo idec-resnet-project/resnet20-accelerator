@@ -31,6 +31,7 @@
 
     function automatic instruction_t partial_input_instruction();
         instruction_t inst;
+        // 26번 행(8×8×64)의 모양만 빌려 INPUT으로 바꾼다. R7 두 명령표의 첫 INPUT과 달라 미지원이다.
         inst = PROGRAM[FIRST_BLOCK_COMMAND];
         inst.op = OP_INPUT;
         return inst;
@@ -47,17 +48,20 @@
         path = {data_dir, "/weight.bin"};
         fd = $fopen(path, "rb");
         if (!fd) $fatal(1, "Cannot open %s", path);
+        // 오프셋은 워드 수가 아니라 바이트 수다. 앞 블록의 가중치는 읽지 않고 마지막 블록 위치로 이동한다.
         if ($fseek(fd, WEIGHT_OFFSET_BYTES, 0) != 0)
             $fatal(1, "Cannot seek to final block in %s", path);
 
         inst = partial_input_instruction();
         command = new;
         command.instruction = pack_instruction(inst);
+        // 이 비교용 입력은 픽셀별 HWC 파일에서 채널별 CHW 전송 순서로 바꾼다. 전체 모델의 입력 로더와 다르다.
         command.payload[FEATURE].words = feature_to_chw(
             read_hex({data_dir, "/input_q5_10.hex"}, stream_words(inst, FEATURE)),
             inst.width * inst.height, inst.cin);
         cfg.commands.push_back(command);
 
+        // 인위적으로 만든 INPUT 뒤에는 원래 표의 26~29번 행만 잇는다. 앞 26개 명령을 실행한 결과가 아니다.
         for (int i = FIRST_BLOCK_COMMAND; i < $size(PROGRAM); i++) begin
             inst = PROGRAM[i];
             command = new;

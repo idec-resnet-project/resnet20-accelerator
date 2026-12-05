@@ -45,6 +45,7 @@
         task wait_status(output bit [31:0] state, output bit timed_out);
             int max_polls;
             // Budget four cycles for an AXI-Lite read plus the idle polling gap.
+            // 제한은 읽기 횟수가 아니라 클럭 수다. 읽기 1회에 4클럭과 다음 조회까지의 대기 시간을 잡는다.
             max_polls = cfg.timeout_cycles / (4 + cfg.status_poll_gap_cycles);
             timed_out = 0;
             for (int i = 0; i < max_polls; i++) begin
@@ -64,6 +65,7 @@
             item.words = cmd.payload[stream].words;
             item.count = item.words.size();
             item.timeout_cycles = cfg.timeout_cycles;
+            // 포트마다 첫 워드 시점을 어긋나게 하고 전송 사이에도 빈 클럭을 넣어 세 포트가 동시에 준비된다고 가정하지 않는다.
             item.initial_delay = int'(stream) * 2;
             item.gap_max = stream == BIAS ? 3 : 1;
             return item;
@@ -91,9 +93,11 @@
             bit [31:0] state;
             bit timed_out;
             env.scoreboard.begin_command(cmd);
+            // 짝수 명령은 주소가, 홀수 명령은 데이터가 먼저 나가도록 AW와 W의 지연을 번갈아 준다.
             write_command(cmd, (index % 2) * 2, (1 - index % 2) * 2);
             if (index == 0) begin
                 read_status(state);
+                // 첫 INPUT의 데이터를 보내기 전이므로 아직 DONE이나 ERROR가 보이면 이전 상태가 남은 것이다.
                 if (state & (cfg.done_mask | cfg.error_mask))
                     test_fatal("STALE_STATUS", "New INPUT retained old status before receiving data");
             end
@@ -123,6 +127,7 @@
                 fork
                     transfer_stream(RESULT, receive_item);
                     begin
+                        // 수신 시작을 기다리는 것이지 READY가 1이 되길 기다리는 것은 아니다. READY 지연과 명령 실행이 겹칠 수 있다.
                         wait (receive_item.armed);
                         send_and_check(cmd, index);
                     end
@@ -132,6 +137,7 @@
             end else begin
                 send_and_check(cmd, index);
             end
+            // 출력 명령은 수신과 상태 조회가 모두 끝난 뒤에 채점한다. DONE만으로 로짓 수신을 대신하지 않는다.
             env.scoreboard.end_command();
         endtask
 

@@ -12,9 +12,6 @@ module tb_axi_bottleneck;
     // --------------------------------
     logic clk = 0;
     wire nrst;
-    always #10 clk = ~clk;
-
-    assign nrst = !ctrl.reset_request;
 
     // --------------------------------
     // Bus interfaces
@@ -26,10 +23,19 @@ module tb_axi_bottleneck;
     axis_if     bias_axis    (clk, nrst);
     axis_if     output_axis  (clk, nrst);
 
+    // --------------------------------
+    // Continuous drive and clock
+    // --------------------------------
+    // 테스트가 reset_request를 올리면 DUT와 네 스트림이 함께 리셋된다. 해제 시점은 top의 지연문이 아니라 UVM 테스트가 정한다.
+    assign nrst = !ctrl.reset_request;
+
     // All input words carry two valid bytes.
+    // DUT 입력에는 TKEEP 핀이 없다. 모니터가 보는 입력 쪽 TKEEP만 두 바이트 모두 유효한 값으로 고정한다.
     assign feature_axis.tkeep = 2'b11;
     assign kernel_axis.tkeep  = 2'b11;
     assign bias_axis.tkeep    = 2'b11;
+
+    always #10 clk = ~clk;
 
     // --------------------------------
     // DUT port map
@@ -47,7 +53,8 @@ module tb_axi_bottleneck;
         .AXI_LITE_ADDR_WIDTH        (32),
         .AXI_LITE_DATA_WIDTH        (32),
         .CONFIG_DEFAULT             ('0),
-        .BRAM_FEATRE_CAPACITY       (16),
+        // 아래 14·16·6은 합성 기본값과 같은 특징 맵·커널·바이어스 메모리의 주소 폭이다. 각 패킷의 워드 수를 여기서 정하지 않는다.
+        .BRAM_FEATRE_CAPACITY       (14),
         .BRAM_KERNEL_CAPACITY       (16),
         .BRAM_BIAS_CAPACITY         (6),
         .ADDR_BITWIDTH               (6)
@@ -107,6 +114,7 @@ module tb_axi_bottleneck;
         .m_axis_output_tkeep   (output_axis.tkeep),
         .m_axis_output_tvalid  (output_axis.tvalid),
         .m_axis_output_tlast   (output_axis.tlast),
+        // 출력에서만 TB가 READY를 구동한다. DUT가 로짓을 제시해도 이 신호가 0이면 그 클럭에는 받지 않는다.
         .m_axis_output_tready  (output_axis.tready)
     );
 
@@ -121,16 +129,20 @@ module tb_axi_bottleneck;
         // 모델 데이터 경로에서 실행 구성을 만들고 상태 레지스터를 매 클록 대신 256주기 간격으로 조회하도록 설정한다.
         if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
         cfg = build_model_config(model_data_dir(tb_dir));
+        // 20 ns는 이 TB의 한 주기다. 도감의 100 MHz 환산 시간은 여기서 센 클럭 수를 기준으로 별도 계산한다.
         cfg.clock_period_ns = 20;
+        // 첫 조회는 바로 하고, 완료되지 않았을 때만 다음 읽기 전에 256클럭을 기다린다.
         cfg.status_poll_gap_cycles = 256;
 
         // UVM 에이전트는 이 인터페이스로 DUT를 구동·관측한다. 스코어보드는 전송 수와 TLAST, 결과 로짓의 SNR을 검사한다.
         uvm_config_db#(model_run_config)::set(null, "uvm_test_top", "run_cfg", cfg);
+        // ctrl*은 제어 에이전트 아래의 드라이버와 모니터까지 가리킨다. 둘 다 위에 포트 연결한 같은 ctrl 인스턴스를 받는다.
         uvm_config_db#(virtual axi_lite_if)::set(null, "uvm_test_top.env.ctrl*", "vif", ctrl);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.feature*", "vif", feature_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.kernel*", "vif", kernel_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.bias*", "vif", bias_axis);
         uvm_config_db#(virtual axis_if)::set(null, "uvm_test_top.env.output*", "vif", output_axis);
+        // 등록한 ResNet-20 계획을 공통 테스트가 실행한다. 레지스터 DONE뿐 아니라 마지막 로짓 수신과 추가 워드 검사까지 기다린다.
         run_test("model_inference_test");
     end
 

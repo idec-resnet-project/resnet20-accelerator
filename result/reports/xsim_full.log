@@ -1,0 +1,268 @@
+XSim full scratch: C:\work\r9-qa\B-sim
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/tb/libs/interfaces/axi_lite_if.sv" into library work
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/tb/libs/interfaces/axis_if.sv" into library work
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/tb/libs/model_contract_pkg.sv" into library work
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/tb/libs/models/resnet20/model_pkg.sv" into library work
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/tb/libs/uvm/tb_axi_bottleneck_pkg.sv" into library work
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/mux_lhs.v" into library work
+INFO: [VRFC 10-311] analyzing module mux
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/mac_v3_lhs.v" into library work
+INFO: [VRFC 10-311] analyzing module mac_v3
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/post_mac_lhs.v" into library work
+INFO: [VRFC 10-311] analyzing module post_mac
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/mac_packed_lhs.v" into library work
+INFO: [VRFC 10-311] analyzing module mac_packed
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/mac_accumulate.v" into library work
+INFO: [VRFC 10-311] analyzing module mac_accumulate
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/compute/axi_lite_reg.v" into library work
+INFO: [VRFC 10-311] analyzing module axi_lite_reg
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/compute/buffer.v" into library work
+INFO: [VRFC 10-311] analyzing module buffer
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/residual.v" into library work
+INFO: [VRFC 10-311] analyzing module residual
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/relu.v" into library work
+INFO: [VRFC 10-311] analyzing module relu
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/pooling.v" into library work
+INFO: [VRFC 10-311] analyzing module pooling
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/general_average_pooling.v" into library work
+INFO: [VRFC 10-311] analyzing module general_average_pooling
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/core/core.sv" into library work
+INFO: [VRFC 10-311] analyzing module core
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/compute/controller.sv" into library work
+INFO: [VRFC 10-311] analyzing module controller
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/compute/top_bottleneck.sv" into library work
+INFO: [VRFC 10-311] analyzing module top_bottleneck
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/rtl/compute/axi_bottleneck.sv" into library work
+INFO: [VRFC 10-311] analyzing module axi_bottleneck
+INFO: [VRFC 10-2263] Analyzing SystemVerilog file "C:/work/SingleMAC-R9_B/tb/tb_axi_bottleneck/tb_axi_bottleneck.sv" into library work
+INFO: [VRFC 10-311] analyzing module tb_axi_bottleneck
+WARNING: [VRFC 10-3824] variable 'log_stop_triger' must explicitly be declared as automatic or static [C:/work/SingleMAC-R9_B/tb/tb_axi_bottleneck/tb_axi_bottleneck.sv:153]
+WARNING: [VRFC 10-3824] variable 'log_scale' must explicitly be declared as automatic or static [C:/work/SingleMAC-R9_B/tb/tb_axi_bottleneck/tb_axi_bottleneck.sv:154]
+Multi-threading is on. Using 22 slave threads.
+Running compilation flowC:\Xilinx\2025.1\Vivado\data\..\tps\mingw\6.2.0\win64.o\nt\bin\gcc.exe  -fPIC -c -Wa,-W    -I"C:\Xilinx\2025.1\Vivado\data/xsim/include" -I"C:\Xilinx\2025.1\Vivado\data/xsim/systemc" "C:/work/SingleMAC-R9_B/tb/libs/C/timer.c" -o "xsim.dir/work\xsc\timer.win64.obj" -DXILINX_SIMULATOR -Wno-deprecated-declarations 
+Done compilation
+Linking with command:
+C:\Xilinx\2025.1\Vivado\data\..\tps\mingw\6.2.0\win64.o\nt\bin\ar.exe rcs "xsim.dir/work\xsc\dpi.a" "xsim.dir/work\xsc\timer.win64.obj"   
+
+Done linking: "xsim.dir/work\xsc\dpi.a"
+Vivado Simulator v2025.1.0
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+Running: C:/Xilinx/2025.1/Vivado/bin/unwrapped/win64.o/xelab.exe work.tb_axi_bottleneck -L uvm -sv_lib dpi -s bench -timescale 1ns/1ps -log elaborate.log 
+Multi-threading is on. Using 22 slave threads.
+Starting static elaboration
+Pass Through NonSizing Optimizer
+Completed static elaboration
+Starting simulation data flow analysis
+WARNING: [XSIM 43-4468] File : /proj/primebuilds/9999.0_PRIME_0428_0031/installs/data/system_verilog/uvm_1.2/xlnx_uvm_package.sv, Line : 25994, RANDC variable size more than 8 bits. This will be treated as a RAND variable instead.
+Completed simulation data flow analysis
+Time Resolution for simulation is 1ps
+Compiling package uvm.uvm_pkg
+Compiling package std.std
+Compiling package work.tb_axi_bottleneck_pkg
+Compiling package work.model_contract_pkg
+Compiling package work.model_pkg
+Compiling module work.axi_lite_if_default
+Compiling module work.axis_if_default
+Compiling module work.axi_lite_reg(DEFAULT=32'b0)
+Compiling module work.buffer(DEPTH=14)
+Compiling module work.buffer(DEPTH=16)
+Compiling module work.buffer(DEPTH=6)
+Compiling module work.controller(ADDR_BITWIDTH=6)
+Compiling module work.mux
+Compiling module work.mac_v3(ACC_W=47,ITER_CNT=16,Q_SC...
+Compiling module work.post_mac(ACC_W=47,Q_SCALE=10)
+Compiling module work.mac_packed(ACC_W=47)
+Compiling module work.mac_accumulate
+Compiling module work.residual
+Compiling module work.relu
+Compiling module work.pooling
+Compiling module work.general_average_pooling_default
+Compiling module work.core
+Compiling module work.top_bottleneck(ADDR_BITWIDTH=6)
+Compiling module work.axi_bottleneck(ADDR_BITWIDTH=6)
+Compiling module work.tb_axi_bottleneck
+Built simulation snapshot bench
+
+****** xsim v2025.1 (64-bit)
+  **** SW Build 6140274 on Thu May 22 00:12:29 MDT 2025
+  **** IP Build 6138677 on Thu May 22 03:10:11 MDT 2025
+  **** SharedData Build 6139179 on Tue May 20 17:58:58 MDT 2025
+  **** Start of session at: Sat Dec  5 15:20:22 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source xsim.dir/bench/xsim_script.tcl
+# xsim {bench} -testplusarg TB_DIR=inputs/tb_axi_bottleneck -autoloadwcfg -runall
+Time resolution is 1 ps
+run -all
+UVM_INFO C:Xilÿÿÿ‚5.1Vivadodata/system_verilog/uvm_1.2/xlnx_uvm_package.sv(18601) @ 0: reporter [UVM/RELNOTES] 
+----------------------------------------------------------------
+UVM-1.2
+(C) 2007-2014 Mentor Graphics Corporation
+(C) 2007-2014 Cadence Design Systems, Inc.
+(C) 2006-2014 Synopsys, Inc.
+(C) 2011-2013 Cypress Semiconductor Corp.
+(C) 2013-2014 NVIDIA Corporation
+----------------------------------------------------------------
+
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_NO_DEPRECATED undefined.
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_OBJECT_DO_NOT_NEED_CONSTRUCTOR undefined.
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+[PERF_CMD] index=0 word=009f7c01 cycles=4628 f/k/b/out=3072/0/0/0
+[PERF_CMD] index=1 word=03c20a50 cycles=443133 f/k/b/out=0/432/16/0
+[PERF_CMD] index=2 word=03df7c80 cycles=16520 f/k/b/out=0/0/0/0
+[progress]   1.11% (   10000000ns) | remain 3.0 min (total 0.0min)
+[progress]   2.22% (   20000000ns) | remain 2.8 min (total 0.1min)
+[progress]   3.33% (   30000000ns) | remain 2.7 min (total 0.1min)
+[progress]   4.44% (   40000000ns) | remain 2.7 min (total 0.1min)
+[progress]   5.56% (   50000000ns) | remain 2.6 min (total 0.2min)
+[PERF_CMD] index=3 word=03c20a50 cycles=2362883 f/k/b/out=0/2304/16/0
+[progress]   6.67% (   60000000ns) | remain 2.6 min (total 0.2min)
+[progress]   7.78% (   70000000ns) | remain 2.5 min (total 0.2min)
+[progress]   8.89% (   80000000ns) | remain 2.5 min (total 0.2min)
+[progress]  10.00% (   90000000ns) | remain 2.5 min (total 0.3min)
+[progress]  11.11% (  100000000ns) | remain 2.4 min (total 0.3min)
+[PERF_CMD] index=4 word=03c20a70 cycles=2379398 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=5 word=03df7c80 cycles=16521 f/k/b/out=0/0/0/0
+[progress]  12.22% (  110000000ns) | remain 2.4 min (total 0.3min)
+[progress]  13.33% (  120000000ns) | remain 2.4 min (total 0.4min)
+[progress]  14.44% (  130000000ns) | remain 2.3 min (total 0.4min)
+[progress]  15.56% (  140000000ns) | remain 2.3 min (total 0.4min)
+[progress]  16.67% (  150000000ns) | remain 2.3 min (total 0.5min)
+[PERF_CMD] index=6 word=03c20a50 cycles=2362890 f/k/b/out=0/2304/16/0
+[progress]  17.78% (  160000000ns) | remain 2.3 min (total 0.5min)
+[progress]  18.89% (  170000000ns) | remain 2.2 min (total 0.5min)
+[progress]  20.00% (  180000000ns) | remain 2.2 min (total 0.6min)
+[progress]  21.11% (  190000000ns) | remain 2.2 min (total 0.6min)
+[PERF_CMD] index=7 word=03c20a70 cycles=2379393 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=8 word=03df7c80 cycles=16520 f/k/b/out=0/0/0/0
+[progress]  22.22% (  200000000ns) | remain 2.1 min (total 0.6min)
+[progress]  23.33% (  210000000ns) | remain 2.1 min (total 0.6min)
+[progress]  24.44% (  220000000ns) | remain 2.1 min (total 0.7min)
+[progress]  25.56% (  230000000ns) | remain 2.0 min (total 0.7min)
+[progress]  26.67% (  240000000ns) | remain 2.0 min (total 0.7min)
+[PERF_CMD] index=9 word=03c20a50 cycles=2362890 f/k/b/out=0/2304/16/0
+[progress]  27.78% (  250000000ns) | remain 2.0 min (total 0.8min)
+[progress]  28.89% (  260000000ns) | remain 1.9 min (total 0.8min)
+[progress]  30.00% (  270000000ns) | remain 1.9 min (total 0.8min)
+[progress]  31.11% (  280000000ns) | remain 1.9 min (total 0.9min)
+[progress]  32.22% (  290000000ns) | remain 1.9 min (total 0.9min)
+[PERF_CMD] index=10 word=03c20a70 cycles=2379400 f/k/b/out=0/2304/16/0
+[PERF_CMD] index=11 word=07c001c0 cycles=132101 f/k/b/out=0/512/32/0
+[progress]  33.33% (  300000000ns) | remain 1.8 min (total 0.9min)
+[progress]  34.44% (  310000000ns) | remain 1.8 min (total 0.9min)
+[progress]  35.56% (  320000000ns) | remain 1.8 min (total 1.0min)
+[PERF_CMD] index=12 word=07c20b50 cycles=1186777 f/k/b/out=0/4608/32/0
+[progress]  36.67% (  330000000ns) | remain 1.7 min (total 1.0min)
+[progress]  37.78% (  340000000ns) | remain 1.7 min (total 1.0min)
+[progress]  38.89% (  350000000ns) | remain 1.7 min (total 1.1min)
+[progress]  40.00% (  360000000ns) | remain 1.6 min (total 1.1min)
+[PERF_CMD] index=13 word=07c20a70 cycles=2381535 f/k/b/out=0/9216/32/0
+[PERF_CMD] index=14 word=07cf3c80 cycles=8264 f/k/b/out=0/0/0/0
+[progress]  41.11% (  370000000ns) | remain 1.6 min (total 1.1min)
+[progress]  42.22% (  380000000ns) | remain 1.6 min (total 1.1min)
+[progress]  43.33% (  390000000ns) | remain 1.5 min (total 1.2min)
+[progress]  44.44% (  400000000ns) | remain 1.5 min (total 1.2min)
+[progress]  45.56% (  410000000ns) | remain 1.5 min (total 1.2min)
+[PERF_CMD] index=15 word=07c20a50 cycles=2373283 f/k/b/out=0/9216/32/0
+[progress]  46.67% (  420000000ns) | remain 1.4 min (total 1.3min)
+[progress]  47.78% (  430000000ns) | remain 1.4 min (total 1.3min)
+[progress]  48.89% (  440000000ns) | remain 1.4 min (total 1.3min)
+[progress]  50.00% (  450000000ns) | remain 1.4 min (total 1.4min)
+[progress]  51.11% (  460000000ns) | remain 1.3 min (total 1.4min)
+[PERF_CMD] index=16 word=07c20a70 cycles=2381539 f/k/b/out=0/9216/32/0
+[PERF_CMD] index=17 word=07cf3c80 cycles=8265 f/k/b/out=0/0/0/0
+[progress]  52.22% (  470000000ns) | remain 1.3 min (total 1.4min)
+[progress]  53.33% (  480000000ns) | remain 1.3 min (total 1.4min)
+[progress]  54.44% (  490000000ns) | remain 1.2 min (total 1.5min)
+[progress]  55.56% (  500000000ns) | remain 1.2 min (total 1.5min)
+[progress]  56.67% (  510000000ns) | remain 1.2 min (total 1.5min)
+[PERF_CMD] index=18 word=07c20a50 cycles=2373282 f/k/b/out=0/9216/32/0
+[progress]  57.78% (  520000000ns) | remain 1.1 min (total 1.6min)
+[progress]  58.89% (  530000000ns) | remain 1.1 min (total 1.6min)
+[progress]  60.00% (  540000000ns) | remain 1.1 min (total 1.6min)
+[progress]  61.11% (  550000000ns) | remain 1.0 min (total 1.6min)
+[PERF_CMD] index=19 word=07c20a70 cycles=2381533 f/k/b/out=0/9216/32/0
+[progress]  62.22% (  560000000ns) | remain 1.0 min (total 1.7min)
+[PERF_CMD] index=20 word=0fc001c0 cycles=134413 f/k/b/out=0/2048/64/0
+[progress]  63.33% (  570000000ns) | remain 1.0 min (total 1.7min)
+[progress]  64.44% (  580000000ns) | remain 1.0 min (total 1.7min)
+[PERF_CMD] index=21 word=0fc20b50 cycles=1207576 f/k/b/out=0/18432/64/0
+[progress]  65.56% (  590000000ns) | remain 0.9 min (total 1.8min)
+[progress]  66.67% (  600000000ns) | remain 0.9 min (total 1.8min)
+[progress]  67.78% (  610000000ns) | remain 0.9 min (total 1.8min)
+[progress]  68.89% (  620000000ns) | remain 0.8 min (total 1.8min)
+[progress]  70.00% (  630000000ns) | remain 0.8 min (total 1.9min)
+[PERF_CMD] index=22 word=0fc20a70 cycles=2418990 f/k/b/out=0/36864/64/0
+[PERF_CMD] index=23 word=0fc71c80 cycles=4137 f/k/b/out=0/0/0/0
+[progress]  71.11% (  640000000ns) | remain 0.8 min (total 1.9min)
+[progress]  72.22% (  650000000ns) | remain 0.7 min (total 1.9min)
+[progress]  73.33% (  660000000ns) | remain 0.7 min (total 2.0min)
+[progress]  74.44% (  670000000ns) | remain 0.7 min (total 2.0min)
+[progress]  75.56% (  680000000ns) | remain 0.7 min (total 2.0min)
+[PERF_CMD] index=24 word=0fc20a50 cycles=2414865 f/k/b/out=0/36864/64/0
+[progress]  76.67% (  690000000ns) | remain 0.6 min (total 2.1min)
+[progress]  77.78% (  700000000ns) | remain 0.6 min (total 2.1min)
+[progress]  78.89% (  710000000ns) | remain 0.6 min (total 2.1min)
+[progress]  80.00% (  720000000ns) | remain 0.5 min (total 2.1min)
+[progress]  81.11% (  730000000ns) | remain 0.5 min (total 2.2min)
+[PERF_CMD] index=25 word=0fc20a70 cycles=2418985 f/k/b/out=0/36864/64/0
+[PERF_CMD] index=26 word=0fc71c80 cycles=4136 f/k/b/out=0/0/0/0
+[progress]  82.22% (  740000000ns) | remain 0.5 min (total 2.2min)
+[progress]  83.33% (  750000000ns) | remain 0.4 min (total 2.2min)
+[progress]  84.44% (  760000000ns) | remain 0.4 min (total 2.3min)
+[progress]  85.56% (  770000000ns) | remain 0.4 min (total 2.3min)
+[PERF_CMD] index=27 word=0fc20a50 cycles=2414868 f/k/b/out=0/36864/64/0
+[progress]  86.67% (  780000000ns) | remain 0.4 min (total 2.3min)
+[progress]  87.78% (  790000000ns) | remain 0.3 min (total 2.3min)
+[progress]  88.89% (  800000000ns) | remain 0.3 min (total 2.4min)
+[progress]  90.00% (  810000000ns) | remain 0.3 min (total 2.4min)
+[progress]  91.11% (  820000000ns) | remain 0.2 min (total 2.4min)
+[PERF_CMD] index=28 word=0fc20a74 cycles=2418987 f/k/b/out=0/36864/64/0
+----------------------------------------------------------------
+
+***********       RESULT         ************
+
+Index |  Float Reference |       DUT Output |   Absolute Error
+[PERF_LOGIT] index=0 raw=-4206
+    0 |       -4.1099275 |       -4.1074219 |      0.002505636
+[PERF_LOGIT] index=1 raw=-1441
+    1 |       -1.4108685 |       -1.4072266 |     0.0036419704
+[PERF_LOGIT] index=2 raw=1780
+    2 |        1.7305229 |        1.7382812 |     0.0077583989
+[PERF_LOGIT] index=3 raw=6336
+    3 |        6.1935782 |           6.1875 |     0.0060781616
+[PERF_LOGIT] index=4 raw=-1278
+    4 |       -1.2545599 |       -1.2480469 |     0.0065130357
+[PERF_LOGIT] index=5 raw=-612
+    5 |      -0.59368538 |      -0.59765625 |     0.0039708662
+[PERF_LOGIT] index=6 raw=-2693
+    6 |       -2.6327717 |       -2.6298828 |     0.0028889011
+[PERF_LOGIT] index=7 raw=326
+    7 |       0.32017342 |       0.31835938 |     0.0018140429
+[PERF_LOGIT] index=8 raw=565
+    8 |       0.55299797 |       0.55175781 |     0.0012401618
+[PERF_LOGIT] index=9 raw=1232
+    9 |        1.2124431 |         1.203125 |     0.0093180621
+
+SNR: 54.12 dB | PASS
+----------------------------------------------------------------
+
+[PERF_CMD] index=29 word=02400042 cycles=1749 f/k/b/out=0/640/10/10
+[PERF] commands=30 cycles=41389461 clock_ns=20 f/k/b/out=3072/270896/794/10 output_stalls=6 snr=54.12 dB
+[PERF_DRAIN] ready_cycles=8 extra_words=0
+$finish called at time : 827789580 ns : File "C:\Xilinx\2025.1\Vivado\data/system_verilog/uvm_1.2/xlnx_uvm_package.sv" Line 18699
+run: Time (s): cpu = 00:00:00 ; elapsed = 00:02:26 . Memory (MB): peak = 193.023 ; gain = 0.000
+exit
+INFO: xsimkernel Simulation Memory Usage: 813052 KB (Peak: 813052 KB), Simulation CPU Usage: 145624 ms
+INFO: [Common 17-206] Exiting xsim at Sat Dec  5 15:22:51 2026...
+[R6_EXACT] PASS raw=-4206 -1441 1780 6336 -1278 -612 -2693 326 565 1232
+[PASS] full

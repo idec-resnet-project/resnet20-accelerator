@@ -1,0 +1,17 @@
+case=directed
+[DIRECTED_PASS] bad_op wrong_row early_missing_last_feature_kernel_bias stalls busy_cmd reset_feature_param_run_drain_output final_stall x_z
+[EQ_COUNTS] cycles=7554 post=7554 outputs=33 bits=173
+[CASE_PASS] directed cycles=7554 post=7554 bits=173
+[RUN_PASS] mode=final cases=directed
+case=dualtoy
+[PERF] commands=5 cycles=5245 clock_ns=2 f/k/b/out=192/276/15/3 output_stalls=26 snr=65.20 dB
+[PERF_DRAIN] ready_cycles=8 extra_words=0
+[EQ_COUNTS] cycles=5263 post=5263 outputs=33 bits=139
+[CASE_PASS] toy cycles=5263 post=5263 bits=139
+[RUN_PASS] mode=final cases=toy
+case=dualfull
+[PERF] commands=30 cycles=41389479 clock_ns=20 f/k/b/out=3072/270896/794/10 output_stalls=9 snr=54.12 dB
+[PERF_DRAIN] ready_cycles=8 extra_words=0
+[EQ_COUNTS] cycles=41389497 post=41389497 outputs=33 bits=181
+[CASE_PASS] full cycles=41389497 post=41389497 bits=181
+[RUN_PASS] mode=final cases=full

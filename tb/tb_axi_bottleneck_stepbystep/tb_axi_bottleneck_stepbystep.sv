@@ -55,6 +55,7 @@ package stepbystep_test_pkg;
         endfunction
 
         // The suite starts each stage explicitly.
+        // 네 단계가 각자 UVM run_phase에서 시작하지 않도록 비워 두고, 바깥 테스트가 run_inference를 순서대로 호출한다.
         virtual task run_phase(uvm_phase phase);
         endtask
 
@@ -82,6 +83,7 @@ package stepbystep_test_pkg;
         function string instruction_name(bit [7:0] opcode, string stage_name);
             case (opcode)
                 8'h01: return "IN_FEATURE";
+                // 같은 0x42라도 이 표시는 시험 이름으로 붙인 설명이다. R7에서 실제로 실행할 수 있는지는 현재 명령 행이 결정한다.
                 8'h42: return stage_name == "toy" ? "FC_OUT" : "CONV1X1_OUT";
                 8'h50: return "CONV_RELU";
                 8'h52: return "CONV_RELU_OUT";
@@ -124,6 +126,7 @@ package stepbystep_test_pkg;
                 if (stages[i].cfg.commands.size() == 0 ||
                     stages[i].env.scoreboard.checked_commands != stages[i].cfg.commands.size())
                     test_error("COMMAND_COUNT", "The command plan did not complete");
+                // 이번 단계에서 늘어난 오류만 따로 표시하되 앞 단계의 실패도 전체 결과에 남긴다.
                 stage_failed[i] = test_failed || server.get_severity_count(UVM_ERROR) != errors_before;
                 prior_failure |= stage_failed[i];
                 test_failed = prior_failure;
@@ -162,17 +165,20 @@ module tb_axi_bottleneck_stepbystep;
     import stepbystep_test_pkg::*;
 
     logic clk = 0;
-    always #1 clk = ~clk;
 
+    // 한 DUT의 연속 네 층이 아니라 같은 클럭을 쓰는 독립 DUT 네 개다. 각 단계는 자기 DUT를 리셋한 뒤 시작한다.
     stepbystep_dut #("conv1x1") conv1x1(clk);
     stepbystep_dut #("conv3x3") conv3x3(clk);
     stepbystep_dut #("conv3x3stride") conv3x3stride(clk);
     stepbystep_dut #("toy") toy(clk);
 
+    always #1 clk = ~clk;
+
     initial begin : configure_suite
         string tb_dir;
 
         if (!$value$plusargs("TB_DIR=%s", tb_dir)) tb_dir = ".";
+        // 앞의 독립 합성곱 세 계획은 R7 고정 명령 순서에 없다. 마지막에 Toy가 있어도 이 묶음은 R7 통과 사례가 아니다.
         conv1x1.configure(stepbystep_conv1x1_model_pkg::build_model_config(
             ".", "reference_conv1x1_float.txt"));
         conv3x3.configure(stepbystep_conv3x3_model_pkg::build_model_config(
@@ -180,6 +186,7 @@ module tb_axi_bottleneck_stepbystep;
         conv3x3stride.configure(stepbystep_conv3x3stride_model_pkg::build_model_config(
             ".", "reference_conv3x3stride_float.txt"));
         toy.configure(model_pkg::build_model_config(model_pkg::model_data_dir(tb_dir)));
+        // 네 테스트를 따로 띄우지 않는다. 한 테스트가 각 단계의 run_inference를 순서대로 호출해 실패 여부를 누적한다.
         run_test("stepbystep_test");
     end
 
@@ -196,7 +203,6 @@ module stepbystep_dut #(
     import model_contract_pkg::*;
 
     wire nrst;
-    assign nrst = !ctrl.reset_request;
 
     // --------------------------------
     // Bus interfaces
@@ -206,6 +212,9 @@ module stepbystep_dut #(
     axis_if     kernel_axis  (clk, nrst);
     axis_if     bias_axis    (clk, nrst);
     axis_if     output_axis  (clk, nrst);
+
+    // 클럭은 네 DUT가 공유하지만 reset_request는 이 단계의 ctrl에서만 온다. 한 단계를 리셋해도 다른 DUT의 nrst는 바뀌지 않는다.
+    assign nrst = !ctrl.reset_request;
 
     // All input words carry two valid bytes.
     assign feature_axis.tkeep = 2'b11;
@@ -227,6 +236,7 @@ module stepbystep_dut #(
         .AXI_LITE_ADDR_WIDTH        (32),
         .AXI_LITE_DATA_WIDTH        (32),
         .CONFIG_DEFAULT             ('0),
+        // RTL일 때만 각 DUT의 특징 맵·커널·바이어스 주소 폭을 9·12·3으로 지정한다. 합성 후에는 넷리스트에 정해진 폭을 쓴다.
         .BRAM_FEATRE_CAPACITY       (9),
         .BRAM_KERNEL_CAPACITY       (12),
         .BRAM_BIAS_CAPACITY         (3),
@@ -289,6 +299,7 @@ module stepbystep_dut #(
         .m_axis_output_tkeep   (output_axis.tkeep),
         .m_axis_output_tvalid  (output_axis.tvalid),
         .m_axis_output_tlast   (output_axis.tlast),
+        // 출력 READY는 해당 단계의 에이전트가 낸다. 다른 단계가 같은 클럭에서 결과를 기다려도 이 DUT의 전송을 수락할 수 없다.
         .m_axis_output_tready  (output_axis.tready)
     );
 
@@ -296,8 +307,10 @@ module stepbystep_dut #(
         string path;
 
         cfg.timeout_cycles = 100_000;
+        // 단계 이름을 경로에 넣어 각 환경이 다른 DUT의 인터페이스를 받지 않게 한다.
         path = {"uvm_test_top.", STAGE_NAME};
         uvm_config_db#(model_run_config)::set(null, path, "run_cfg", cfg);
+        // 같은 STAGE_NAME 아래의 ctrl 드라이버와 모니터에만 이 인스턴스를 준다. 네 DUT 모두 vif라는 키를 써도 섞이지 않는다.
         uvm_config_db#(virtual axi_lite_if)::set(null, {path, ".env.ctrl*"}, "vif", ctrl);
         uvm_config_db#(virtual axis_if)::set(null, {path, ".env.feature*"}, "vif", feature_axis);
         uvm_config_db#(virtual axis_if)::set(null, {path, ".env.kernel*"}, "vif", kernel_axis);
