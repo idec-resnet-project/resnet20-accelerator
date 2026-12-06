@@ -24,8 +24,8 @@ module avgpool #(
     reg signed [ACC_W-1:0] sum;
     reg [ITER_CNT-1:0] iter_cnt;
 
-    reg [2:0] divisor;
-    reg [2:0] divisor_next;
+    reg [ITER_CNT-1:0] divisor;
+    reg [ITER_CNT-1:0] divisor_next;
 
     reg proc;
     reg done;
