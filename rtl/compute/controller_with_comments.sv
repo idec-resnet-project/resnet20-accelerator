@@ -21,7 +21,7 @@
 
 
 // [SECTION A] 모듈 선언/파라미터/입출력
-// #(...)는 인스턴스마다 조정 가능한 상수이며, 상위 모듈에서 값을 넘길 수 있다.
+// #(...)는 인스턴스마다 조정 가능한 상수이며, 상위 모듈에서 값을 넘길 수 있다
 // 현재 구현 측정 조건의 유효 주소폭: Feature=14, Kernel=16, Bias=6
 module controller #(
     parameter integer CONFIG_BITWIDTH            = 32,
