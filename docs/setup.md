@@ -1,3 +1,7 @@
+# 0. 보드 세팅
+
+![](imgs/board.png)
+
 # 1. git 다운로드
 
 ```bash
