@@ -1,28 +1,19 @@
-// =============================================================================
+==========================================================================================
 // ResNet-20 FPGA Controller ver.6
-// =============================================================================
-// 목적: AXI 설정 명령을 받아 Feature/Kernel/Bias를 BRAM에 적재하고,
-//       Core의 연산 순서·BRAM 주소·결과 출력을 제어한다.
-// 중요: Controller는 MAC 계산 자체를 수행하지 않음 
-// DECODE에서 사용하는 곱셈기는 '필요 원소 수 / 반복 횟수'를 미리 계산하는 제어용 DSP이다.
+==========================================================================================
+// AXI 명령에 따라 BRAM 데이터 수신, Core 입력 순서, 결과 출력을 제어
+// Controller의 곱셈기는 MAC 연산용이 아니라 데이터 개수와 반복 횟수 계산용
 //
+// BRAM_*_CAPACITY는 메모리 Tile 수가 아닌 주소 비트 수
+// 실제 메모리 깊이는 2^주소 비트 수로 결정
 // 읽는 순서: ① 모듈 포트 → ② 명령 레지스터 → ③ DECODE 산술 → ④ DMA
-//          → ⑤ RUN 좌표 순회 → ⑥ 주소 생성 → ⑦ FSM → ⑧ BRAM 연결.
-
-//   wire       : 조합 논리로 계산/연결되는 신호
-//   reg/logic  : always 블록에서 대입할 수 있는 변수 (반드시 FF라는 뜻은 아님)
-//   assign     : 우변의 현재 값에 따라 즉시(조합적으로) 좌변이 결정됨
-
-// 메모리 용량 파라미터 주의: BRAM_*_CAPACITY는 실제 Tile 수가 아니라 '주소 비트 수'
-// (깊이는 2 ** 주소비트수)
-// =============================================================================
+//       → ⑤ RUN 좌표 순회 → ⑥ 주소 생성 → ⑦ FSM → ⑧ BRAM 연결.
+==========================================================================================
 
 
 
-
-// [SECTION A] 모듈 선언/파라미터/입출력
-// #(...)는 인스턴스마다 조정 가능한 상수이며, 상위 모듈에서 값을 넘길 수 있다
-// 현재 구현 측정 조건의 유효 주소폭: Feature=14, Kernel=16, Bias=6
+// [SECTION 1] 모듈 선언 및 포트
+// BRAM 주소폭은 상위 모듈에서 전달받으며 측정 설정은 Feature 14 / Kernel 16 / Bias 6
 module controller #(
     parameter integer CONFIG_BITWIDTH            = 32,
     parameter integer CONFIG_DATA_BITWIDTH       = 6,
@@ -37,14 +28,14 @@ module controller #(
 
     parameter integer ADDR_BITWIDTH              = 3
 )(
-    // 기본 클록과 설정 명령
+    // 클록, 리셋, 설정 명령
     input  wire                                  clk,
     input  wire                                  nrst,
     input  wire                                  cfg_enable,
     input  wire [CONFIG_BITWIDTH-1:0]            cfg,
     output wire [3:0]                            cfg_response,
 
-    // Core 제어 - 수행할 연산 종류, 반복 횟수, 입력/출력 유효 신호
+    // Core에 전달할 연산 종류와 반복 횟수
     output reg                                   mac_enable,
     output wire [BITWIDTH_MAC_ITERATION-1:0]     mac_iteration,
     output reg                                   residual_enable,
@@ -58,14 +49,14 @@ module controller #(
     input  wire                                  out_enable,
     output reg                                   output_init_flag,
 
-    // Feature bank 선택/패딩 처리
+    // Feature Bank 선택과 Padding 처리
     output reg                                   is_fmem0_in,
     output reg                                   is_zero,
     output wire                                  is_feature_in,
     output wire                                  is_skip_connection,
-    
-    // DMA/AXI-Stream Handshaking: VALID와 READY가 동시에 1이면 1 beat 전송
-    // LAST 신호는 '이번에 전송된 beat가 마지막'을 뜻함
+
+    // AXI-Stream은 VALID와 READY가 모두 1일 때 한 원소를 전송
+    // LAST는 해당 전송이 마지막 원소임을 표시
     input  wire                                  dma_feature_valid,
     output wire                                  dma_feature_ready,
     input  wire                                  dma_feature_last,
@@ -79,16 +70,16 @@ module controller #(
     input  wire                                  dma_result_ready,
     output wire                                  dma_result_last,
 
-    //각 BRAM의 Write Enable과 Read/Write 주소
-    // fmem은 ping-pong buffer
+    // BRAM별 Write Enable과 Read/Write 주소
+    // Feature 0/1은 읽기와 쓰기를 번갈아 사용하는 Ping-Pong 구조
     output wire                                  fmem_wr_enable [0:1],
     output wire [BRAM_FEATRE_CAPACITY-1:0]       fmem_wr_addr   [0:1],
     output wire [BRAM_FEATRE_CAPACITY-1:0]       fmem_rd_addr   [0:1],
-    
+
     output wire                                  kmem_wr_enable,
     output wire [BRAM_KERNEL_CAPACITY-1:0]       kmem_rd_addr,
     output wire [BRAM_KERNEL_CAPACITY-1:0]       kmem_wr_addr,
-    
+
     output wire                                  bmem_wr_enable,
     output wire [BRAM_BIAS_CAPACITY-1:0]         bmem_rd_addr,
     output wire [BRAM_BIAS_CAPACITY-1:0]         bmem_wr_addr,
@@ -98,16 +89,13 @@ module controller #(
     output wire [BRAM_FEATRE_CAPACITY-1:0]       rmem_wr_addr
 );
 
-// [SECTION B] 명령 수락 / FSM 상태 정의
-// 이 파일은 8개 상태를 사용한다. 각 비트를 하나씩 켠 One-Hot encoding 방식
-//   INPUT 명령: IDLE -> DECODE -> IN_FEATURE -> IDLE
-//   MAC 명령:   IDLE -> DECODE -> IN_KERNEL -> IN_BIAS -> RUN -> (필요 시 OUTPUT) -> IDLE
-//   일반 패스 명령 :  IDLE -> DECODE -> RUN -> (필요 시 OUTPUT) -> IDLE
+// [SECTION 2] 명령 저장 및 상태 정의
+// IDLE -> DECODE에서 명령을 해석한 뒤 입력, 연산, 출력 상태로 이동
+// INPUT: IDLE -> DECODE -> IN_FEATURE -> IDLE
+// MAC:   IDLE -> DECODE -> IN_KERNEL -> IN_BIAS -> RUN -> OUTPUT(선택) -> IDLE
+// 기타:  IDLE -> DECODE -> RUN -> OUTPUT(선택) -> IDLE
 
 
-
-
-// 1. Command and state ---------------------------------------------------------
 typedef enum logic [7:0] {
     IDLE       = 8'b0000_0001,
     DECODE     = 8'b0000_0010,
@@ -119,22 +107,21 @@ typedef enum logic [7:0] {
     ERROR      = 8'b1000_0000
 } state_t;
 
-// cstate는 현재 상태를 저장한 register
-// seen_command: 명령을 한 번이라도 받은 이력 (Reset 시에만 0으로 복귀)
-// after_skip: 직전 RUN이 Skip 명령이었는지 기억하여 다음 Feature bank/크기 갱신에 활용
+// cstate: 현재 FSM 상태
+// seen_command: 리셋 이후 명령 수신 여부
+// after_skip: 이전 RUN의 Skip 여부를 기억해 Feature 크기와 Bank 갱신에 사용
 state_t cstate;
 reg seen_command, after_skip, input_command, output_command, skip_command;
 reg stride_two, padding_one;
 reg [CONFIG_BITWIDTH-1:0] command;
 
-// cfg[15:10]과 cfg[27:22]의 의미는 명령 종류에 따라 달라진다.
-// 해석은 DECODE에서 이뤄지므로 여기서는 비트만 분리해 둔다.
+// 같은 cfg 필드도 INPUT과 MAC에서 의미가 달라 DECODE에서 구분해서 처리
 wire [CONFIG_DATA_BITWIDTH-1:0] command_size     = command[15:10];
 wire [CONFIG_DATA_BITWIDTH-1:0] command_channels = command[27:22];
 
 
-// cfg는 오직 IDLE && cfg_enable이 참인 클록에 저장한다.
-// 다른 상태에서는 '새 cfg'가 포트에 들어와도 이미 저장한 command를 유지한다.
+// IDLE에서 cfg_enable이 들어온 클록에만 명령과 연산 플래그를 저장
+// 다른 상태에서는 cfg 값이 바뀌어도 현재 명령을 유지
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         command         <= '0;
@@ -160,8 +147,7 @@ always @(posedge clk or negedge nrst) begin
 end
 
 
-// 외부 소프트웨어가 읽는 4비트 상태 응답.
-// case에 나열되지 않은 상태는 기본값(오류 코드)로 처리한다.
+// 소프트웨어가 확인하는 4비트 상태 응답
 reg [3:0] response_code;
 always @(*) begin
     case (cstate)
@@ -175,12 +161,12 @@ end
 assign cfg_response = response_code;
 
 
-// [SECTION C] Feature / Kernel / Output의 크기 정보
-// ctrl_*는 '실제 크기 - 1'을 6비트로 저장한다. (ex. Feature Width=8 -> ctrl_fw=7. 저장 공간: 0~63, 실제 크기: 1~64)
-// +1을 하는 7비트 표현은 크기 64가 0으로 overflow하지 않게 위해 설정한 것
-// fw=Feature width-1, fc=Feature input channels-1
-// kw=Kernel width-1, kc=Kernel output channels-1
-// ow=Output width-1, oc=Output channels-1
+// [SECTION 3] Feature / Kernel / Output 크기
+// ctrl_*에는 실제 크기보다 1 작은 값을 저장
+// 예: 너비 8 -> ctrl_fw = 7, 실제 너비는 ctrl_fw + 1
+// 실제 크기가 64일 때도 표현하도록 계산은 7비트로 확장
+// fw/fc: 입력 Feature 너비/채널, kw/kc: Kernel 너비/출력 채널
+// ow/oc: 출력 Feature 너비/채널
 
 
 reg [CONFIG_DATA_BITWIDTH-1:0] ctrl_fw, ctrl_fc;
@@ -195,30 +181,25 @@ wire [6:0] output_chans   = {1'b0, ctrl_oc} + 7'd1;  // 실제 출력 채널 수
 wire [6:0] kernel_chans   = {1'b0, ctrl_kc} + 7'd1;  // 실제 커널 출력 채널 수
 
 
-
-// SKIP_CONV 뒤에 다음 명령을 처리할 때는 메인 경로의 Feature 크기
-// 갱신 타이밍이 일반 Convolution과 달라서 after_skip을 확인한다.
+// Skip 직후에는 이전 출력 크기를 바로 다음 입력 크기로 넘기지 않음
+// after_skip으로 크기를 갱신할 시점을 구분
 wire [7:0] next_input_w_m1 = after_skip ? {2'b00, ctrl_fw} : {2'b00, ctrl_ow};
 wire [7:0] next_output_w_m1 =
     (next_input_w_m1 + (command[9] ? 8'd2 : 8'd0) -
      {2'b00, command_size}) >> command[8];
 
 
-wire [7:0] conv_width_calc =  // MAC 전후 공간 크기 계산용. +padding -kernel 후 stride 적용
+wire [7:0] conv_width_calc =  // Padding, Kernel 크기, Stride를 반영한 출력 너비 계산
     ({1'b0, feature_width} + (padding_one ? 8'd2 : 8'd0) -
      {1'b0, kernel_width}) >> stride_two;
-wire [6:0] conv_width        = conv_width_calc[6:0]; // convolution width - 1  // 0부터 세는 출력 가로 최대 인덱스
+wire [6:0] conv_width        = conv_width_calc[6:0];  // 출력 너비의 마지막 인덱스
 wire [6:0] conv_output_width = conv_width + 7'd1;  // 실제 출력 가로 길이 = 마지막 인덱스 + 1
 
 
-
-
-// [SECTION D] DECODE pipeline 설명
-
-// 이 9개 상수는 DECODE라는 한 상태 안에서 수행할 계산 순서를 정의한 것 (FSM의 8state와는 별개)
-//  DIMENSIONS는 크기 레지스터 갱신 단계(1클록).
-//   나머지 8개 계산 각각: 입력값 레지스터에 저장(1클록) -> 곱셈 결과를 레지스터에 저장(1클록).
-// DECODE 내부 작업은 정상 경로에서 1+8*2=17클록 걸린다. (곱셈기 1개를 공유하므로 8번 반복)
+// [SECTION 4] DECODE 단계 제어
+// DECODE는 FSM의 한 상태이며 내부에서 크기 계산 1회와 곱셈 8회를 순서대로 수행
+// 곱셈 한 번은 입력 저장 1클록, 결과 저장 1클록으로 나눠 처리
+// 정상적인 DECODE 과정은 총 17클록
 localparam logic [3:0]
     DEC_DIMENSIONS = 4'd0,
     DEC_FEATURE_AREA = 4'd1,
@@ -230,13 +211,12 @@ localparam logic [3:0]
     DEC_OUTPUT_WORDS = 4'd7,
     DEC_CONV_AREA = 4'd8;
 
-reg [3:0] decode_step;  // 현재 DECODE에서 수행할 계산 번호 0~8
+reg [3:0] decode_step;
 reg       decode_save;  // 0: 곱셈 입력 준비 단계, 1: 결과 저장 단계
 
 
-// DECODE의 내부 단계 진행. 상태를 나가면 언제나 첫 단계로 복귀한다.
-// nonblocking(<=) 때문에 이 블록과 아래 곱셈 블록이 동일 클록에서
-// decode_step/decode_save의 '클록 전' 값을 기준으로 동작한다.
+// DECODE 진입 시 첫 단계부터 시작하고 상태를 벗어나면 단계 번호를 초기화
+// <= 대입은 클록 이전 값을 기준으로 실행되므로 입력 저장과 결과 저장이 분리됨
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         decode_step <= DEC_DIMENSIONS;
@@ -244,19 +224,19 @@ always @(posedge clk or negedge nrst) begin
     end else if (cstate != DECODE) begin
         decode_step <= DEC_DIMENSIONS;
         decode_save <= 1'b0;
-    end else if (decode_step == DEC_DIMENSIONS) begin  // 첫 클록: Dimensions 계산을 마치고 첫 곱셈 단계로 이동
+    end else if (decode_step == DEC_DIMENSIONS) begin  // 크기 설정 완료 후 첫 곱셈 단계로 이동
         decode_step <= DEC_FEATURE_AREA;
-    end else if (!decode_save) begin  // 다음 클록: 준비 완료 표시만 올림 (곱셈 입력 FF가 같은 에지에 갱신)
+    end else if (!decode_save) begin  // 곱셈 입력을 저장한 뒤 결과 저장 단계로 전환
         decode_save <= 1'b1;
     end else begin
-        decode_save <= 1'b0;  // 결과 저장 완료 후 준비 단계로 돌아감
+        decode_save <= 1'b0;  // 다음 곱셈 준비 단계로 복귀
         if (decode_step != DEC_CONV_AREA)
             decode_step <= decode_step + 1'b1;
     end
 end
 
-// 명령의 크기·채널 정보를 실제 제어 레지스터에 반영.
-// INPUT과 MAC은 cfg 필드 해석이 다르다. 이미 저장해 둔 ctrl_ow/ctrl_oc는 이전 계층의 출력 정보로 재활용되기도 한다.
+// INPUT은 Feature 크기를 설정하고 MAC은 커널 및 출력 크기를 갱신
+// 이전 Layer의 출력 크기는 다음 Layer의 입력 크기로 사용
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         ctrl_fw <= '0; ctrl_fc <= '0;
@@ -265,57 +245,53 @@ always @(posedge clk or negedge nrst) begin
         stride_two <= 1'b0;
         padding_one <= 1'b0;
     end else if (cstate == DECODE && decode_step == DEC_DIMENSIONS) begin
-        if (input_command) begin  // INPUT이면 새 Feature의 너비/채널을 기록
+        if (input_command) begin  // 새 Feature의 크기와 채널 수 저장
             ctrl_fw <= command_size;
             ctrl_fc <= command_channels;
             ctrl_ow <= command_size;
             ctrl_oc <= command_channels;
         end else begin
-            if (!after_skip) begin  // Skip 직후가 아니면 이전 Output 크기를 다음 Input 크기로 승계
+            if (!after_skip) begin  // 이전 출력 크기를 다음 입력 크기로 사용
                 ctrl_fw <= ctrl_ow;
                 ctrl_fc <= ctrl_oc;
             end
-            if (mac_enable) begin  // Convolution 명령이면 커널/출력 조건을 추가 갱신
+            if (mac_enable) begin  // 커널과 출력 크기 갱신
                 ctrl_kw <= command_size;
                 ctrl_kc <= command_channels;
-                ctrl_ow <= gap_enable ? '0 : CONFIG_DATA_BITWIDTH'(next_output_w_m1);  // GAP이면 최종 출력 공간 너비는 1 (=저장된 0)
+                ctrl_ow <= gap_enable ? '0 : CONFIG_DATA_BITWIDTH'(next_output_w_m1);  // GAP 결과 공간 너비는 1
                 ctrl_oc <= command_channels;
-                stride_two <= command[8];  // Stride flag: 0=1칸 이동, 1=2칸 이동
-                padding_one <= command[9];  // Padding flag: 0=없음, 1=가장자리 1픽셀
+                stride_two <= command[8];  // 0: Stride 1, 1: Stride 2
+                padding_one <= command[9];  // 0: Padding 없음, 1: 1픽셀
             end
         end
     end
 end
 
 
+// [SECTION 5] 단어 수 계산과 공유 곱셈기
+// Core의 MAC 계산과 무관하며 DMA 전송 길이와 RUN 반복 횟수를 계산
+// 곱셈기를 하나만 사용하고 DECODE 단계마다 두 입력을 바꿔 재사용
+// feature_area    = FW * FW
+// feature_words   = feature_area * 입력 채널 수
+// kernel_area     = KW * KW
+// taps_per_output = kernel_area * 입력 채널 수
+// kernel_words    = taps_per_output * 출력 채널 수
+// output_area     = OW * OW
+// output_words    = output_area * 출력 채널 수
+// conv_area       = Convolution 출력 너비 * Convolution 출력 너비
 
 
-// [SECTION E] 연산에 필요한 전체 단어 수를 미리 계산
-// Core가 수행하는 CNN MAC과 별개로, 여기의 DSP는 '몇 번 반복할까'를 계산.
-// 두 피연산자 선택 -> 클록에서 각각 FF에 저장 -> 곱셈 -> 다음 클록에서 결과 저장.
-// 여러 곱셈기를 동시에 놓지 않고 하나의 공유 곱셈기를 시간 분할해 사용한다.
-// 각각의 결과는 아래 8개 레지스터에 저장되고 DMA 길이/주소 계산에 쓰인다.
-//   feature_area     = FW * FW
-//   feature_words    = feature_area * Cin
-//   kernel_area      = KW * KW
-//   taps_per_output  = kernel_area * Cin
-//   kernel_words     = taps_per_output * Cout
-//   output_area      = OW * OW
-//   output_words     = output_area * OCh
-//   conv_area        = conv_output_width ** 2
-
-
-// 3. Word counts: one shared multiplier, with registered inputs ------------
-reg [12:0] feature_area, kernel_area, output_area, conv_area;  // 최대 약 13비트 범위의 2차원 면적
-reg [18:0] feature_words, output_words, taps_per_output;  // Feature/Output 총 원소 수와 출력 1개당 MAC tap 수
+reg [12:0] feature_area, kernel_area, output_area, conv_area;  // 한 채널의 가로 × 세로 크기
+reg [18:0] feature_words, output_words, taps_per_output;  // 데이터 개수와 출력당 MAC 횟수
 reg [24:0] kernel_words;  // Kernel 전체 원소 개수: 최대 25비트
 
-reg [18:0] multiply_a, next_multiply_a;  // DSP 첫 번째 입력 피연산자를 저장하는 FF
-reg [6:0]  multiply_b, next_multiply_b;  // DSP 두 번째 입력 피연산자를 저장하는 FF
+// multiply_a/b는 레지스터에 저장된 값, next_multiply_a/b는 조합 논리로 선택한 값
+reg [18:0] multiply_a, next_multiply_a;
+reg [6:0]  multiply_b, next_multiply_b;
 
 
-// 조합 논리: decode_step에 따라 곱할 두 값을 선택한다.
-// 기본값을 먼저 0으로 줘서 case 누락 시 래치(latch)가 생기지 않게 한다.
+// 현재 DECODE 단계에 따라 곱셈 입력 두 개를 선택
+// 기본값을 먼저 지정해 조합 논리에 Latch가 생기지 않도록 처리
 always @(*) begin
     next_multiply_a = 19'd0;
     next_multiply_b = 7'd0;
@@ -332,8 +308,8 @@ always @(*) begin
     endcase
 end
 
-// 준비 단계에서는 피연산자 레지스터만 갱신한다.
-// DSP로 이어지는 경로의 출발점이 이 FF가 되므로 입력 MUX/연산을 분리한다.
+// 먼저 곱셈 입력을 레지스터에 저장
+// 입력 선택 회로와 DSP 연산을 서로 다른 클록 경로로 나눠 Setup Timing 개선
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         multiply_a <= 0;
@@ -345,10 +321,10 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-wire [25:0] multiply_result = multiply_a * multiply_b;  // 하나의 공유 곱셈기: 19bit × 7bit -> 최대 26bit 결과
+wire [25:0] multiply_result = multiply_a * multiply_b;  // 19비트 × 7비트 공유 곱셈기
 
-// 결과 저장 단계: decode_save=1일 때만 해당 결과 FF에 기록.
-// feature_words는 앞선 단계에서 이미 저장된 feature_area를 읽어 계산하는것을 고려함
+// 결과 저장 단계에서 해당 계산 결과만 갱신
+// feature_area 등 앞 단계 결과는 다음 단계 계산에 재사용
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         feature_area    <= 0;
@@ -361,63 +337,60 @@ always @(posedge clk or negedge nrst) begin
         conv_area       <= 0;
     end else if (cstate == DECODE && decode_save) begin
         case (decode_step)
-            DEC_FEATURE_AREA:  feature_area    <= multiply_result[12:0];  // Feature 1채널의 픽셀 수
-            DEC_FEATURE_WORDS: feature_words   <= multiply_result[18:0];  // 입력 Feature 전체 원소 수
-            DEC_KERNEL_AREA:   kernel_area     <= multiply_result[12:0];  // 커널 1장의 픽셀 수
-            DEC_TAPS:          taps_per_output <= multiply_result[18:0];  // 출력 1개를 계산할 때 필요한 입력/가중치 쌍 개수
-            DEC_KERNEL_WORDS:  kernel_words    <= multiply_result[24:0];  // 전체 출력 채널의 가중치 원소 수
-            DEC_OUTPUT_AREA:   output_area     <= multiply_result[12:0];  // 출력 1채널의 픽셀 수
-            DEC_OUTPUT_WORDS:  output_words    <= mac_enable ?  // MAC이 아니면 Feature words를 그대로 사용; GAP은 채널당 1출력
+            DEC_FEATURE_AREA:  feature_area    <= multiply_result[12:0];  // Feature 한 채널의 픽셀 수
+            DEC_FEATURE_WORDS: feature_words   <= multiply_result[18:0];  // 전체 Feature 원소 수
+            DEC_KERNEL_AREA:   kernel_area     <= multiply_result[12:0];  // Kernel 한 장의 원소 수
+            DEC_TAPS:          taps_per_output <= multiply_result[18:0];  // 출력 하나에 필요한 MAC 횟수
+            DEC_KERNEL_WORDS:  kernel_words    <= multiply_result[24:0];  // Kernel 전체 원소 수
+            DEC_OUTPUT_AREA:   output_area     <= multiply_result[12:0];  // 출력 한 채널의 픽셀 수
+            DEC_OUTPUT_WORDS:  output_words    <= mac_enable ?  // GAP은 채널당 1개, 비MAC은 입력 개수 그대로 사용
                                          (gap_enable ? {12'd0, output_chans} : multiply_result[18:0]) :
                                          feature_words;
-            DEC_CONV_AREA:     conv_area       <= multiply_result[12:0];  // GAP 관련 원래 Convolution 공간 면적
+            DEC_CONV_AREA:     conv_area       <= multiply_result[12:0];  // GAP 이전 Convolution 출력 면적
             default: ;
         endcase
     end
 end
 
-// Core에 넘기는 정적 반복 횟수/연산 flag
-assign mac_iteration      = BITWIDTH_MAC_ITERATION'(taps_per_output);  // 출력 1원소의 MAC 반복 횟수
-assign pooling_iteration  = BITWIDTH_POOLING_ITERATION'(1);  // 현 RTL은 Pooling iteration을 상수 1로 전달
-assign gap_iteration      = BITWIDTH_GAP_ITERATION'(conv_area);  // GAP 연산에 사용하는 공간 면적
+// Core에 전달할 반복 횟수 및 연산 플래그
+assign mac_iteration      = BITWIDTH_MAC_ITERATION'(taps_per_output);  // 출력 하나의 MAC 횟수
+assign pooling_iteration  = BITWIDTH_POOLING_ITERATION'(1);  // Pooling 반복 횟수는 현재 1로 고정
+assign gap_iteration      = BITWIDTH_GAP_ITERATION'(conv_area);  // GAP 대상 영역의 원소 수
 assign is_feature_in      = input_command && (cstate == IN_FEATURE);  // IN_FEATURE 동안 INPUT 명령이면 1
 assign is_skip_connection = residual_enable;  // Residual 연산 활성화 플래그를 그대로 전달
 
 
+// [SECTION 6] DMA Handshake와 전송 카운터
+// READY는 해당 데이터 수신 상태에서만 1
+// 카운터는 VALID와 READY가 동시에 1인 클록에만 증가
 
-// [SECTION F] DMA 수신 / 송신 Handshake 와 counter
-// 전송 원칙: VALID=1 AND READY=1 인 상승 edge에서만 전송
-// 입력 세 종류의 READY는 해당 상태일 때만 활성화한다.
-
-// 4. DMA handshakes and progress ---------------------------------------------
 assign dma_feature_ready = (cstate == IN_FEATURE);
 assign dma_kernel_ready  = (cstate == IN_KERNEL);
 assign dma_bias_ready    = (cstate == IN_BIAS);
 
-wire take_feature = dma_feature_valid && dma_feature_ready;  // Feature 입력 1개를 실제로 받은 clock
-wire take_kernel  = dma_kernel_valid  && dma_kernel_ready;  // Kernel 입력 1개를 실제로 받은 clock
-wire take_bias    = dma_bias_valid    && dma_bias_ready;  // Bias 입력 1개를 실제로 받은 clock
-wire take_result  = dma_result_valid  && dma_result_ready;  // 결과 출력 1개가 실제로 수신 측에 전달된 clock
+wire take_feature = dma_feature_valid && dma_feature_ready;  // Feature 입력 1개를 실제로 받은 클록
+wire take_kernel  = dma_kernel_valid  && dma_kernel_ready;  // Kernel 입력 1개를 실제로 받은 클록
+wire take_bias    = dma_bias_valid    && dma_bias_ready;  // Bias 입력 1개를 실제로 받은 클록
+wire take_result  = dma_result_valid  && dma_result_ready;  // 결과 출력 1개가 실제로 수신 측에 전달된 클록
 
 reg [18:0] cnt_feature, cnt_output, cnt_dma_output;  // 입력 Feature, Core 결과, DMA 출력 진행 횟수
-reg [24:0] cnt_kernel;  // Kernel 입력 원소 개수 counter
-reg [6:0]  cnt_bias;  // Bias 입력 원소 개수 counter
+reg [24:0] cnt_kernel;  // 입력받은 Kernel 원소 개수
+reg [6:0]  cnt_bias;  // 입력받은 Bias 원소 개수
 reg issue_done;  // RUN에서 마지막 입력 발행을 완료했는지 기억
-wire issue_core = (cstate == RUN) && !issue_done;  // 아직 마지막 입력을 발행하지 않은 RUN clock만 Core 입력 발행
+wire issue_core = (cstate == RUN) && !issue_done;  // 아직 마지막 입력을 발행하지 않은 RUN 클록만 Core 입력 발행
 
 
-// 메모리가 동기식 Read이므로 주소를 write해도 동시에 데이터가 나오지 않는다.
-// OUTPUT의 첫 두 클록은 RAM/출력 파이프라인 채우기에 사용한다.
-// cnt_dma_output=0,1에서는 VALID=0, 2부터 결과 VALID=1.
+// 동기식 BRAM 읽기 지연 때문에 OUTPUT 시작 시 2클록을 준비에 사용
+// cnt_dma_output이 2가 된 뒤부터 결과 VALID를 올림
 assign dma_result_valid = (cstate == OUTPUT) &&
                           (cnt_dma_output >= 19'd2) &&
-                          (cnt_dma_output < output_words + 19'd2);  // 파이프라인 첫 2clock 제외, 예상 총 출력 개수 안에서만 유효
+                          (cnt_dma_output < output_words + 19'd2);  // 파이프라인 첫 2클록 제외, 예상 총 출력 개수 안에서만 유효
 assign dma_result_last  = dma_result_valid &&
-                          (cnt_dma_output == output_words + 19'd1);  // LAST 판단은 +2 오프셋이 반영된 마지막 bit 위치
+                          (cnt_dma_output == output_words + 19'd1);  // 2클록 지연을 반영한 마지막 전송 위치
 
 
-// 각 진행 counter는 관련 State를 벗어나면 0으로 초기화된다.
-// RUN의 cnt_output은 Core의 out_enable을 사용하여 실제 출력이 나올 때만 +1 증가한다.
+// 각 카운터는 해당 상태에서만 진행하고 다른 상태에서는 0으로 초기화
+// Core 출력은 out_enable이 1인 클록에만 개수를 증가
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         cnt_feature    <= 0;
@@ -427,54 +400,51 @@ always @(posedge clk or negedge nrst) begin
         cnt_dma_output <= 0;
     end else begin
         if (cstate != IN_FEATURE) cnt_feature <= 0;
-        else if (take_feature)    cnt_feature <= cnt_feature + 1'b1;  // 정상 Feature handshake할 때 +1
+        else if (take_feature)    cnt_feature <= cnt_feature + 1'b1;  // Feature 전송 성공 시 증가
 
         if (cstate != IN_KERNEL)  cnt_kernel <= 0;
-        else if (take_kernel)     cnt_kernel <= cnt_kernel + 1'b1;  // 정상 Kernel handshake 할 때 +1
+        else if (take_kernel)     cnt_kernel <= cnt_kernel + 1'b1;  // Kernel 전송 성공 시 증가
 
         if (cstate != IN_BIAS)    cnt_bias <= 0;
-        else if (take_bias)       cnt_bias <= cnt_bias + 1'b1;  // 정상 Bias handshake 할 때 +1
+        else if (take_bias)       cnt_bias <= cnt_bias + 1'b1;  // Bias 전송 성공 시 증가
 
         if (cstate != RUN)        cnt_output <= 0;
-        else if (out_enable)      cnt_output <= cnt_output + 1'b1;  // Core가 실제 결과를 내보낸 클록마다 +1
+        else if (out_enable)      cnt_output <= cnt_output + 1'b1;  // Core 출력마다 증가
 
         if (cstate != OUTPUT)     cnt_dma_output <= 0;
-        else if (cnt_dma_output < 2 || take_result)  // 초기 2 clock 또는 실제 결과 Handshake일 때만 진행
+        else if (cnt_dma_output < 2 || take_result)  // 처음 2클록 또는 실제 전송 때만 진행
                                    cnt_dma_output <= cnt_dma_output + 1'b1;
     end
 end
 
 
+// [SECTION 7] RUN의 Feature / Kernel 순회
+// MAC 모드 순서: tap_x -> tap_y -> 입력 채널 -> 출력 x -> 출력 y -> 출력 채널
+// 안쪽 카운터가 끝날 때만 바깥쪽 카운터가 1 증가
 
-// [SECTION G] RUN: Core 입력 데이터의 순회 순서
-// 일반 MAC Convolution은 아래 6중 중첩 반복문을 하드웨어 카운터로 구현했음
-// 각 끝 조건(end_*)은 해당 좌표가 마지막 값(size-1)에 왔는지 검사
 
-
-// 5. Core read order and completion -------------------------------------------
 reg [CONFIG_DATA_BITWIDTH-1:0] out_x, out_y, in_ch;  // 출력 x/y 좌표와 현재 입력 채널 (각 0~63)
 reg [CONFIG_DATA_BITWIDTH-1:0] tap_x, tap_y, out_ch;  // Kernel x/y 위치와 현재 출력 채널
 
-wire end_tap_x = (tap_x == ctrl_kw);  // 커널 가로 끝에 도달했는가
-wire end_tap_y = (tap_y == ctrl_kw);  // 커널 세로 끝에 도달했는가
-wire end_in_ch = (in_ch == ctrl_fc);  // 입력 채널 끝에 도달했는가
-wire end_out_x = ({1'b0, out_x} == conv_width);  // 출력 가로 좌표가 마지막인가
-wire end_out_y = ({1'b0, out_y} == conv_width);  // 출력 세로 좌표가 마지막인가
+wire end_tap_x = (tap_x == ctrl_kw);  // Kernel 가로 마지막 위치
+wire end_tap_y = (tap_y == ctrl_kw);  // Kernel 세로 마지막 위치
+wire end_in_ch = (in_ch == ctrl_fc);  // 마지막 입력 채널
+wire end_out_x = ({1'b0, out_x} == conv_width);  // 마지막 출력 x
+wire end_out_y = ({1'b0, out_y} == conv_width);  // 마지막 출력 y
 
 wire step_tap_y  = end_tap_x;  // tap_x를 한 번 순회하면 tap_y를 +1
 wire step_in_ch  = step_tap_y && end_tap_y;  // kernel x/y가 모두 끝나야 입력 채널을 +1
 wire step_out_x  = step_in_ch && end_in_ch;  // 입력 채널까지 끝나야 출력 x를 +1
 wire step_out_y  = step_out_x && end_out_x;  // 출력 x도 끝나야 출력 y를 +1
-wire step_out_ch = step_out_y && end_out_y;  // 출력 y까지 끝나야 출력 채널을 +1
+wire step_out_ch = step_out_y && end_out_y;  // 출력 공간 전체 순회 후 출력 채널 증가
 
 wire last_mac_input  = step_out_ch && (out_ch == ctrl_oc);  // MAC의 최종 입력을 발행하는 순간
 wire last_skip_input = (out_x == ctrl_fw) &&  // 비MAC 경로의 마지막 Feature 원소 여부
                        (out_y == ctrl_fw) && (in_ch == ctrl_fc);
 
 
-// issue_done은 마지막 Core '입력'을 발행한 뒤 1이 된다.
-// 마지막 입력을 발행한 다음에도 Core 파이프라인에서 늦게 나오는 출력이 남아 있을 수 있다. 
-// 이를 위에 완료 판정에는 cnt_output을 함께 사용했음
+// issue_done은 마지막 Core 입력을 보냈다는 뜻
+// 마지막 입력 뒤에도 출력이 남을 수 있어 cnt_output까지 확인한 후 RUN 종료
 always @(posedge clk or negedge nrst) begin
     if (!nrst) issue_done <= 1'b0;
     else if (cstate != RUN) issue_done <= 1'b0;
@@ -482,7 +452,7 @@ always @(posedge clk or negedge nrst) begin
         issue_done <= 1'b1;
 end
 
-// RUN 좌표 counter 본체
+// 각 좌표는 가장 안쪽 순서부터 끝 조건에 따라 갱신
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         out_x <= 0; out_y <= 0; in_ch <= 0;
@@ -515,7 +485,7 @@ always @(posedge clk or negedge nrst) begin
                 if (out_ch == ctrl_oc) out_ch <= 0;
                 else                    out_ch <= out_ch + 1'b1;
             end
-        end else begin  // MAC를 거치지 않는 경로: Feature x/y/채널만 순차 순회
+        end else begin  // MAC을 거치지 않는 경로: Feature x/y/채널만 순차 순회
             if (out_x == ctrl_fw) begin
                 out_x <= 0;
                 if (out_y == ctrl_fw) begin
@@ -529,17 +499,13 @@ always @(posedge clk or negedge nrst) begin
 end
 
 
+// [SECTION 8] BRAM 선형 주소 카운터
+// 좌표마다 곱셈하지 않고 시작 주소와 순차 증가값을 사용
+// feature_channel_base: 현재 입력 Feature 채널의 시작 주소
+// kernel_channel_base:  현재 출력 채널에 해당하는 Kernel 시작 주소
+// kernel_linear_addr:   현재 읽을 Kernel 주소
+// residual_linear_addr: Residual 데이터 읽기 주소
 
-
-// [SECTION H] BRAM 주소용 '선형 커서(cursor)' 관리
-// 다차원 좌표를 매 클록 복잡하게 곱해서 BRAM 주소를 만들지 않으려는 구조.
-// feature_channel_base: 입력 채널이 바뀔 때 면적(feature_area)만큼 이동
-// kernel_channel_base : 출력 채널 시작 Kernel 주소
-// kernel_linear_addr  : 현재 순회할 Kernel 원소 주소
-// residual_linear_addr: Residual/Shortcut 경로에 사용할 읽기 주소
-
-// 6. Linear address cursors ----------------------------------------------------
-// BRAM으로 바로 주소 를 내보내기 위해 각 채널 시작 주소를 저장함
 reg [BRAM_FEATRE_CAPACITY-1:0] feature_channel_base;
 reg [BRAM_KERNEL_CAPACITY-1:0] kernel_channel_base, kernel_linear_addr;
 reg [BRAM_FEATRE_CAPACITY-1:0] residual_linear_addr;
@@ -581,7 +547,8 @@ always @(posedge clk or negedge nrst) begin
 end
 
 
-// Output는 순차적으로 저장됨
+// Core 출력은 BRAM에 순서대로 저장하므로 쓰기 주소는 카운터 하나로 관리
+// v6에서는 별도의 출력 x/y/채널 쓰기 카운터를 사용하지 않음
 reg [BRAM_FEATRE_CAPACITY-1:0] write_linear_addr;
 wire run_complete = (cstate == RUN) && issue_done &&  // Core가 마지막 입력 발행을 끝냈고 기대한 출력 수를 모두 받았는가
                     (cnt_output >= output_words);
@@ -596,7 +563,7 @@ always @(posedge clk or negedge nrst) begin
     end else if (run_complete) begin  // RUN 결과가 완성되면 0번지부터 DMA 출력을 준비
         write_linear_addr <= 0;
     end else if (advance_write) begin
-        if (cstate == OUTPUT &&  // OUTPUT의 마지막 주소 또는 1원소 출력에서 0으로 되돌림
+        if (cstate == OUTPUT &&  // 마지막 주소 처리 후 0으로 복귀
             (output_words == 19'd1 || cnt_dma_output == output_words))
             write_linear_addr <= 0;
         else
@@ -605,15 +572,12 @@ always @(posedge clk or negedge nrst) begin
 end
 
 
-
-
-// [SECTION I] Feature 주소에서 y*width 곱셈을 제거한 '행 오프셋' 기법
-// 보통 Feature 주소 = 채널 시작주소 + y*FeatureWidth + x 
-// 여기서는 누적 row_offset 레지스터를 쓰고, 행이 바뀔 때만 +row_size를 실행한다
-
-// output_row_offset: 현재 출력 위치에 해당하는 커널 창의 시작 행 위치
-// read_row_offset  : 현재 tap_y까지 반영한 실제 읽을 행 위치
-// signed(부호 포함)를 쓰는 이유: Padding=1이면 좌표/오프셋이 -1이 될 수 있음.
+// [SECTION 9] 행 오프셋을 이용한 Feature 읽기 주소
+// 일반 계산: 채널 시작 주소 + y * Feature 너비 + x
+// 행이 바뀔 때 row_size만 더해 매 클록 y * 너비 곱셈을 피함
+// output_row_offset: 현재 Kernel 창 시작 행의 오프셋
+// read_row_offset:   현재 tap_y를 포함한 읽기 행의 오프셋
+// Padding으로 음수 행이 필요하므로 signed 값 사용
 
 reg signed [15:0] output_row_offset;
 reg signed [15:0] read_row_offset;
@@ -632,7 +596,7 @@ always @(posedge clk or negedge nrst) begin
         read_row_offset   <= first_row_offset;
     end else if (issue_core) begin
         if (mac_enable) begin
-            if (step_in_ch) begin  // 현재 입력 채널의 Kernel tap 순회를 마친 경우
+            if (step_in_ch) begin  // 입력 채널의 마지막 Tap을 처리했을 때
 
                 if (step_out_y) begin  // 출력 y가 변할 때 다음 커널 창 시작 행으로 갱신
                     if (end_out_y) begin
@@ -659,12 +623,9 @@ always @(posedge clk or negedge nrst) begin
 end
 
 
-
-
-// [SECTION J] Padding/Stride를 반영한 실제 Feature 읽기 좌표
-// source_x = out_x * stride + tap_x - padding
-// source_y = out_y * stride + tap_y - padding
-// padded_input=1인 경우 주소는 임의 0으로 보내고 is_zero=1로 Core에 알려 실제 유효 Feature를 대신해 0을 쓰도록 한다
+// [SECTION 10] Stride / Padding과 Core 입력 유효 신호
+// source_x/y는 출력 좌표를 실제 입력 Feature 좌표로 바꾼 값
+// 계산된 좌표가 Feature 밖이면 해당 입력은 Padding 0으로 처리
 wire signed [8:0] source_x =  // 출력 x 위치를 Feature 입력 x 좌표로 변환
     ($signed({3'b000, out_x}) <<< stride_two) +
      $signed({3'b000, tap_x}) - $signed({8'b0, padding_one});
@@ -676,16 +637,15 @@ wire padded_input = (source_x < 0) || (source_y < 0) ||  // 커널 창이 Featur
                     (source_y >= $signed({2'b00, feature_width}));
 
 wire [6:0] read_x = mac_enable ? source_x[6:0] : {1'b0, out_x};  // MAC이면 계산한 source_x, 아니면 순차 out_x
-wire [18:0] input_address = (mac_enable && padded_input) ? 19'd0 :  // 채널 오프셋 + 누적 행 오프셋 + x; Padding 밖이면 0번지
+wire [18:0] input_address = (mac_enable && padded_input) ? 19'd0 :  // 채널 시작 주소 + 행 오프셋 + x, Padding 영역이면 0
     feature_channel_base + {{3{read_row_offset[15]}}, read_row_offset} +
     {12'd0, read_x};
 
-wire [18:0] output_read_address = write_linear_addr +  // OUTPUT에서 실제 전송이 일어나는 사이클의 BRAM 읽기 주소 조정
+wire [18:0] output_read_address = write_linear_addr +  // 출력 전송 시 다음 BRAM 읽기 주소를 미리 준비
     ((cstate == OUTPUT && take_result) ? 19'd1 : 19'd0);
 
 
-// BRAM Read는 동기식이므로 요청 주소와 Core 유효 입력 시점을 정렬해야 함
-// in_enable과 is_zero는 상승 에지에 등록되어 다음 클록 구간에 적용된다
+// BRAM 읽기 주소와 Core 입력 유효 신호의 클록을 맞추기 위해 한 번 등록
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         in_enable <= 1'b0;
@@ -701,14 +661,10 @@ always @(*) begin
 end
 
 
-
-
-// [SECTION K] 메인 FSM 상태 전이 (Controller의 제어 중심)
-// 위의 각 블록은 '상태에 따른 신호 계산'을 담당하고,여기서는 '언제 다음 상태로 갈지'를 결정함
-// DMA에서는 LAST가 예상 마지막 원소에서만 1인지 검증
-// RUN에서는 마지막 Core 입력 발행(issue_done)뿐 아니라 실제 출력 개수도 검사
-// 실수로 LAST를 일찍 보내면 ERROR로 가며, 이 코드는 ERROR에서 자동 복구하지 않는다
-// 7. FSM: all DMA lengths are precomputed; RUN only tests registers ----------
+// [SECTION 11] FSM 상태 전이
+// 데이터 수신 중에는 TLAST가 예상한 마지막 원소에 오는지 확인
+// RUN 종료는 마지막 입력 발행과 모든 출력 수신이 끝난 뒤에 수행
+// ERROR 상태는 리셋 전까지 유지
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         cstate       <= IDLE;
@@ -727,7 +683,7 @@ always @(posedge clk or negedge nrst) begin
                 if (!after_skip) is_fmem0_in <= ~is_fmem0_in;  // Skip 직후가 아니면 ping-pong bank 선택을 반전
                 if (input_command) cstate <= IN_FEATURE;  // INPUT이면 Feature 수신 단계
                 else if (mac_enable) cstate <= IN_KERNEL;  // MAC이면 Kernel 수신 후 Bias 수신/연산
-                else cstate <= RUN;  // 그 외 명령은 Core RUN 경로로
+                else cstate <= RUN;  // 그 외 명령은 RUN으로
             end
 
             IN_FEATURE: if (take_feature) begin
@@ -756,29 +712,24 @@ always @(posedge clk or negedge nrst) begin
             OUTPUT: if (take_result && cnt_dma_output == output_words + 19'd1)  // 최종 결과 Handshake 완료 후 IDLE
                 cstate <= IDLE;
 
-            ERROR: cstate <= ERROR;  // ERROR 유지. Reset 필요
+            ERROR: cstate <= ERROR;  // ERROR에서는 Reset 전까지 대기
             default: cstate <= ERROR;
         endcase
     end
 end
 
 
-
-
-// [SECTION L] BRAM 쓰기 Enable과 주소의 최종 연결
-// 개념: 입력 저장에는 DMA 카운터 주소, RUN 출력 저장에는 write_linear_addr
-// 두 Feature bank에 '동일한 주소'를 제공하고 Enable로 실제 쓰기 bank를 선택
-// Kernel/Bias는 각각 입력 카운터와 RUN 읽기 주소를 사용한다.
-// 이 블록에서는 BRAM 데이터를 직접 저장하지 않고 주소/Enable만 만든다
-// data wire는 top_bottleneck에서 DMA/Core와 Buffer 사이를 연결한다
-// 8. BRAM write enables and addresses -----------------------------------------
+// [SECTION 12] BRAM Enable 및 주소 연결
+// DMA 입력은 수신 카운터 주소로 쓰고 Core 출력은 write_linear_addr로 저장
+// Feature 0/1에 같은 주소를 전달하고 Write Enable로 실제 Bank를 선택
+// 이 모듈에서는 주소와 Enable만 만들며 데이터 연결은 상위 모듈에서 처리
 wire loading_feature = (cstate == IN_FEATURE) && take_feature;  // Feature 입력 스트림을 수신해 BRAM에 기록할 때
 wire saving_feature  = (cstate == RUN) && !input_command && out_enable;  // Core 결과를 Feature BRAM에 저장할 때
 
 assign fmem_wr_enable[0] = (!is_fmem0_in) && (loading_feature || saving_feature);  // Feature bank0의 Write Enable 선택
 assign fmem_wr_enable[1] = ( is_fmem0_in) && (loading_feature || saving_feature);  // Feature bank1의 Write Enable 선택
 
-// Both feature banks use the same address; the bank select is in write enable.
+// 두 Feature Bank가 같은 주소를 사용하고 Write Enable만 다르게 설정
 wire [BRAM_FEATRE_CAPACITY-1:0] feature_write_address =  // INPUT이면 DMA 수신 인덱스, 그 외 RUN이면 선형 출력 주소
     BRAM_FEATRE_CAPACITY'(cstate == IN_FEATURE ? cnt_feature : write_linear_addr);
 wire [BRAM_FEATRE_CAPACITY-1:0] feature_read_address =  // OUTPUT이면 출력 읽기 주소, 그 외 Core 입력 Feature 주소
