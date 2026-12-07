@@ -38,6 +38,9 @@
 //     lengths. No path has more than one multiplier.
 //
 // Verified: v0.6 ResNet-20 full TB (tb_axi_bottleneck_lhs) SNR 52.40 dB, stepbystep_lhs 4/4 PASS
+// On-board : 2026-12-07, ZedBoard (PS + AXI DMA + this controller + core_lhs), branch
+//           feat/memory-jihye-1.1.0 (76e3f33): 50 CIFAR-10 images 37/50 (74%, same as the
+//           PC Q5.10 golden model), 1.19 fps; Block Design BRAM 42.5 / LUT 1,534 / WNS +1.610 ns
 //           (same as v0.5); transaction-order equivalent to v0.5 (30 commands, 78.7M events)
 //           50 MHz OOC place & route: WNS +2.081 ns, BRAM 42.5 / DSP 7 / LUT 1,479 / FF 1,279
 // History : Notion "Jihye's Controller" (v0.1 ~ v0.6)
@@ -55,40 +58,58 @@ module controller #(
     parameter integer BRAM_BIAS_CAPACITY         = 6,
     parameter integer ADDR_BITWIDTH              = 3   // unused (kept for top compatibility)
 )(
-    input  wire clk, nrst,
-    input  wire cfg_enable,
+    // ---- clock / reset ----
+    input  wire clk, nrst,             // s_axi_aclk (50 MHz on board); nrst = active-low async reset
+                                       // registers here are negedge, BRAM/core are posedge
+    // ---- command (PS -> axi_lite_reg -> controller) ----
+    input  wire cfg_enable,            // 1-cycle pulse when PS writes a command; accepted in IDLE / ERROR
     input  wire [CONFIG_BITWIDTH-1:0] cfg,
-    output reg  [3:0] cfg_response,
+                                       // [0] input [1] output [2] GAP [3] pool [4] ReLU [5] residual
+                                       // [6] MAC [7] is_skip [8] stride-1 [9] padding
+                                       // [15:10] W-1 (MAC: K-1)  [21:16] H-1 (unused, W = H)
+                                       // [27:22] C-1 (MAC: Cout-1)
+    output reg  [3:0] cfg_response,    // PS reads it at [31:28]: 0 IDLE, 1 DONE, 2 INPUT, 4 RUN, 6 OUTPUT, 8 ERROR
+    // ---- core control ----
     output reg  mac_enable, residual_enable, relu_enable, pooling_enable, gap_enable,
-    output wire [BITWIDTH_MAC_ITERATION-1:0] mac_iteration,
-    output wire [BITWIDTH_POOLING_ITERATION-1:0] pooling_iteration,
-    output wire [BITWIDTH_GAP_ITERATION-1:0] gap_iteration,
-    output reg  is_fmem0_in,
-    output wire is_feature_in,
-    output wire output_init_flag,
-    output wire in_enable,
-    output reg  is_zero,             // top: in_data = is_zero ? 0 : FB data (aligned with in_enable)
-    output wire is_skip_connection,  // = residual command (exported for top/debug)
-    input  wire out_enable,
+                                       // function enables from cfg, held for the whole command
+    output wire [BITWIDTH_MAC_ITERATION-1:0] mac_iteration,         // taps per output pixel = K*K*Cin
+    output wire [BITWIDTH_POOLING_ITERATION-1:0] pooling_iteration, // PROVISIONAL (pooling not scheduled)
+    output wire [BITWIDTH_GAP_ITERATION-1:0] gap_iteration,         // pixels averaged per channel = OW*OW
+    output reg  is_fmem0_in,           // ping-pong select: DMA/core writes and result DMA use FB[is_fmem0_in],
+                                       // core reads FB[~is_fmem0_in]
+    output wire is_feature_in,         // 1 in IN_FEATURE (top: FB write data = DMA feature, else core result)
+    output wire output_init_flag,      // OUTPUT stage 1: top preloads result TDATA with word 0
+    output wire in_enable,             // core input valid, 1 cycle after the issue (BRAM read latency)
+    output reg  is_zero,               // top: in_data = is_zero ? 0 : FB data (aligned with in_enable)
+    output wire is_skip_connection,    // = residual command (exported for top/debug)
+    input  wire out_enable,            // core output valid; one pulse = one result word.
+                                       // RUN ends on the count, so any core latency works
+    // ---- DMA input streams (AXI-Stream slave) ----
+    //   ready = 1 only in its own state (IN_FEATURE / IN_KERNEL / IN_BIAS)
+    //   *_last is not used: the end of each stream is cnt_* == len_*, so the PS DMA length
+    //   must equal the controller length (W*W*Cin, K*K*Cin*Cout, Cout words)
     input  wire dma_feature_valid,
     output wire dma_feature_ready,
-    input  wire dma_feature_last,
+    input  wire dma_feature_last,      // unused
     input  wire dma_kernel_valid,
     output wire dma_kernel_ready,
-    input  wire dma_kernel_last,
+    input  wire dma_kernel_last,       // unused
     input  wire dma_bias_valid,
     output wire dma_bias_ready,
-    input  wire dma_bias_last,
-    output wire dma_result_valid,
+    input  wire dma_bias_last,         // unused
+    // ---- DMA result stream (AXI-Stream master, data path in top_bottleneck) ----
+    output wire dma_result_valid,      // 1 in OUTPUT from stage 2
     input  wire dma_result_ready,
-    output wire dma_result_last,
-    output wire fmem_wr_enable[0:1],
+    output wire dma_result_last,       // TLAST on the final word (cnt_dma_output == len_output)
+    // ---- BRAM ports (addresses are word addresses, dense layout) ----
+    output wire fmem_wr_enable[0:1],   // feature BRAM FB0/FB1: DMA input or core result
     output wire [BRAM_FEATRE_CAPACITY-1:0] fmem_wr_addr[0:1],
-    output wire [BRAM_FEATRE_CAPACITY-1:0] fmem_rd_addr[0:1],
-    output wire kmem_wr_enable,
+    output wire [BRAM_FEATRE_CAPACITY-1:0] fmem_rd_addr[0:1],  // core input (RUN) or result DMA (OUTPUT)
+    output wire kmem_wr_enable,        // kernel BRAM: written in DMA order [oc][ic][ky][kx]
     output wire [BRAM_KERNEL_CAPACITY-1:0] kmem_wr_addr, kmem_rd_addr,
-    output wire bmem_wr_enable,
+    output wire bmem_wr_enable,        // bias BRAM: written in DMA order, read by current oc
     output wire [BRAM_BIAS_CAPACITY-1:0] bmem_wr_addr, bmem_rd_addr,
+    // residual BRAM (RB): written by SKIP commands, read at the last tap of each output pixel
     output wire rmem_wr_enable,
     output wire [BRAM_FEATRE_CAPACITY-1:0] rmem_wr_addr, rmem_rd_addr
 );
