@@ -1,10 +1,11 @@
 =============================================================================================
-// ResNet-20 FPGA Controller ver.6 (2026.12.06) 100MHz 동작 기준
-============================================================================================
-// AXI 명령 수신, BRAM 주소 제어, Core 입력 순서, 결과 전송
+// ResNet-20 FPGA Controller ver.6 (2026.12.06) 100MHz standard
 
-// [SECTION 1] 모듈 선언 및 포트
-// BRAM_*_CAPACITY는 주소 비트 수이며 실제 깊이는 2^CAPACITY
+// AXI command handling, BRAM addressing, Core input sequencing, and output transfer
+=============================================================================================
+
+// [SECTION 1] Module parameters and ports
+// BRAM_*_CAPACITY sets the address width; memory depth is 2^CAPACITY words
 module controller #(
     parameter integer CONFIG_BITWIDTH            = 32,
     parameter integer CONFIG_DATA_BITWIDTH       = 6,
@@ -20,14 +21,14 @@ module controller #(
     parameter integer ADDR_BITWIDTH              = 3
 )(
 
-    // 클록, 리셋, 설정 명령
+    // Clock, reset, and configuration
     input  wire                                  clk,
     input  wire                                  nrst,
     input  wire                                  cfg_enable,
     input  wire [CONFIG_BITWIDTH-1:0]            cfg,
     output wire [3:0]                            cfg_response,
 
-    // Core 연산 종류와 입력 유효 신호
+    // Core operation controls and iteration counts
     output reg                                   mac_enable,
     output wire [BITWIDTH_MAC_ITERATION-1:0]     mac_iteration,
     output reg                                   residual_enable,
@@ -37,7 +38,7 @@ module controller #(
     output reg                                   gap_enable,
     output wire [BITWIDTH_GAP_ITERATION-1:0]     gap_iteration,
 
-    // Core 입력 및 출력 상태 신호
+    // Core data valid and buffer control signals
     output reg                                   in_enable,
     input  wire                                  out_enable,
     output reg                                   output_init_flag,
@@ -47,7 +48,7 @@ module controller #(
     output wire                                  is_feature_in,
     output wire                                  is_skip_connection,
 
-    // AXI-Stream 데이터 수신 및 결과 송신 Handshake
+    // AXI-Stream handshakes for input and output data
     input  wire                                  dma_feature_valid,
     output wire                                  dma_feature_ready,
     input  wire                                  dma_feature_last,
@@ -61,30 +62,30 @@ module controller #(
     input  wire                                  dma_result_ready,
     output wire                                  dma_result_last,
 
-    // Feature Ping-Pong BRAM의 Enable과 주소
+    // Feature ping-pong BRAM write enables and addresses
     output wire                                  fmem_wr_enable [0:1],
     output wire [BRAM_FEATRE_CAPACITY-1:0]       fmem_wr_addr   [0:1],
     output wire [BRAM_FEATRE_CAPACITY-1:0]       fmem_rd_addr   [0:1],
 
-    // Kernel BRAM
+    // Kernel BRAM control
     output wire                                  kmem_wr_enable,
     output wire [BRAM_KERNEL_CAPACITY-1:0]       kmem_rd_addr,
     output wire [BRAM_KERNEL_CAPACITY-1:0]       kmem_wr_addr,
 
-    // Bias BRAM
+    // Bias BRAM control
     output wire                                  bmem_wr_enable,
     output wire [BRAM_BIAS_CAPACITY-1:0]         bmem_rd_addr,
     output wire [BRAM_BIAS_CAPACITY-1:0]         bmem_wr_addr,
 
-    // Residual BRAM
+    // Residual BRAM control
     output wire                                  rmem_wr_enable,
     output wire [BRAM_FEATRE_CAPACITY-1:0]       rmem_rd_addr,
     output wire [BRAM_FEATRE_CAPACITY-1:0]       rmem_wr_addr
 );
 
-// [SECTION 2] 명령 저장 및 상태 정의
+// [SECTION 2] Command register and FSM states
 
-// FSM은 one-hot 인코딩으로 8개 상태를 사용
+// Eight FSM states with one-hot encoding
 typedef enum logic [7:0] {
     IDLE       = 8'b0000_0001,
     DECODE     = 8'b0000_0010,
@@ -117,8 +118,7 @@ always @(posedge clk or negedge nrst) begin
         gap_enable      <= 1'b0;
     end else if (cstate == IDLE && cfg_enable) begin
 
-        // cfg[7:0]은 Skip, MAC, Residual, ReLU, Pooling, GAP, Output, Input 순서
-        // cfg[7:0]은 Skip, MAC, Residual, ReLU, Pooling, GAP, Output, Input 순서
+        // cfg[7:0] selects Skip, MAC, Residual, ReLU, Pooling, GAP, Output, and Input
         command         <= cfg;
         input_command   <= cfg[0];
         output_command  <= cfg[1];
@@ -143,13 +143,13 @@ always @(*) begin
 end
 assign cfg_response = response_code;
 
-// [SECTION 3] Feature / Kernel / Output 크기
+// [SECTION 3] Feature, kernel, and output dimensions
 
 reg [CONFIG_DATA_BITWIDTH-1:0] ctrl_fw, ctrl_fc;
 reg [CONFIG_DATA_BITWIDTH-1:0] ctrl_kw, ctrl_kc;
 reg [CONFIG_DATA_BITWIDTH-1:0] ctrl_ow, ctrl_oc;
 
-// 설정 필드에는 실제 크기보다 1 작은 값을 저장하므로 계산할 때 +1
+// Size fields store value minus one, so add one to get the actual dimension
 wire [6:0] feature_width  = {1'b0, ctrl_fw} + 7'd1;
 wire [6:0] feature_chans  = {1'b0, ctrl_fc} + 7'd1;
 wire [6:0] kernel_width   = {1'b0, ctrl_kw} + 7'd1;
@@ -168,7 +168,7 @@ wire [7:0] conv_width_calc =
 wire [6:0] conv_width        = conv_width_calc[6:0];
 wire [6:0] conv_output_width = conv_width + 7'd1;
 
-// [SECTION 4] DECODE 단계 제어
+// [SECTION 4] DECODE step control
 localparam logic [3:0]
     DEC_DIMENSIONS = 4'd0,
     DEC_FEATURE_AREA = 4'd1,
@@ -180,10 +180,10 @@ localparam logic [3:0]
     DEC_OUTPUT_WORDS = 4'd7,
     DEC_CONV_AREA = 4'd8;
 
-// 첫 단계에서 크기를 갱신하고 이후 곱셈 8개를 순서대로 계산
+// Update dimensions first, then calculate eight products in sequence
 reg [3:0] decode_step;
 
-// decode_save=0에서 피연산자를 저장하고 =1에서 계산 결과를 저장
+// decode_save=0 loads multiplier operands; decode_save=1 stores the product
 reg       decode_save;
 
 always @(posedge clk or negedge nrst) begin
@@ -234,13 +234,13 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-// [SECTION 5] 단어 수 계산과 공유 곱셈기
+// [SECTION 5] Word counts and shared multiplier
 
 reg [12:0] feature_area, kernel_area, output_area, conv_area;
 reg [18:0] feature_words, output_words, taps_per_output;
 reg [24:0] kernel_words;
 
-// next_multiply_*는 입력 선택, multiply_*는 DSP 앞단 레지스터
+// next_multiply_* selects operands; multiply_* registers them before the DSP
 reg [18:0] multiply_a, next_multiply_a;
 reg [6:0]  multiply_b, next_multiply_b;
 
@@ -271,7 +271,7 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-// 공유 곱셈기는 DMA 길이와 반복 횟수 계산용이며 Core MAC과는 별개
+// This multiplier calculates transfer sizes and iteration counts, not Core MAC data
 wire [25:0] multiply_result = multiply_a * multiply_b;
 
 always @(posedge clk or negedge nrst) begin
@@ -307,9 +307,9 @@ assign gap_iteration      = BITWIDTH_GAP_ITERATION'(conv_area);
 assign is_feature_in      = input_command && (cstate == IN_FEATURE);
 assign is_skip_connection = residual_enable;
 
-// [SECTION 6] DMA Handshake와 전송 카운터
+// [SECTION 6] DMA handshakes and transfer counters
 
-// 해당 입력 상태에서만 READY를 올리고 Handshake가 된 데이터만 센다
+// Assert READY only in the matching input state; count accepted transfers only
 assign dma_feature_ready = (cstate == IN_FEATURE);
 assign dma_kernel_ready  = (cstate == IN_KERNEL);
 assign dma_bias_ready    = (cstate == IN_BIAS);
@@ -318,7 +318,7 @@ wire take_feature = dma_feature_valid && dma_feature_ready;
 wire take_kernel  = dma_kernel_valid  && dma_kernel_ready;
 wire take_bias    = dma_bias_valid    && dma_bias_ready;
 
-// OUTPUT 카운터는 실제 전송 성공 시에만 증가
+// The output counter advances only after a valid and ready transfer
 wire take_result  = dma_result_valid  && dma_result_ready;
 
 reg [18:0] cnt_feature, cnt_output, cnt_dma_output;
@@ -327,7 +327,7 @@ reg [6:0]  cnt_bias;
 reg issue_done;
 wire issue_core = (cstate == RUN) && !issue_done;
 
-// BRAM 읽기 지연을 고려해 OUTPUT 진입 후 2클록 뒤 VALID 시작
+// Wait two clocks after entering OUTPUT before asserting VALID for BRAM read latency
 assign dma_result_valid = (cstate == OUTPUT) &&
                           (cnt_dma_output >= 19'd2) &&
                           (cnt_dma_output < output_words + 19'd2);
@@ -360,13 +360,13 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-// [SECTION 7] RUN의 Feature / Kernel 순회
+// [SECTION 7] Feature and kernel traversal in RUN
 
-// MAC 순회 순서: tap_x -> tap_y -> in_ch -> out_x -> out_y -> out_ch
+// MAC loop order: tap_x -> tap_y -> in_ch -> out_x -> out_y -> out_ch
 reg [CONFIG_DATA_BITWIDTH-1:0] out_x, out_y, in_ch;
 reg [CONFIG_DATA_BITWIDTH-1:0] tap_x, tap_y, out_ch;
 
-// 각 카운터가 마지막 값에 도달하면 바깥 루프의 카운터를 진행
+// Advance the next loop counter when the current counter reaches its last value
 wire end_tap_x = (tap_x == ctrl_kw);
 wire end_tap_y = (tap_y == ctrl_kw);
 wire end_in_ch = (in_ch == ctrl_fc);
@@ -379,7 +379,7 @@ wire step_out_x  = step_in_ch && end_in_ch;
 wire step_out_y  = step_out_x && end_out_x;
 wire step_out_ch = step_out_y && end_out_y;
 
-// 최종 입력 발행과 Core 최종 출력 수신은 서로 다른 시점
+// The last Core input and last Core output occur on different cycles
 wire last_mac_input  = step_out_ch && (out_ch == ctrl_oc);
 wire last_skip_input = (out_x == ctrl_fw) &&
                        (out_y == ctrl_fw) && (in_ch == ctrl_fc);
@@ -436,9 +436,9 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-// [SECTION 8] BRAM 선형 주소 카운터
+// [SECTION 8] Linear BRAM address counters
 
-// 채널 시작 주소와 순차 주소를 유지해 매 클록 주소 곱셈을 피함
+// Track channel base and linear addresses to avoid per-cycle address multiplication
 reg [BRAM_FEATRE_CAPACITY-1:0] feature_channel_base;
 reg [BRAM_KERNEL_CAPACITY-1:0] kernel_channel_base, kernel_linear_addr;
 reg [BRAM_FEATRE_CAPACITY-1:0] residual_linear_addr;
@@ -479,10 +479,10 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-// v6는 별도의 출력 쓰기 x/y/채널 카운터 없이 순차 주소만 사용
+// v6 uses a single sequential output write address instead of separate x/y/channel counters
 reg [BRAM_FEATRE_CAPACITY-1:0] write_linear_addr;
 
-// RUN 종료는 마지막 입력 발행 후 예상 출력 수까지 모두 받았을 때
+// Finish RUN only after issuing the last input and receiving all expected outputs
 wire run_complete = (cstate == RUN) && issue_done &&
                     (cnt_output >= output_words);
 wire advance_write = (cstate == RUN && out_enable) ||
@@ -504,9 +504,9 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-// [SECTION 9] 행 오프셋을 이용한 Feature 읽기 주소
+// [SECTION 9] Feature read address using row offsets
 
-// 행 시작 오프셋을 저장해 read_y * feature_width 계산을 생략
+// Keep row offsets in registers instead of multiplying read_y by feature_width
 reg signed [15:0] output_row_offset;
 reg signed [15:0] read_row_offset;
 
@@ -550,8 +550,8 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-// [SECTION 10] Stride / Padding과 Core 입력 유효 신호
-// 출력 위치와 Stride, Kernel tap, Padding으로 입력 좌표를 계산
+// [SECTION 10] Stride, padding, and Core input valid
+// Compute input coordinates from output position, stride, kernel tap, and padding
 wire signed [8:0] source_x =
     ($signed({3'b000, out_x}) <<< stride_two) +
      $signed({3'b000, tap_x}) - $signed({8'b0, padding_one});
@@ -559,19 +559,19 @@ wire signed [8:0] source_y =
     ($signed({3'b000, out_y}) <<< stride_two) +
      $signed({3'b000, tap_y}) - $signed({8'b0, padding_one});
 
-// 입력 범위를 벗어나면 주소 대신 is_zero로 Padding 0 처리
+// Use is_zero for out-of-range input positions to supply zero padding
 wire padded_input = (source_x < 0) || (source_y < 0) ||
                     (source_x >= $signed({2'b00, feature_width})) ||
                     (source_y >= $signed({2'b00, feature_width}));
 
 wire [6:0] read_x = mac_enable ? source_x[6:0] : {1'b0, out_x};
 
-// Feature 주소 = 채널 시작 주소 + 현재 행 오프셋 + x
+// Feature address = channel base + row offset + x coordinate
 wire [18:0] input_address = (mac_enable && padded_input) ? 19'd0 :
     feature_channel_base + {{3{read_row_offset[15]}}, read_row_offset} +
     {12'd0, read_x};
 
-// OUTPUT 중 Handshake가 발생하면 다음 읽기 주소를 미리 제시
+// On an OUTPUT handshake, present the next BRAM read address
 wire [18:0] output_read_address = write_linear_addr +
     ((cstate == OUTPUT && take_result) ? 19'd1 : 19'd0);
 
@@ -589,7 +589,7 @@ always @(*) begin
     output_init_flag = (cstate == OUTPUT) && (cnt_dma_output < 2);
 end
 
-// [SECTION 11] FSM 상태 전이
+// [SECTION 11] FSM state transitions
 always @(posedge clk or negedge nrst) begin
     if (!nrst) begin
         cstate       <= IDLE;
@@ -611,7 +611,7 @@ always @(posedge clk or negedge nrst) begin
                 else cstate <= RUN;
             end
 
-            // 전송 길이와 TLAST가 맞지 않으면 ERROR로 이동
+            // Enter ERROR if TLAST does not match the expected transfer length
             IN_FEATURE: if (take_feature) begin
                 if (dma_feature_last != (cnt_feature == feature_words - 1'b1))
                     cstate <= ERROR;
@@ -644,19 +644,19 @@ always @(posedge clk or negedge nrst) begin
     end
 end
 
-// [SECTION 12] BRAM Enable 및 주소 연결
-// Feature 입력과 Core 결과 저장이 사용하는 Bank를 선택
+// [SECTION 12] BRAM enables and address connections
+// Select the feature bank used for loading or storing Core results
 wire loading_feature = (cstate == IN_FEATURE) && take_feature;
 wire saving_feature  = (cstate == RUN) && !input_command && out_enable;
 
 assign fmem_wr_enable[0] = (!is_fmem0_in) && (loading_feature || saving_feature);
 assign fmem_wr_enable[1] = ( is_fmem0_in) && (loading_feature || saving_feature);
 
-// 두 Feature Bank는 같은 주소를 사용하고 Enable로 쓰기 대상을 구분
+// Both feature banks share an address; write enable selects the target bank
 wire [BRAM_FEATRE_CAPACITY-1:0] feature_write_address =
     BRAM_FEATRE_CAPACITY'(cstate == IN_FEATURE ? cnt_feature : write_linear_addr);
 
-// OUTPUT은 출력 BRAM 읽기 주소, RUN은 Core용 입력 주소를 사용
+// Use the output read address in OUTPUT and the Core input address in RUN
 wire [BRAM_FEATRE_CAPACITY-1:0] feature_read_address =
     BRAM_FEATRE_CAPACITY'(cstate == OUTPUT ? output_read_address : input_address);
 
@@ -677,3 +677,5 @@ assign rmem_wr_enable = (cstate == RUN) && skip_command && out_enable;
 assign rmem_wr_addr   = BRAM_FEATRE_CAPACITY'(write_linear_addr);
 assign rmem_rd_addr   = BRAM_FEATRE_CAPACITY'(residual_linear_addr);
 endmodule
+
+
