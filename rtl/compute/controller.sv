@@ -1,5 +1,8 @@
+//==========================================================================================
 // ResNet-20 FPGA Controller ver.6 (2026.12.06) 100MHz standard
+
 // AXI command handling, BRAM addressing, Core input sequencing, and output transfer
+//==========================================================================================
 
 
 // [SECTION 1] Module parameters and ports
