@@ -1183,8 +1183,8 @@
       },
       "axi_dma_1": {
         "vlnv": "xilinx.com:ip:axi_dma:7.1",
-        "xci_name": "block_design_axi_dma_0_1",
-        "xci_path": "ip\\block_design_axi_dma_0_1\\block_design_axi_dma_0_1.xci",
+        "xci_name": "block_design_axi_dma_1_0",
+        "xci_path": "ip\\block_design_axi_dma_1_0\\block_design_axi_dma_1_0.xci",
         "inst_hier_path": "axi_dma_1",
         "parameters": {
           "c_include_s2mm": {
@@ -1226,8 +1226,8 @@
       },
       "axi_dma_2": {
         "vlnv": "xilinx.com:ip:axi_dma:7.1",
-        "xci_name": "block_design_axi_dma_0_2",
-        "xci_path": "ip\\block_design_axi_dma_0_2\\block_design_axi_dma_0_2.xci",
+        "xci_name": "block_design_axi_dma_2_0",
+        "xci_path": "ip\\block_design_axi_dma_2_0\\block_design_axi_dma_2_0.xci",
         "inst_hier_path": "axi_dma_2",
         "parameters": {
           "c_include_s2mm": {
@@ -1269,8 +1269,8 @@
       },
       "axi_dma_3": {
         "vlnv": "xilinx.com:ip:axi_dma:7.1",
-        "xci_name": "block_design_axi_dma_0_3",
-        "xci_path": "ip\\block_design_axi_dma_0_3\\block_design_axi_dma_0_3.xci",
+        "xci_name": "block_design_axi_dma_3_0",
+        "xci_path": "ip\\block_design_axi_dma_3_0\\block_design_axi_dma_3_0.xci",
         "inst_hier_path": "axi_dma_3",
         "parameters": {
           "c_include_mm2s": {

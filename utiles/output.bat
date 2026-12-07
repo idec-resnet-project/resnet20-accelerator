@@ -12,7 +12,8 @@ set FILES=^
     "%HW_DIR%\block_design.bit" ^
     "%HW_DIR%\block_design.xsa" ^
     "%HW_DIR%\BOOT.BIN" ^
-    "resnet20-accelerator\tb\on-board\tb.log"
+    "resnet20-accelerator\tb\on-board\tb.log" ^
+    "resnet20-accelerator\hw\read_rtl.tcl"
 
 pushd "%~dp0.." || exit /b 1
 
