@@ -1,0 +1,74 @@
+Loaded 50 images. Waiting for ';s' on COM6.
+
+Image         Expected  Predicted  Result
+-----------------------------------------
+0.png                0          8    FAIL
+0_1.png              0          0
+0_2.png              0          0
+0_3.png              0          0
+0_4.png              0          0
+1.png                1          9    FAIL
+1_1.png              1          1
+1_2.png              1          1
+1_3.png              1          8    FAIL
+1_4.png              1          9    FAIL
+2.png                2          3    FAIL
+2_1.png              2          3    FAIL
+2_2.png              2          2
+2_3.png              2          2
+2_4.png              2          4    FAIL
+3.png                3          3
+3_1.png              3          3
+3_2.png              3          3
+3_3.png              3          3
+3_4.png              3          5    FAIL
+4.png                4          4
+4_1.png              4          5    FAIL
+4_2.png              4          4
+4_3.png              4          4
+4_4.png              4          4
+5.png                5          5
+5_1.png              5          5
+5_2.png              5          4    FAIL
+5_3.png              5          5
+5_4.png              5          5
+6.png                6          6
+6_1.png              6          6
+6_2.png              6          6
+6_3.png              6          6
+6_4.png              6          6
+7.png                7          7
+7_1.png              7          7
+7_2.png              7          9    FAIL
+7_3.png              7          4    FAIL
+7_4.png              7          7
+8.png                8          8
+8_1.png              8          8
+8_2.png              8          6    FAIL
+8_3.png              8          8
+8_4.png              8          8
+9.png                9          9
+9_1.png              9          9
+9_2.png              9          9
+9_3.png              9          9
+9_4.png              9          9
+-----------------------------------------
+Correct: 37/50  Accuracy: 74.0%  Average FPS: 1.19
+
+PS timing report (50 images)
+Stage                            Avg (ms/img)    Total (ms)      Share
+----------------------------------------------------------------------
+Total                               1090.1163     54505.813   100.000%
+  UART image reception               266.2031     13310.154    24.420%
+  PS processing total                823.9132     41195.660    75.580%
+    Image normalization                0.5428        27.138     0.050%
+    DMA initialization                 0.0075         0.376     0.001%
+    DMA 0 Bias MM2S                    0.4202        21.008     0.039%
+    DMA 1 Feature MM2S                 0.0338         1.690     0.003%
+    DMA 2 Kernel MM2S                  4.4710       223.551     0.410%
+    DMA 3 Result S2MM wait             0.0335         1.673     0.003%
+    PL completion wait               818.7958     40939.792    75.111%
+----------------------------------------------------------------------
+Total includes UART image reception and processing through class selection.
+DMA timing ends at idle or error. Result S2MM also waits for PL output.
+PL wait measures DONE polling after input DMA waits. Intervals can overlap.

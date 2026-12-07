@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <section name="Workbench">
-	<item key="sdx.custom.platform.repository.locations" value="C:\Users\zlak0\Desktop\IDEC\tmp\resnet20-accelerator_jihye\resnet20-accelerator\hw\vitis\platform;C:\Users\zlak0\Desktop\IDEC\tmp\resnet20-accelerator_jihye\resnet20-accelerator\hw\vitis\platform\export\platform;C:\Users\idec\Desktop\chohyunkeon\github\resnet20-accelerator\resnet20-accelerator\hw\vitis\platform\export\platform"/>
-	<item key="sdx.custom.platform.repository.last.directory.dialog.location" value="C:\Users\idec\Desktop\chohyunkeon\github\resnet20-accelerator\resnet20-accelerator\hw\vitis\platform\export\platform"/>
+	<item key="sdx.custom.platform.repository.locations" value="C:\Users\zlak0\Desktop\IDEC\tmp\resnet20-accelerator_jihye\resnet20-accelerator\hw\vitis\platform;C:\Users\zlak0\Desktop\IDEC\tmp\resnet20-accelerator_jihye\resnet20-accelerator\hw\vitis\platform\export\platform;C:\Users\idec\Desktop\chohyunkeon\github\resnet20-accelerator\resnet20-accelerator\hw\vitis\platform\export\platform;C:\Users\idec\Desktop\Project_ResNet\jihye_onboard_test\resnet20-accelerator\resnet20-accelerator\hw\vitis\platform\export\platform"/>
+	<item key="sdx.custom.platform.repository.last.directory.dialog.location" value="C:\Users\idec\Desktop\Project_ResNet\jihye_onboard_test\resnet20-accelerator\resnet20-accelerator\hw\vitis\platform\export\platform"/>
 </section>

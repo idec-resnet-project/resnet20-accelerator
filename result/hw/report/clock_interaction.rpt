@@ -1,13 +1,13 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
-| Date         : Mon Dec  7 10:15:26 2026
-| Host         : dongtan76 running 64-bit major release  (build 9200)
-| Command      : report_clock_interaction -file C:/Users/idec/Desktop/chohyunkeon/github/resnet20-accelerator/resnet20-accelerator/hw/report/clock_interaction.rpt
+| Date         : Mon Dec  7 18:34:04 2026
+| Host         : dongtan05 running 64-bit major release  (build 9200)
+| Command      : report_clock_interaction -file C:/Users/idec/Desktop/Project_ResNet/jihye_onboard_test/resnet20-accelerator/resnet20-accelerator/hw/report/clock_interaction.rpt
 | Design       : block_design_wrapper
 | Device       : 7z020-clg484
 | Speed File   : -1  PRODUCTION 1.12 2019-11-22
--------------------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 Clock Interaction Report
 
@@ -17,6 +17,6 @@ Clock Interaction Table
                             WNS                            TNS Failing  TNS Total    WNS Path         Clock-Pair           Inter-Clock         
 From Clock    To Clock      Clock Edges  WNS(ns)  TNS(ns)    Endpoints    Endpoints  Requirement(ns)  Classification       Constraints         
 ------------  ------------  -----------  -------  -------  -----------  -----------  ---------------  -------------------  ------------------  
-clk_fpga_0    clk_fpga_0    rise - rise     1.22     0.00            0        23997            20.00  Clean                Partial False Path  
+clk_fpga_0    clk_fpga_0    fall - rise     1.61     0.00            0        21355            10.00  Clean                Partial False Path  
 
 
