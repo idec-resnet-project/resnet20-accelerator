@@ -2791,7 +2791,7 @@
             "value": "6"
           },
           "BRAM_FEATRE_CAPACITY": {
-            "value": "16"
+            "value": "14"
           },
           "BRAM_KERNEL_CAPACITY": {
             "value": "16"

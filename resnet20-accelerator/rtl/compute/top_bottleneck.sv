@@ -13,6 +13,7 @@ module top_bottleneck #(
     parameter integer BRAM_FEATRE_CAPACITY       = 14,
     parameter integer BRAM_KERNEL_CAPACITY       = 16,
     parameter integer BRAM_BIAS_CAPACITY         = 6,
+    parameter integer BRAM_KERNEL_WORDS          = 36864, // max one-layer kernel (3x3x64x64). 0 -> 2**capacity
     parameter integer ADDR_BITWIDTH             = 3
 )(
     input  wire                       clk,
@@ -151,7 +152,8 @@ endgenerate
 
 buffer #(
     .DEPTH    (BRAM_KERNEL_CAPACITY),
-    .BITWIDTH (BITWIDTH)
+    .BITWIDTH (BITWIDTH),
+    .WORDS    (BRAM_KERNEL_WORDS)
 ) u_kernel_mem (
     .clka  (clk),
     .wea   (kmem_wr_en),
