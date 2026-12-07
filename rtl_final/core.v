@@ -1,66 +1,68 @@
 `timescale 1ns / 1ps
 //////////////////////////////////////////////////////////////////////////////////
-// Company:
-// Engineer:
-//
-// Create Date: 2026/11/10 12:16:12
-// Design Name:
-// Module Name: conv_top
-// Project Name:
-// Target Devices:
-// Tool Versions:
-// Description:
-//
-// Dependencies:
-//
-// Revision:
-// Revision 0.02 - residual_data 를 MAC 결과와 정렬 (residual_data_capture FIFO)
-//                 이전에는 residual_data 포트가 data_skip 에 직결되어 MAC 결과가 나오는
-//                 시점(마지막 입력 + 7 clk)의 포트 값(= 다음 윈도우 값 / idle 0)을 더했음
-// Revision 0.01 - File Created
-// Additional Comments:
-//   residual_data : MAC 윈도우마다 1개. 윈도우 마지막 입력 클럭에 유효하면 됨
-//                   (윈도우 입력 동안 유지해도 동일). 내부 FIFO 가 MAC 결과와 맞춰서 더함
+// Module Name: core
+// Description: Packed datapath (conv_top structure) behind the original core ports.
+//              The port and parameter list is the same as the reference core.v.
+//              MAC (+bias) -> residual -> ReLU -> MAXPOOL or GAP
+//                * mac      : my mac (window_counter / multiplier / accumulator)
+//                * residual : my residual
+//                * relu     : my relu
+//                * pooling_packed (reference shell) -> pooling_unit
+//                      -> pooling : my MAXPOOL (maxpool ports)
+//                      -> gap     : my GAP     (avgpool ports, floor)
+//                * conv_valid_dcd        : valid chain (disabled block = 1 clk)
+//                * residual_data_capture : shortcut FIFO (push at the last MAC
+//                                          input, pop at MAC valid_out)
+//              enable inputs are registered (1 clk) before use.
+//              MAC : FRAC_W = 10 (reference INPUT_FRAC_BITS), ACC_W = 34 (default).
+//              PIPELINE_BOUNDARIES is kept for port compatibility (not used).
+// Revision 0.07 - my pooling / gap inside pooling_unit (header only, body unchanged)
+// Revision 0.06 - my relu instead of ReLU_packed
+// Revision 0.05 - window counters clear on a gap (same as mac_accumulate)
+// Revision 0.03 - conv_top body in the core shell
 //////////////////////////////////////////////////////////////////////////////////
 
-
-module conv_top
-#(
-    parameter integer WORD_W = 16,
+module core #(
+    // Bitwidth
+    parameter integer BITWIDTH                   = 16,
     parameter integer BITWIDTH_MAC_ITERATION     = 16,
     parameter integer BITWIDTH_POOLING_ITERATION = 16,
     parameter integer BITWIDTH_GAP_ITERATION     = 16,
-    // parallelism
+    // Parallelism
     parameter integer PARALLEL_PC                = 1,
-    parameter integer PARALLEL_PF                = 1
-)
-(
+    parameter integer PARALLEL_PF                = 1,
+    parameter integer PIPELINE_BOUNDARIES        = 1
+)(
     input  wire                                  clk,
     input  wire                                  nrst,
 
-    // config
+    // Configuration
     input  wire                                  mac_enable,
-    input  wire [BITWIDTH_MAC_ITERATION-1:0]     mac_iteration,
+    input  wire [BITWIDTH_MAC_ITERATION-1:0]      mac_iteration,
     input  wire                                  residual_enable,
     input  wire                                  relu_enable,
     input  wire                                  pooling_enable,
-    input  wire [BITWIDTH_POOLING_ITERATION-1:0] pooling_iteration,
+    input  wire [BITWIDTH_POOLING_ITERATION-1:0]  pooling_iteration,
     input  wire                                  gap_enable,
-    input  wire [BITWIDTH_GAP_ITERATION-1:0]     gap_iteration,
+    input  wire [BITWIDTH_GAP_ITERATION-1:0]      gap_iteration,
 
-    // input
+    // Input stream
     input  wire                                  in_enable,
-    input  wire [PARALLEL_PC*WORD_W-1:0]         in_data,
-    input  wire [PARALLEL_PC*WORD_W-1:0]         kernel_data,
-    input  wire [PARALLEL_PC*WORD_W-1:0]         bias_data,
-    input  wire [PARALLEL_PC*WORD_W-1:0]         residual_data,
-    // resi data 는 외부(컨트롤러)에서 받음 : MAC 윈도우 마지막 입력 클럭에 유효
-    // MAC 결과와의 정렬은 내부 residual_data_capture FIFO 가 담당
+    input  wire        [BITWIDTH-1:0]             in_data,
+    input  wire        [BITWIDTH-1:0]             kernel_data,
+    input  wire        [BITWIDTH-1:0]             bias_data,
 
-    // output
-    output reg                                   out_enable,
-    output reg  [WORD_W-1:0]                     out_data
+    // Output stream
+    output wire                                   out_enable,
+    output wire         [BITWIDTH-1:0]             out_data,
+
+    // Supply the shortcut with the last MAC tap.
+    input  wire         [BITWIDTH-1:0]             residual_data
 );
+
+    
+    localparam integer FRAC_W = 10;       // INPUT_FRAC_BITS = 10
+    localparam integer WORD_W = BITWIDTH;
 
     //=======================================================================
     // data
@@ -98,6 +100,11 @@ module conv_top
     reg pooling_enable_reg;
     reg gap_enable_reg;
     
+    reg                                   out_enable_r;
+    reg  [WORD_W-1:0]                     out_data_r;
+    assign out_enable = out_enable_r;
+    assign out_data   = out_data_r;
+
     always @(posedge clk or negedge nrst)
     begin
         if (!nrst)
@@ -107,8 +114,8 @@ module conv_top
             residual_enable_reg     <= 1'b0;
             pooling_enable_reg      <= 1'b0;
             gap_enable_reg          <= 1'b0;            
-            out_data                <= {WORD_W{1'b0}};
-            out_enable              <= 1'b0;
+            out_data_r              <= {WORD_W{1'b0}};
+            out_enable_r            <= 1'b0;
         end
         else
         begin
@@ -117,8 +124,8 @@ module conv_top
             residual_enable_reg <= residual_enable;
             pooling_enable_reg  <= pooling_enable;
             gap_enable_reg      <= gap_enable;
-            out_data            <= pooling_out;
-            out_enable          <= chain_valid_out;           
+            out_data_r          <= pooling_out;
+            out_enable_r        <= chain_valid_out;           
         end
     end
 
@@ -192,7 +199,8 @@ module conv_top
         mac
         #(
             .BITWIDTH (WORD_W),
-            .ITER_W   (BITWIDTH_MAC_ITERATION)
+            .ITER_W   (BITWIDTH_MAC_ITERATION),
+            .FRAC_W   (FRAC_W)
         )
         uut_mac
         (
@@ -226,7 +234,7 @@ module conv_top
             .data_out  (residual_out[i*WORD_W +: WORD_W])
         );
 
-        ReLU_packed
+        relu
         #(
             .WORD_W (WORD_W)
         )

@@ -31,11 +31,12 @@ module pooling_unit #(
     assign  valid_out        = valid_out_avg || valid_out_max;
     assign  valid_out_packed = ~valid_out_avg && valid_out_max;
     
-    avgpool #(
+    gap #(
         .WORD_W(WORD_W),
         .ACC_W(ACC_W),
-        .ITER_CNT(AVG_ITER_CNT)
-    ) uut_avgpool (
+        .ITER_CNT(AVG_ITER_CNT),
+        .GAP_ROUND(0)
+    ) uut_gap (
         .clk(clk),
         .rst_n(rst_n),
         .enable(enable_avg),
@@ -46,11 +47,11 @@ module pooling_unit #(
         .data_out(data_out_avg)
     );
 
-    maxpool #(
+    pooling #(
         .WORD_W(WORD_W),
         .ACC_W(ACC_W),
         .ITER_CNT(MAX_ITER_CNT)
-    ) uut_maxpool (
+    ) uut_pooling (
         .clk(clk),
         .rst_n(rst_n),
         .enable(enable_max),

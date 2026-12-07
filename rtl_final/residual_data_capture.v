@@ -88,6 +88,11 @@ module residual_data_capture
                 tap_rem  <= tap_rem - 1'b1;
             end
         end
+        else if (!(mac_valid_in&&mac_enable))
+        begin
+            tap_busy <= 1'b0;
+           // tap_rem  <= {IW{1'b0}};
+        end
     end
 
     //=======================================================================
