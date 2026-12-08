@@ -1,23 +1,3 @@
-//////////////////////////////////////////////////////////////////////////////////
-// Company: 
-// Engineer: 
-// 
-// Create Date: 2026/11/10 14:07:48
-// Design Name: 
-// Module Name: mac_packed
-// Project Name: 
-// Target Devices: 
-// Tool Versions: 
-// Description: 
-// 
-// Dependencies: 
-// 
-// Revision:
-// Revision 0.01 - File Created
-// Additional Comments:
-// 
-//////////////////////////////////////////////////////////////////////////////////
-
 `timescale 1ns / 1ps
 module mac_packed#(
     parameter integer WORD_W   = 16, //input data size = 16
@@ -33,8 +13,8 @@ module mac_packed#(
     input   wire    signed [WORD_W-1:0]     weight_in, //weight value   
     input   wire    signed [WORD_W-1:0]     bias_in, //bias value   
     
-    output  wire                             valid_out, //valid_out = 1 -> data is valid, valid_out = 0 -> data is invalid
-    output  wire     signed [WORD_W-1:0]     data_out //mac --out_data--> other
+    output  reg                             valid_out, //valid_out = 1 -> data is valid, valid_out = 0 -> data is invalid
+    output  reg     signed [WORD_W-1:0]     data_out //mac --out_data--> other
     );
     
     
@@ -47,8 +27,6 @@ module mac_packed#(
     wire   signed [WORD_W-1:0]  data_out_wire;
     
     assign  valid_mux = valid_out_post_mac||mac_proc||enable||valid_out_mac;
-    assign valid_out = valid_out_post_mac;
-    assign data_out  = data_out_wire;
  
     mux#(
     .WORD_W(WORD_W)
@@ -96,5 +74,18 @@ module mac_packed#(
     .data_in(proc_data), 
     .data_out(rounded_data) 
     );
-    
+
+    always @(posedge clk or negedge rst_n)
+    begin
+        if (!rst_n)
+        begin
+            valid_out <= 1'b0;
+            data_out  <= 0;
+        end
+        else
+        begin
+            valid_out <= valid_out_post_mac;
+            data_out  <= data_out_wire;
+        end
+    end
 endmodule
