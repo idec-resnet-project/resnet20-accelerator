@@ -1,5 +1,5 @@
 module buffer #(
-    parameter integer DEPTH    = 11,  // Address bits. Capacity is 2**DEPTH words.
+    parameter integer DEPTH    = 11,
     parameter integer BITWIDTH = 16
 )(
     input  wire                clka,
@@ -11,25 +11,32 @@ module buffer #(
     output reg  [BITWIDTH-1:0] doutb
 );
 
-localparam integer WORD_COUNT = 2 ** DEPTH;
+// ----------------------------------------------------------------------------
+// Memory
+// ----------------------------------------------------------------------------
+(* ram_style = "block" *) reg [BITWIDTH-1:0] mem [0:(2**DEPTH)-1];
 
-(* ram_style = "block" *) reg [BITWIDTH-1:0] mem [0:WORD_COUNT-1];
+// ----------------------------------------------------------------------------
+// Init (simulation)
+// ----------------------------------------------------------------------------
 integer i;
-
 initial begin
     doutb = {BITWIDTH{1'b0}};
-    for (i = 0; i < WORD_COUNT; i = i + 1) begin
+    for (i = 0; i < 2**DEPTH; i = i + 1)
         mem[i] = {BITWIDTH{1'b0}};
-    end
 end
 
+// ----------------------------------------------------------------------------
+// Write port
+// ----------------------------------------------------------------------------
 always @(posedge clka) begin
-    if (wea) begin
+    if (wea)
         mem[addra] <= dina;
-    end
 end
 
-// With independent clocks, avoid overlapping reads and writes to the same address.
+// ----------------------------------------------------------------------------
+// Read port  (1-clock latency)
+// ----------------------------------------------------------------------------
 always @(posedge clkb) begin
     doutb <= mem[addrb];
 end

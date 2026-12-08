@@ -1,20 +1,23 @@
 module axi_bottleneck #(
-    // bitwidth 
-    localparam integer BITWIDTH                   = 16,
-    parameter integer  BITWIDTH_MAC_ITERATION     = 16,
-    parameter integer  BITWIDTH_POOLING_ITERATION = 16,
-    parameter integer  BITWIDTH_GAP_ITERATION     = 16,
-    // parallelism
-    parameter integer  PARALLEL_PC                = 1,
-    parameter integer  PARALLEL_PF                = 1,
-    // AXI4-Lite  
-    parameter integer  AXI_LITE_ADDR_WIDTH        = 32,
-    parameter integer AXI_LITE_DATA_WIDTH         = 32,
-    parameter [31:0]   CONFIG_DEFAULT             = '0,
-    // Buffer address widths. Each RAM stores 2**width words.
-    parameter integer BRAM_FEATRE_CAPACITY        = 14,
-    parameter integer BRAM_KERNEL_CAPACITY        = 16,
-    parameter integer BRAM_BIAS_CAPACITY          = 6
+    localparam integer BITWIDTH                   = 16,    
+    parameter  integer CONFIG_DATA_BITWIDTH       = 6,
+    parameter  integer BITWIDTH_MAC_ITERATION     = 16,
+    parameter  integer BITWIDTH_POOLING_ITERATION = 16,
+    parameter  integer BITWIDTH_GAP_ITERATION     = 16,
+  
+    parameter  integer PARALLEL_PC                = 1,
+    parameter  integer PARALLEL_PF                = 1,
+
+    parameter  integer AXI_LITE_ADDR_WIDTH        = 32,
+    parameter  integer AXI_LITE_DATA_WIDTH        = 32,
+    parameter  [31:0]  CONFIG_DEFAULT             = 32'h0,
+    parameter  [31:0]  CONFIG_ADDR                = 32'h6000_0000,  
+    parameter  [31:0]  CONFIG_ADDR_MASK           = 32'h0000_0FFF,  
+
+    parameter  integer BRAM_FEATRE_CAPACITY       = 14,    
+    parameter  integer BRAM_KERNEL_CAPACITY       = 16,    
+    parameter  integer BRAM_BIAS_CAPACITY         = 6,
+    parameter  integer ADDR_BITWIDTH              = 3      
 )(
     input  wire                             s_axi_aclk,
     input  wire                             s_axi_aresetn,
@@ -58,58 +61,65 @@ module axi_bottleneck #(
     input  wire                             s_axis_bias_tlast,
     output wire                             s_axis_bias_tready,
 
-    // ODMA
+    // ODMA result
     output wire [BITWIDTH-1:0]              m_axis_output_tdata,
     output wire [BITWIDTH/8-1:0]            m_axis_output_tkeep,
     output wire                             m_axis_output_tvalid,
     input  wire                             m_axis_output_tready,
     output wire                             m_axis_output_tlast
 );
-// ----------------------------------------
-// DMA control
-// ----------------------------------------
-assign m_axis_output_tkeep = '1;
 
-// ----------------------------------------
-// axi-lite register
-// ----------------------------------------
+// ----------------------------------------------------------------------------
+// Result stream keep
+// ----------------------------------------------------------------------------
+assign m_axis_output_tkeep = {(BITWIDTH/8){1'b1}};
+
+// ----------------------------------------------------------------------------
+// AXI4-Lite register
+// ----------------------------------------------------------------------------
 wire [AXI_LITE_DATA_WIDTH-1:0] cfg;
+wire                           cfg_enable;
+wire [3:0]                     cfg_response;
 
 axi_lite_reg #(
     .AXI_LITE_ADDR_WIDTH (AXI_LITE_ADDR_WIDTH),
     .AXI_LITE_DATA_WIDTH (AXI_LITE_DATA_WIDTH),
-    .DEFAULT             (CONFIG_DEFAULT)
+    .DEFAULT             (CONFIG_DEFAULT),
+    .ADDR_CONFIG         (CONFIG_ADDR),
+    .ADDR_MASK           (CONFIG_ADDR_MASK)
 ) u_axi_lite_reg (
-    .s_axi_aclk    (s_axi_aclk),
-    .s_axi_aresetn (s_axi_aresetn),
-    .s_axi_awaddr  (s_axi_awaddr),
-    .s_axi_awprot  (s_axi_awprot),
-    .s_axi_awvalid (s_axi_awvalid),
-    .s_axi_awready (s_axi_awready),
-    .s_axi_wdata   (s_axi_wdata),
-    .s_axi_wstrb   (s_axi_wstrb),
-    .s_axi_wvalid  (s_axi_wvalid),
-    .s_axi_wready  (s_axi_wready),
-    .s_axi_bresp   (s_axi_bresp),
-    .s_axi_bvalid  (s_axi_bvalid),
-    .s_axi_bready  (s_axi_bready),
-    .s_axi_araddr  (s_axi_araddr),
-    .s_axi_arprot  (s_axi_arprot),
-    .s_axi_arvalid (s_axi_arvalid),
-    .s_axi_arready (s_axi_arready),
-    .s_axi_rdata   (s_axi_rdata),
-    .s_axi_rresp   (s_axi_rresp),
-    .s_axi_rvalid  (s_axi_rvalid),
-    .s_axi_rready  (s_axi_rready),
-    .cfg_data      (cfg)
+    .s_axi_aclk      (s_axi_aclk),
+    .s_axi_aresetn   (s_axi_aresetn),
+    .s_axi_awaddr    (s_axi_awaddr),
+    .s_axi_awprot    (s_axi_awprot),
+    .s_axi_awvalid   (s_axi_awvalid),
+    .s_axi_awready   (s_axi_awready),
+    .s_axi_wdata     (s_axi_wdata),
+    .s_axi_wstrb     (s_axi_wstrb),
+    .s_axi_wvalid    (s_axi_wvalid),
+    .s_axi_wready    (s_axi_wready),
+    .s_axi_bresp     (s_axi_bresp),
+    .s_axi_bvalid    (s_axi_bvalid),
+    .s_axi_bready    (s_axi_bready),
+    .s_axi_araddr    (s_axi_araddr),
+    .s_axi_arprot    (s_axi_arprot),
+    .s_axi_arvalid   (s_axi_arvalid),
+    .s_axi_arready   (s_axi_arready),
+    .s_axi_rdata     (s_axi_rdata),
+    .s_axi_rresp     (s_axi_rresp),
+    .s_axi_rvalid    (s_axi_rvalid),
+    .s_axi_rready    (s_axi_rready),
+    .cfg_data        (cfg),
+    .cfg_data_enable (cfg_enable),
+    .cfg_response    (cfg_response)
 );
 
-// ----------------------------------------
-// Top
-// ----------------------------------------
-
+// ----------------------------------------------------------------------------
+// Accelerator top
+// ----------------------------------------------------------------------------
 top_bottleneck #(
     .BITWIDTH                   (BITWIDTH),
+    .CONFIG_DATA_BITWIDTH       (CONFIG_DATA_BITWIDTH),
     .CONFIG_BITWIDTH            (AXI_LITE_DATA_WIDTH),
     .BITWIDTH_MAC_ITERATION     (BITWIDTH_MAC_ITERATION),
     .BITWIDTH_POOLING_ITERATION (BITWIDTH_POOLING_ITERATION),
@@ -118,11 +128,14 @@ top_bottleneck #(
     .PARALLEL_PF                (PARALLEL_PF),
     .BRAM_FEATRE_CAPACITY       (BRAM_FEATRE_CAPACITY),
     .BRAM_KERNEL_CAPACITY       (BRAM_KERNEL_CAPACITY),
-    .BRAM_BIAS_CAPACITY          (BRAM_BIAS_CAPACITY)
+    .BRAM_BIAS_CAPACITY         (BRAM_BIAS_CAPACITY),
+    .ADDR_BITWIDTH              (ADDR_BITWIDTH)
 ) u_top_bottleneck (
     .clk               (s_axi_aclk),
     .nrst              (s_axi_aresetn),
+    .cfg_enable        (cfg_enable),
     .cfg               (cfg),
+    .cfg_response      (cfg_response),
     .dma_feature_valid (s_axis_feature_tvalid),
     .dma_feature_ready (s_axis_feature_tready),
     .dma_feature_last  (s_axis_feature_tlast),
