@@ -1,77 +1,43 @@
-# ResNet-20 Accelerator on FPGA
+# JK Core
 
-### 회로 디자인
-- Block disign
+재욱님 코드를 기반으로 연산 및 제어 로직을 수정한 버전입니다!
 
-![block](docs/imgs/block.png)
+## 주요 변경 사항
 
+### MAC / Window Counter
+- 기존 증가형 카운터를 남은 연산 횟수를 관리하는 감소형 카운터로 변경
+- `active` 레지스터를 추가하여 첫 입력 판단과 카운터 연산을 분리
+- Prefix 방식의 감산 회로를 적용하여 제어 경로 개선
 
-- verification/[reference_rtl](verification/core/reference_rtl)/*.v
-    - 구현 예정인 각 모듈 (완성된 디지털 회로 아님)
-    - single MAC 구조
-    - mac(conv, fc), relu, pooling등을 수행함.
+### Quantizer
+- 기존 35-bit 반올림 덧셈을 16-bit 덧셈과 증가 조건 판단으로 변경
+- 하위 비트에서 반올림 여부를 판단하고, 상위 비트에서 표현 범위 초과 여부를 판단하도록 구성
 
-### Testbench 구성
-- [tb_core](tb/tb_core/tb_core.sv)는 단일 lane Q5.10 [더미 core](tb/tb_core/dummy/core.v)를 구동합니다.
-  [데이터 스케줄러](tb/tb_core/include/data_schedule.svh)가 feature와 kernel 주소를 계산하고,
-  레이어별 출력 수와 타이밍을 확인하고 최종 로짓 10개의 SNR이 50 dB 이상인지 검사합니다.
-  기준 로짓은 같은 Q5.10 입력과 가중치로 계산한 양자화 전 Python float 값입니다.
+### Residual
+- 덧셈 결과를 17-bit로 저장한 후 Saturation을 수행하도록 연산 단계 분리
+- 상위 두 비트의 XOR 연산으로 Overflow 판단
 
-### 참고
+### ReLU
+- 부호 비트를 이용한 비트 마스킹 방식 적용
+- 연산 결과의 부호가 항상 0인 점을 이용하여 내부 데이터 레지스터를 16-bit에서 15-bit로 감소
 
-```text
-- zynq proccessor
-    └ ResNet.c
-   ↕
-- AXI-interconnet
-   ↕
-- DMA
-   ↕
-- axi_bottleneck.v              : axi interface 컨트롤
-    └ top_bottleneck.v
-        └ BRAM_buffer.v         : 버퍼 저장소
-        └ bottleneck.v          : 메인 모듈
-            ┠ controller.v      : 컨트롤러 (tb의 일부 동작 수행)
-            └ core.v            : 연산 수행 모듈 (tb 대상)
-                └ mac.v         : dummy rtl 영역
-                └ relu.v
-                └ ...
-```
+### Max Pooling
+- MAC과 동일하게 감소형 카운터 및 `active` 레지스터 적용
+- 최댓값 저장 레지스터를 결과 출력에도 활용하여 중복 레지스터 제거
 
-## 실행 방법
+### Average Pooling / GAP
+- 누적값 저장 레지스터를 최종 평균 연산에도 활용하여 중복 레지스터 제거
+- GAP에서 Average Pooling 모듈을 재사용하도록 구성
+- 입력 개수가 2의 거듭제곱인 경우 산술 시프트로 평균 계산
 
-Vivado `bin`과 Python 3.10 이상을 PATH에 추가한 뒤 저장소 루트에서 실행합니다.
+### CONV
+- 기존 MAC을 활용한 CONV Wrapper 추가
+- 주소 생성 및 입력 데이터 공급은 외부 Controller에서 처리
 
-### Windows 명령 프롬프트
+## 검증
 
-```bat
-scripts\behav_sim.bat tb_core
-scripts\synthesis.bat tb_core
-scripts\synthesis.bat tb_core --sim
-```
+| WNS | LUT | FF | DSP |
+|---|---|---|---|
+| 4.041 ns | 466 | 348 | 1 |
 
-`--sim`은 기존 넷리스트로 실행합니다. `--output-frac-bits`를 지정할 경우 합성과 시뮬레이션에 같은 값을 사용합니다.
-
-### Bash
-
-```bash
-bash scripts/behav_sim.sh tb_core
-bash scripts/synthesis.sh tb_core
-bash scripts/synthesis_sim.sh tb_core
-```
-
-`synthesis_sim.sh`는 합성부터 실행합니다.
-
-시뮬레이션 옵션은 `--gui`, `--skip-delay N`, `--output-frac-bits N`입니다. 출력 소수부 기본값은 10비트입니다. `INPUT_GAP`으로 입력 간격을, `PYTHON`으로 Python 경로를 지정할 수 있습니다.
-
-- 합성 산출물 · `build/synth/tb_core/frac_<N>/`
-- 시뮬레이션 로그 · `build/sim/tb_core/`, `build/sim/tb_core_synthesis/`
-
-# Appendix
-
-- [기존 Q7.8 bottleneck 테스트 흐름](docs/bottleneck_flow.md)
-- [기존 Q7.8 데이터 배치 규칙](docs/appendix.md)
-
-## References
-
-- [IEEE Xplore – Toward Full-Stack Acceleration of Deep Convolutional Neural Networks on FPGAs](https://ieeexplore.ieee.org/document/9354062)
+Vivado 2022.2 / XC7Z020 / 100 MHz 기준
