@@ -1,0 +1,12 @@
+/export/*
+!/export/platform/
+/export/platform/*
+!/export/platform/sw/
+/export/platform/sw/*
+!/export/platform/sw/platform/
+/export/platform/sw/platform/*
+!/export/platform/sw/platform/boot/
+/export/platform/sw/platform/boot/*
+!/export/platform/sw/platform/boot/fsbl.elf
+*.o
+*.d

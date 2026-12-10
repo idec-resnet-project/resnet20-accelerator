@@ -2,18 +2,34 @@
 # Build
 # ==============================
 build/
+/.log/
 dist/
 out/
-
+/.metadata/
+/resnet20-accelerator/hw/log/*
+!/resnet20-accelerator/hw/log/.gitkeep
+/resnet20-accelerator/hw/report/
+/resnet20-accelerator/hw/aie_primitive.json
 # ==============================
 # Vivado
 # ==============================
 .Xil/
+/.gen/
+/.srcs/
+/resnet20-accelerator/hw/block_design/hdl/
+/resnet20-accelerator/hw/block_design/hw_handoff/
+/resnet20-accelerator/hw/block_design/ip/
+/resnet20-accelerator/hw/block_design/ipshared/
+/resnet20-accelerator/hw/block_design/sim/
+/resnet20-accelerator/hw/block_design/synth/
+/resnet20-accelerator/hw/block_design/block_design_ooc.xdc
+/resnet20-accelerator/hw/block_design/block_design.bxml
 *.cache/
 *.runs/
 *.gen/
 *.sim/
 *.ip_user_files/
+make db_open
 
 *.jou
 *.log
@@ -21,6 +37,8 @@ out/
 *.bit
 *.ltx
 *.wdb
+!/resnet20-accelerator/hw/block_design.bit
+!/resnet20-accelerator/hw/uart.log
 
 # ==============================
 # Simulation
@@ -32,9 +50,18 @@ xsim.dir/
 # ==============================
 # Vitis / Embedded
 # ==============================
+/resnet20-accelerator/hw/vitis/debug_hw/
+/resnet20-accelerator/hw/vitis/.metadata/.lock
+/resnet20-accelerator/hw/vitis/.metadata/.plugins/org.eclipse.cdt.core/*.pdom
+/resnet20-accelerator/hw/vitis/.metadata/.plugins/org.eclipse.core.resources/.history/
+/resnet20-accelerator/hw/vitis/.analytics
+/resnet20-accelerator/hw/vitis/RemoteSystemsTempFiles/
+/resnet20-accelerator/hw/vitis/platform/.log/
+/resnet20-accelerator/hw/vitis/platform/logs/
 Debug/
 Release/
 *.elf
+!/resnet20-accelerator/hw/vitis/platform/zynq_fsbl/fsbl.elf
 *.map
 *.o
 
