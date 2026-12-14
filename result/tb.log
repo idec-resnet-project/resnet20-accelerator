@@ -53,21 +53,21 @@ Image         Expected  Predicted  Result
 9_3.png              9          9
 9_4.png              9          9
 -----------------------------------------
-Correct: 37/50  Accuracy: 74.0%  Average FPS: 1.19
+Correct: 37/50  Accuracy: 74.0%  Average FPS: 2.33
 
 PS timing report (50 images)
 Stage                            Avg (ms/img)    Total (ms)      Share
 ----------------------------------------------------------------------
-Total                               1090.1163     54505.813   100.000%
-  UART image reception               266.2031     13310.154    24.420%
-  PS processing total                823.9132     41195.660    75.580%
-    Image normalization                0.5428        27.138     0.050%
-    DMA initialization                 0.0075         0.376     0.001%
-    DMA 0 Bias MM2S                    0.4202        21.008     0.039%
-    DMA 1 Feature MM2S                 0.0338         1.690     0.003%
-    DMA 2 Kernel MM2S                  4.4710       223.551     0.410%
-    DMA 3 Result S2MM wait             0.0335         1.673     0.003%
-    PL completion wait               818.7958     40939.792    75.111%
+Total                                678.5469     33927.343   100.000%
+  UART image reception               266.2898     13314.492    39.244%
+  PS processing total                412.2570     20612.851    60.756%
+    Image normalization                0.5426        27.131     0.080%
+    DMA initialization                 0.0062         0.312     0.001%
+    DMA 0 Bias MM2S                    0.2162        10.809     0.032%
+    DMA 1 Feature MM2S                 0.0171         0.854     0.003%
+    DMA 2 Kernel MM2S                  2.2458       112.291     0.331%
+    DMA 3 Result S2MM wait             0.0175         0.877     0.003%
+    PL completion wait               409.3891     20469.453    60.333%
 ----------------------------------------------------------------------
 Total includes UART image reception and processing through class selection.
 DMA timing ends at idle or error. Result S2MM also waits for PL output.
