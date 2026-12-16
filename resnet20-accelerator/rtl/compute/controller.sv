@@ -23,7 +23,7 @@ module controller #(
 )(
 
     // Clock, reset, and configuration
-    input  wire                                   clk,
+    input  wire                                  clk,
     input  wire                                  nrst,
     input  wire                                  cfg_enable,
     input  wire [CONFIG_BITWIDTH-1:0]            cfg,
