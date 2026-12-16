@@ -5,7 +5,7 @@
 //==========================================================================================
 
 // [SECTION 1] Module parameters and ports
-// BRAM_*_CAPACITY sets the address width; memory depth is 2^CAPACITY words
+// BRAM_*_CAPACITY sets the address width;
 module controller #(
     parameter integer CONFIG_BITWIDTH            = 32,
     parameter integer CONFIG_DATA_BITWIDTH       = 6,
@@ -23,7 +23,7 @@ module controller #(
 )(
 
     // Clock, reset, and configuration
-    input  wire                                  clk,
+    input  wire                                   clk,
     input  wire                                  nrst,
     input  wire                                  cfg_enable,
     input  wire [CONFIG_BITWIDTH-1:0]            cfg,
