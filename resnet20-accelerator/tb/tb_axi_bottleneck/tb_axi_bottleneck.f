@@ -11,6 +11,8 @@
 ../../rtl/compute/controller.sv
 ../../rtl/compute/top_bottleneck.sv
 ../../rtl/compute/axi_bottleneck.v
+../../rtl/compute/banks_fmem.v
+../../rtl/compute/banks_kmem.v
 ../../rtl/core/conv_top_lhs.v
 ../../rtl/core/conv_valid_dcd.v
 ../../rtl/core/residual_data_capture.v

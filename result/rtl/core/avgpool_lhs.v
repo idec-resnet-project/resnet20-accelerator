@@ -90,7 +90,12 @@ module avgpool #(
                 if(enable && valid_in && (iter_cnt == 0))
                 begin
                     sum        <= data_in;
+                    // Hyunkeon (2026.12.16)
+                    iter_cnt   <= iter - 1'b1;
+                    /* Origin : Jihye (2026.12.14)
                     iter_cnt   <= iter;
+                    */
+                    // end Hyunkeon
                     valid_out  <= 0;       
                     proc       <= 1;   
                     iter_reg   <= iter;   

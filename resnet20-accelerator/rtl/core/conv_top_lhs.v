@@ -32,7 +32,13 @@ module core
     parameter integer BITWIDTH_GAP_ITERATION     = 16,
     // parallelism
     parameter integer PARALLEL_PC                = 1,
+// Hyunkeon (2026.12.16)
+    parameter integer PARALLEL_PF                = 1,
+    parameter integer PARALLEL_N                = 9
+/* Origin : Jihye (2026.12.14)
     parameter integer PARALLEL_PF                = 1
+*/
+// end Hyunkeon
 )
 (
     input  wire                                  clk,
@@ -49,22 +55,37 @@ module core
     input  wire [BITWIDTH_GAP_ITERATION-1:0]     gap_iteration,
 
     // input
+// Hyunkeon (2026.12.16)
+    input  wire                                    in_enable,
+    input  wire [PARALLEL_PC*BITWIDTH-1:0]         in_data[0:PARALLEL_N-1],
+    input  wire [PARALLEL_PC*BITWIDTH-1:0]         kernel_data[0:PARALLEL_N-1],
+/* Origin : Jihye (2026.12.14)
     input  wire                                  in_enable,
     input  wire [PARALLEL_PC*BITWIDTH-1:0]         in_data,
     input  wire [PARALLEL_PC*BITWIDTH-1:0]         kernel_data,
+*/
+// end Hyunkeon
     input  wire [PARALLEL_PC*BITWIDTH-1:0]         bias_data,
     input  wire [PARALLEL_PC*BITWIDTH-1:0]         residual_data,
     // resi data 는 외부(컨트롤러)에서 받음 : MAC 윈도우 마지막 입력 클럭에 유효
     // MAC 결과와의 정렬은 내부 residual_data_capture FIFO 가 담당
 
     // output
+    // Hyunkeon (2026.12.16)
+    output reg                                     out_enable,
+    /* Origin : Jihye (2026.12.14)
     output reg                                   out_enable,
+    */
+    // end Hyunkeon
     output reg  [BITWIDTH-1:0]                     out_data
 );
 
     //=======================================================================
     // data
     //=======================================================================
+    // Hyunkeon (2026.12.16)
+    localparam integer MAC_ACC_W = 2*BITWIDTH + $clog2(PARALLEL_N) + BITWIDTH_MAC_ITERATION - 1;
+    // end Hyunkeon
     wire [PARALLEL_PC*BITWIDTH-1:0] mac_out;
     wire [PARALLEL_PC*BITWIDTH-1:0] ReLU_out;
     wire [PARALLEL_PC*BITWIDTH-1:0] residual_out;
@@ -165,7 +186,14 @@ module core
         .BITWIDTH_POOLING_ITERATION(BITWIDTH_POOLING_ITERATION),
         .BITWIDTH_GAP_ITERATION(BITWIDTH_GAP_ITERATION),
         .PARALLEL_PC(PARALLEL_PC),
+// Hyunkeon (2026.12.16)
+        .PARALLEL_PF(PARALLEL_PF),
+        .DEPTH(8), // Allow back-to-back pixels while MAC results are in flight.
+        .AW(3)
+/* Origin : Jihye (2026.12.14)
         .PARALLEL_PF(PARALLEL_PF)
+*/
+// end Hyunkeon
     )
     uut_residual_data_capture
     (
@@ -188,11 +216,25 @@ module core
     generate
     for (i = 0; i < PARALLEL_PC; i = i + 1)
     begin : g_lane
+// Hyunkeon (2026.12.16)
+        wire [PARALLEL_N*BITWIDTH-1:0] fmap_taps;
+        wire [PARALLEL_N*BITWIDTH-1:0] kernel_taps;
+        for (genvar tap = 0; tap < PARALLEL_N; tap = tap + 1) begin : g_tap
+            assign fmap_taps[tap*BITWIDTH +: BITWIDTH]   = in_data[tap][i*BITWIDTH +: BITWIDTH];
+            assign kernel_taps[tap*BITWIDTH +: BITWIDTH] = kernel_data[tap][i*BITWIDTH +: BITWIDTH];
+        end
+// end Hyunkeon
 
         mac_packed
         #(
             .WORD_W   (BITWIDTH),
+// Hyunkeon (2026.12.16)
+            .ACC_W    (MAC_ACC_W),
+            .PARALLEL_N (PARALLEL_N),
+/* Origin : Jihye (2026.12.14)
             .ACC_W    (BITWIDTH*2+1),
+*/
+// end Hyunkeon
             .ITER_CNT (BITWIDTH_MAC_ITERATION)
         )
         uut_mac
@@ -202,15 +244,26 @@ module core
             .enable    (mac_enable_reg),
             .valid_in  (mac_valid_in),
             .iter      (mac_iteration),
+// Hyunkeon (2026.12.16)
+            .fmap_in   (fmap_taps),
+            .weight_in (kernel_taps),
+/* Origin : Jihye (2026.12.14)
             .fmap_in   (in_data[i*BITWIDTH +: BITWIDTH]),
             .weight_in (kernel_data[i*BITWIDTH +: BITWIDTH]),
+*/
+// end Hyunkeon
             .bias_in   (bias_data[i*BITWIDTH +: BITWIDTH]),
             .valid_out (valid_out_mac[i]),
             .data_out  (mac_out[i*BITWIDTH +: BITWIDTH])
         );
 
+        // Hyunkeon (2026.12.16)
+        // Deleted
+        /* Origin : Jihye (2026.12.14)
 
 
+        */
+        // end Hyunkeon
         residual_packed
         #(
             .WORD_W (BITWIDTH)

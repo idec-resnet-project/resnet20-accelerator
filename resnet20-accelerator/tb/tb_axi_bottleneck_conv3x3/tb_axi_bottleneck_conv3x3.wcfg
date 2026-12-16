@@ -3,546 +3,810 @@
    <wave_state>
    </wave_state>
    <db_ref_list>
-      <db_ref path="C:/Users/zlak0/Desktop/resnet20-accelerator/.log/wave_viewer/22824-9503-26743/behav_tb.wdb" id="1">
+      <db_ref path="C:/Users/idec/Desktop/workspace/resnet20-accelerator/.log/wave_viewer/11067-5574-1678/behav_tb.wdb" id="1">
          <top_modules>
             <top_module name="model_contract_pkg" />
             <top_module name="model_pkg" />
             <top_module name="std" />
+            <top_module name="tb_axi_bottleneck_conv3x3" />
             <top_module name="tb_axi_bottleneck_pkg" />
-            <top_module name="tb_axi_bottleneck_toy" />
             <top_module name="uvm_pkg" />
          </top_modules>
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="1,056.850 ns"></ZoomStartTime>
-      <ZoomEndTime time="1,106.451 ns"></ZoomEndTime>
-      <Cursor1Time time="1,082.000 ns"></Cursor1Time>
+      <ZoomStartTime time="320.800 ns"></ZoomStartTime>
+      <ZoomEndTime time="368.651 ns"></ZoomEndTime>
+      <Cursor1Time time="329.000 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="239"></NameColumnWidth>
-      <ValueColumnWidth column_width="92"></ValueColumnWidth>
+      <ValueColumnWidth column_width="80"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="48" />
-   <wvobject type="divider" fp_name="divider24">
-      <obj_property name="label">Configure</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
+   <WVObjectSize size="195" />
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/clk" type="logic">
+      <obj_property name="ElementShortName">clk</obj_property>
+      <obj_property name="ObjectShortName">clk</obj_property>
    </wvobject>
-   <wvobject fp_name="vbus43" type="vbus">
-      <obj_property name="label">cfg</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="isExpanded"></obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_input_enable" type="logic">
-         <obj_property name="ElementShortName">cfg_input_enable</obj_property>
-         <obj_property name="ObjectShortName">cfg_input_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_output_enable" type="logic">
-         <obj_property name="ElementShortName">cfg_output_enable</obj_property>
-         <obj_property name="ObjectShortName">cfg_output_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_mac_enable" type="logic">
-         <obj_property name="ElementShortName">cfg_mac_enable</obj_property>
-         <obj_property name="ObjectShortName">cfg_mac_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_residual_enable" type="logic">
-         <obj_property name="ElementShortName">cfg_residual_enable</obj_property>
-         <obj_property name="ObjectShortName">cfg_residual_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_relu_enable" type="logic">
-         <obj_property name="ElementShortName">cfg_relu_enable</obj_property>
-         <obj_property name="ObjectShortName">cfg_relu_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_pooling_enable" type="logic">
-         <obj_property name="ElementShortName">cfg_pooling_enable</obj_property>
-         <obj_property name="ObjectShortName">cfg_pooling_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_gap_enable" type="logic">
-         <obj_property name="ElementShortName">cfg_gap_enable</obj_property>
-         <obj_property name="ObjectShortName">cfg_gap_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_is_skip" type="logic">
-         <obj_property name="ElementShortName">cfg_is_skip</obj_property>
-         <obj_property name="ObjectShortName">cfg_is_skip</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_stride" type="logic">
-         <obj_property name="ElementShortName">cfg_stride</obj_property>
-         <obj_property name="ObjectShortName">cfg_stride</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_padding" type="logic">
-         <obj_property name="ElementShortName">cfg_padding</obj_property>
-         <obj_property name="ObjectShortName">cfg_padding</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_w" type="array">
-         <obj_property name="ElementShortName">cfg_w[5:0]</obj_property>
-         <obj_property name="ObjectShortName">cfg_w[5:0]</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_h" type="array">
-         <obj_property name="ElementShortName">cfg_h[5:0]</obj_property>
-         <obj_property name="ObjectShortName">cfg_h[5:0]</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cfg_c" type="array">
-         <obj_property name="ElementShortName">cfg_c[5:0]</obj_property>
-         <obj_property name="ObjectShortName">cfg_c[5:0]</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/nrst" type="logic">
+      <obj_property name="ElementShortName">nrst</obj_property>
+      <obj_property name="ObjectShortName">nrst</obj_property>
    </wvobject>
-   <wvobject type="divider" fp_name="divider6">
-      <obj_property name="label">top_DMA</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cfg_enable" type="logic">
+      <obj_property name="ElementShortName">cfg_enable</obj_property>
+      <obj_property name="ObjectShortName">cfg_enable</obj_property>
    </wvobject>
-   <wvobject fp_name="group29" type="group">
-      <obj_property name="label">DMAs</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <wvobject fp_name="group119" type="group">
-         <obj_property name="label">feature</obj_property>
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="isExpanded"></obj_property>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_feature_valid" type="logic">
-            <obj_property name="ElementShortName">dma_feature_valid</obj_property>
-            <obj_property name="ObjectShortName">dma_feature_valid</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_feature_ready" type="logic">
-            <obj_property name="ElementShortName">dma_feature_ready</obj_property>
-            <obj_property name="ObjectShortName">dma_feature_ready</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_feature_last" type="logic">
-            <obj_property name="ElementShortName">dma_feature_last</obj_property>
-            <obj_property name="ObjectShortName">dma_feature_last</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_feature_data" type="array">
-            <obj_property name="ElementShortName">dma_feature_data[15:0]</obj_property>
-            <obj_property name="ObjectShortName">dma_feature_data[15:0]</obj_property>
-            <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-         </wvobject>
-      </wvobject>
-      <wvobject fp_name="group120" type="group">
-         <obj_property name="label">kernel</obj_property>
-         <obj_property name="DisplayName">label</obj_property>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_kernel_valid" type="logic">
-            <obj_property name="ElementShortName">dma_kernel_valid</obj_property>
-            <obj_property name="ObjectShortName">dma_kernel_valid</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_kernel_ready" type="logic">
-            <obj_property name="ElementShortName">dma_kernel_ready</obj_property>
-            <obj_property name="ObjectShortName">dma_kernel_ready</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_kernel_last" type="logic">
-            <obj_property name="ElementShortName">dma_kernel_last</obj_property>
-            <obj_property name="ObjectShortName">dma_kernel_last</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_kernel_data" type="array">
-            <obj_property name="ElementShortName">dma_kernel_data[15:0]</obj_property>
-            <obj_property name="ObjectShortName">dma_kernel_data[15:0]</obj_property>
-            <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-         </wvobject>
-      </wvobject>
-      <wvobject fp_name="group121" type="group">
-         <obj_property name="label">bias</obj_property>
-         <obj_property name="DisplayName">label</obj_property>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_bias_valid" type="logic">
-            <obj_property name="ElementShortName">dma_bias_valid</obj_property>
-            <obj_property name="ObjectShortName">dma_bias_valid</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_bias_ready" type="logic">
-            <obj_property name="ElementShortName">dma_bias_ready</obj_property>
-            <obj_property name="ObjectShortName">dma_bias_ready</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_bias_last" type="logic">
-            <obj_property name="ElementShortName">dma_bias_last</obj_property>
-            <obj_property name="ObjectShortName">dma_bias_last</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_bias_data" type="array">
-            <obj_property name="ElementShortName">dma_bias_data[15:0]</obj_property>
-            <obj_property name="ObjectShortName">dma_bias_data[15:0]</obj_property>
-            <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-         </wvobject>
-      </wvobject>
-      <wvobject fp_name="group123" type="group">
-         <obj_property name="label">output</obj_property>
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="isExpanded"></obj_property>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_result_valid" type="logic">
-            <obj_property name="ElementShortName">dma_result_valid</obj_property>
-            <obj_property name="ObjectShortName">dma_result_valid</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_result_last" type="logic">
-            <obj_property name="ElementShortName">dma_result_last</obj_property>
-            <obj_property name="ObjectShortName">dma_result_last</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_result_ready" type="logic">
-            <obj_property name="ElementShortName">dma_result_ready</obj_property>
-            <obj_property name="ObjectShortName">dma_result_ready</obj_property>
-         </wvobject>
-         <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/dma_result_data" type="array">
-            <obj_property name="ElementShortName">dma_result_data[15:0]</obj_property>
-            <obj_property name="ObjectShortName">dma_result_data[15:0]</obj_property>
-            <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-         </wvobject>
-      </wvobject>
-      <wvobject type="divider" fp_name="divider6">
-         <obj_property name="label">Buffer</obj_property>
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="BkColor">#00FF00</obj_property>
-      </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cfg" type="array">
+      <obj_property name="ElementShortName">cfg[31:0]</obj_property>
+      <obj_property name="ObjectShortName">cfg[31:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cstate" type="array">
-      <obj_property name="ElementShortName">cstate[7:0]</obj_property>
-      <obj_property name="ObjectShortName">cstate[7:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cfg_response" type="array">
+      <obj_property name="ElementShortName">cfg_response[3:0]</obj_property>
+      <obj_property name="ObjectShortName">cfg_response[3:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/is_fmem0_in" type="logic">
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/mac_enable" type="logic">
+      <obj_property name="ElementShortName">mac_enable</obj_property>
+      <obj_property name="ObjectShortName">mac_enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/residual_enable" type="logic">
+      <obj_property name="ElementShortName">residual_enable</obj_property>
+      <obj_property name="ObjectShortName">residual_enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/relu_enable" type="logic">
+      <obj_property name="ElementShortName">relu_enable</obj_property>
+      <obj_property name="ObjectShortName">relu_enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/pooling_enable" type="logic">
+      <obj_property name="ElementShortName">pooling_enable</obj_property>
+      <obj_property name="ObjectShortName">pooling_enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/gap_enable" type="logic">
+      <obj_property name="ElementShortName">gap_enable</obj_property>
+      <obj_property name="ObjectShortName">gap_enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/mac_iteration" type="array">
+      <obj_property name="ElementShortName">mac_iteration[15:0]</obj_property>
+      <obj_property name="ObjectShortName">mac_iteration[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/pooling_iteration" type="array">
+      <obj_property name="ElementShortName">pooling_iteration[15:0]</obj_property>
+      <obj_property name="ObjectShortName">pooling_iteration[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/gap_iteration" type="array">
+      <obj_property name="ElementShortName">gap_iteration[15:0]</obj_property>
+      <obj_property name="ObjectShortName">gap_iteration[15:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/is_fmem0_in" type="logic">
       <obj_property name="ElementShortName">is_fmem0_in</obj_property>
       <obj_property name="ObjectShortName">is_fmem0_in</obj_property>
    </wvobject>
-   <wvobject fp_name="group146" type="group">
-      <obj_property name="label">fmem 0</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="isExpanded"></obj_property>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_wr_en[0]" type="logic">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[0]</obj_property>
-         <obj_property name="ObjectShortName">[0]</obj_property>
-         <obj_property name="label">fmem_wr_en</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_wr_addr[0]" type="array">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[0][8:0]</obj_property>
-         <obj_property name="ObjectShortName">[0][8:0]</obj_property>
-         <obj_property name="label">fmem_wr_addr</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_wr_data[0]" type="array">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[0][15:0]</obj_property>
-         <obj_property name="ObjectShortName">[0][15:0]</obj_property>
-         <obj_property name="label">fmem_wr_data</obj_property>
-         <obj_property name="Radix">HEXRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_rd_addr[0]" type="array">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[0][8:0]</obj_property>
-         <obj_property name="ObjectShortName">[0][8:0]</obj_property>
-         <obj_property name="label">fmem_rd_addr</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_rd_data[0]" type="array">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[0][15:0]</obj_property>
-         <obj_property name="ObjectShortName">[0][15:0]</obj_property>
-         <obj_property name="label">fmem_rd_data</obj_property>
-         <obj_property name="Radix">HEXRADIX</obj_property>
-      </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/is_feature_in" type="logic">
+      <obj_property name="ElementShortName">is_feature_in</obj_property>
+      <obj_property name="ObjectShortName">is_feature_in</obj_property>
    </wvobject>
-   <wvobject fp_name="group152" type="group">
-      <obj_property name="label">fmem 1</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="isExpanded"></obj_property>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_wr_en[1]" type="logic">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[1]</obj_property>
-         <obj_property name="ObjectShortName">[1]</obj_property>
-         <obj_property name="label">fmem_wr_en</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_wr_addr[1]" type="array">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[1][8:0]</obj_property>
-         <obj_property name="ObjectShortName">[1][8:0]</obj_property>
-         <obj_property name="label">fmem_wr_addr</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_wr_data[1]" type="array">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[1][15:0]</obj_property>
-         <obj_property name="ObjectShortName">[1][15:0]</obj_property>
-         <obj_property name="label">fmem_wr_data</obj_property>
-         <obj_property name="Radix">HEXRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_rd_addr[1]" type="array">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[1][8:0]</obj_property>
-         <obj_property name="ObjectShortName">[1][8:0]</obj_property>
-         <obj_property name="label">fmem_rd_addr</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_rd_data[1]" type="array">
-         <obj_property name="DisplayName">label</obj_property>
-         <obj_property name="ElementShortName">[1][15:0]</obj_property>
-         <obj_property name="ObjectShortName">[1][15:0]</obj_property>
-         <obj_property name="label">fmem_rd_data</obj_property>
-         <obj_property name="Radix">HEXRADIX</obj_property>
-      </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/output_init_flag" type="logic">
+      <obj_property name="ElementShortName">output_init_flag</obj_property>
+      <obj_property name="ObjectShortName">output_init_flag</obj_property>
    </wvobject>
-   <wvobject fp_name="group451" type="group">
-      <obj_property name="label">kmem</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/kmem_wr_en" type="logic">
-         <obj_property name="ElementShortName">kmem_wr_en</obj_property>
-         <obj_property name="ObjectShortName">kmem_wr_en</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/kmem_wr_addr" type="array">
-         <obj_property name="ElementShortName">kmem_wr_addr[11:0]</obj_property>
-         <obj_property name="ObjectShortName">kmem_wr_addr[11:0]</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/kmem_rd_data" type="array">
-         <obj_property name="ElementShortName">kmem_rd_data[15:0]</obj_property>
-         <obj_property name="ObjectShortName">kmem_rd_data[15:0]</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/kmem_rd_addr" type="array">
-         <obj_property name="ElementShortName">kmem_rd_addr[11:0]</obj_property>
-         <obj_property name="ObjectShortName">kmem_rd_addr[11:0]</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/kmem_wr_data" type="array">
-         <obj_property name="ElementShortName">kmem_wr_data[15:0]</obj_property>
-         <obj_property name="ObjectShortName">kmem_wr_data[15:0]</obj_property>
-      </wvobject>
-   </wvobject>
-   <wvobject fp_name="group457" type="group">
-      <obj_property name="label">bias</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/bmem_wr_en" type="logic">
-         <obj_property name="ElementShortName">bmem_wr_en</obj_property>
-         <obj_property name="ObjectShortName">bmem_wr_en</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/bmem_wr_addr" type="array">
-         <obj_property name="ElementShortName">bmem_wr_addr[2:0]</obj_property>
-         <obj_property name="ObjectShortName">bmem_wr_addr[2:0]</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/bmem_wr_data" type="array">
-         <obj_property name="ElementShortName">bmem_wr_data[15:0]</obj_property>
-         <obj_property name="ObjectShortName">bmem_wr_data[15:0]</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/bmem_rd_addr" type="array">
-         <obj_property name="ElementShortName">bmem_rd_addr[2:0]</obj_property>
-         <obj_property name="ObjectShortName">bmem_rd_addr[2:0]</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/bmem_rd_data" type="array">
-         <obj_property name="ElementShortName">bmem_rd_data[15:0]</obj_property>
-         <obj_property name="ObjectShortName">bmem_rd_data[15:0]</obj_property>
-      </wvobject>
-   </wvobject>
-   <wvobject type="divider" fp_name="divider6">
-      <obj_property name="label">addressing</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="BkColor">#00FF00</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/clk" type="logic">
-      <obj_property name="ElementShortName">clk</obj_property>
-      <obj_property name="ObjectShortName">clk</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cstate" type="array">
-      <obj_property name="ElementShortName">cstate[7:0]</obj_property>
-      <obj_property name="ObjectShortName">cstate[7:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_frow" type="array">
-      <obj_property name="ElementShortName">addr_frow[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_frow[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_fcol" type="array">
-      <obj_property name="ElementShortName">addr_fcol[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_fcol[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_cin" type="array">
-      <obj_property name="ElementShortName">addr_cin[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_cin[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_krow" type="array">
-      <obj_property name="ElementShortName">addr_krow[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_krow[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_kcol" type="array">
-      <obj_property name="ElementShortName">addr_kcol[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_kcol[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_cout" type="array">
-      <obj_property name="ElementShortName">addr_cout[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_cout[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/out_enable" type="logic">
-      <obj_property name="ElementShortName">out_enable</obj_property>
-      <obj_property name="ObjectShortName">out_enable</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_orow" type="array">
-      <obj_property name="ElementShortName">addr_orow[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_orow[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cnt_output" type="array">
-      <obj_property name="ElementShortName">cnt_output[31:0]</obj_property>
-      <obj_property name="ObjectShortName">cnt_output[31:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_ocol" type="array">
-      <obj_property name="ElementShortName">addr_ocol[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_ocol[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_oc" type="array">
-      <obj_property name="ElementShortName">addr_oc[2:0]</obj_property>
-      <obj_property name="ObjectShortName">addr_oc[2:0]</obj_property>
-      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
-      <obj_property name="UseCustomSignalColor">true</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/ctrl_fw" type="array">
-      <obj_property name="ElementShortName">ctrl_fw[5:0]</obj_property>
-      <obj_property name="ObjectShortName">ctrl_fw[5:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/ctrl_fc" type="array">
-      <obj_property name="ElementShortName">ctrl_fc[5:0]</obj_property>
-      <obj_property name="ObjectShortName">ctrl_fc[5:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/ctrl_kw" type="array">
-      <obj_property name="ElementShortName">ctrl_kw[5:0]</obj_property>
-      <obj_property name="ObjectShortName">ctrl_kw[5:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/ctrl_kc" type="array">
-      <obj_property name="ElementShortName">ctrl_kc[5:0]</obj_property>
-      <obj_property name="ObjectShortName">ctrl_kc[5:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/ctrl_ow" type="array">
-      <obj_property name="ElementShortName">ctrl_ow[5:0]</obj_property>
-      <obj_property name="ObjectShortName">ctrl_ow[5:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/ctrl_oc" type="array">
-      <obj_property name="ElementShortName">ctrl_oc[5:0]</obj_property>
-      <obj_property name="ObjectShortName">ctrl_oc[5:0]</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_frow_carry" type="logic">
-      <obj_property name="ElementShortName">addr_frow_carry</obj_property>
-      <obj_property name="ObjectShortName">addr_frow_carry</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_fcol_carry" type="logic">
-      <obj_property name="ElementShortName">addr_fcol_carry</obj_property>
-      <obj_property name="ObjectShortName">addr_fcol_carry</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/addr_cin_carry" type="logic">
-      <obj_property name="ElementShortName">addr_cin_carry</obj_property>
-      <obj_property name="ObjectShortName">addr_cin_carry</obj_property>
-   </wvobject>
-   <wvobject type="divider" fp_name="divider6">
-      <obj_property name="label">core</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="BkColor">#00FF00</obj_property>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/clk" type="logic">
-      <obj_property name="ElementShortName">clk</obj_property>
-      <obj_property name="ObjectShortName">clk</obj_property>
-   </wvobject>
-   <wvobject fp_name="group101" type="group">
-      <obj_property name="label">setup</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/mac_enable" type="logic">
-         <obj_property name="ElementShortName">mac_enable</obj_property>
-         <obj_property name="ObjectShortName">mac_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/mac_iteration" type="array">
-         <obj_property name="ElementShortName">mac_iteration[15:0]</obj_property>
-         <obj_property name="ObjectShortName">mac_iteration[15:0]</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/residual_enable" type="logic">
-         <obj_property name="ElementShortName">residual_enable</obj_property>
-         <obj_property name="ObjectShortName">residual_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/relu_enable" type="logic">
-         <obj_property name="ElementShortName">relu_enable</obj_property>
-         <obj_property name="ObjectShortName">relu_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/pooling_enable" type="logic">
-         <obj_property name="ElementShortName">pooling_enable</obj_property>
-         <obj_property name="ObjectShortName">pooling_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/pooling_iteration" type="array">
-         <obj_property name="ElementShortName">pooling_iteration[15:0]</obj_property>
-         <obj_property name="ObjectShortName">pooling_iteration[15:0]</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/gap_enable" type="logic">
-         <obj_property name="ElementShortName">gap_enable</obj_property>
-         <obj_property name="ObjectShortName">gap_enable</obj_property>
-      </wvobject>
-      <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/gap_iteration" type="array">
-         <obj_property name="ElementShortName">gap_iteration[15:0]</obj_property>
-         <obj_property name="ObjectShortName">gap_iteration[15:0]</obj_property>
-         <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
-      </wvobject>
-   </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/in_enable" type="logic">
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/in_enable" type="logic">
       <obj_property name="ElementShortName">in_enable</obj_property>
       <obj_property name="ObjectShortName">in_enable</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_rd_addr[0]" type="array">
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">[0][8:0]</obj_property>
-      <obj_property name="ObjectShortName">[0][8:0]</obj_property>
-      <obj_property name="label">fmem_rd_addr</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/is_zero" type="logic">
+      <obj_property name="ElementShortName">is_zero</obj_property>
+      <obj_property name="ObjectShortName">is_zero</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/out_enable" type="logic">
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/is_skip_connection" type="logic">
+      <obj_property name="ElementShortName">is_skip_connection</obj_property>
+      <obj_property name="ObjectShortName">is_skip_connection</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/out_enable" type="logic">
       <obj_property name="ElementShortName">out_enable</obj_property>
       <obj_property name="ObjectShortName">out_enable</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/fmem_wr_addr[1]" type="array">
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="ElementShortName">[1][8:0]</obj_property>
-      <obj_property name="ObjectShortName">[1][8:0]</obj_property>
-      <obj_property name="label">fmem_wr_addr</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_feature_valid" type="logic">
+      <obj_property name="ElementShortName">dma_feature_valid</obj_property>
+      <obj_property name="ObjectShortName">dma_feature_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_feature_ready" type="logic">
+      <obj_property name="ElementShortName">dma_feature_ready</obj_property>
+      <obj_property name="ObjectShortName">dma_feature_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_feature_last" type="logic">
+      <obj_property name="ElementShortName">dma_feature_last</obj_property>
+      <obj_property name="ObjectShortName">dma_feature_last</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_kernel_valid" type="logic">
+      <obj_property name="ElementShortName">dma_kernel_valid</obj_property>
+      <obj_property name="ObjectShortName">dma_kernel_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_kernel_ready" type="logic">
+      <obj_property name="ElementShortName">dma_kernel_ready</obj_property>
+      <obj_property name="ObjectShortName">dma_kernel_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_kernel_last" type="logic">
+      <obj_property name="ElementShortName">dma_kernel_last</obj_property>
+      <obj_property name="ObjectShortName">dma_kernel_last</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_bias_valid" type="logic">
+      <obj_property name="ElementShortName">dma_bias_valid</obj_property>
+      <obj_property name="ObjectShortName">dma_bias_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_bias_ready" type="logic">
+      <obj_property name="ElementShortName">dma_bias_ready</obj_property>
+      <obj_property name="ObjectShortName">dma_bias_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_bias_last" type="logic">
+      <obj_property name="ElementShortName">dma_bias_last</obj_property>
+      <obj_property name="ObjectShortName">dma_bias_last</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_result_valid" type="logic">
+      <obj_property name="ElementShortName">dma_result_valid</obj_property>
+      <obj_property name="ObjectShortName">dma_result_valid</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_result_ready" type="logic">
+      <obj_property name="ElementShortName">dma_result_ready</obj_property>
+      <obj_property name="ObjectShortName">dma_result_ready</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dma_result_last" type="logic">
+      <obj_property name="ElementShortName">dma_result_last</obj_property>
+      <obj_property name="ObjectShortName">dma_result_last</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fmem_wr_enable" type="array">
+      <obj_property name="ElementShortName">fmem_wr_enable[0:1]</obj_property>
+      <obj_property name="ObjectShortName">fmem_wr_enable[0:1]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fmem_wr_addr" type="array">
+      <obj_property name="ElementShortName">fmem_wr_addr[0:1][8:0]</obj_property>
+      <obj_property name="ObjectShortName">fmem_wr_addr[0:1][8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fmem_rd_addr" type="array">
+      <obj_property name="ElementShortName">fmem_rd_addr[0:1][8:0]</obj_property>
+      <obj_property name="ObjectShortName">fmem_rd_addr[0:1][8:0]</obj_property>
+      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kmem_wr_enable" type="logic">
+      <obj_property name="ElementShortName">kmem_wr_enable</obj_property>
+      <obj_property name="ObjectShortName">kmem_wr_enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kmem_wr_addr" type="array">
+      <obj_property name="ElementShortName">kmem_wr_addr[11:0]</obj_property>
+      <obj_property name="ObjectShortName">kmem_wr_addr[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kmem_rd_addr" type="array">
+      <obj_property name="ElementShortName">kmem_rd_addr[11:0]</obj_property>
+      <obj_property name="ObjectShortName">kmem_rd_addr[11:0]</obj_property>
       <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+      <obj_property name="CustomSignalColor">#FFFF00</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
    </wvobject>
-   <wvobject type="divider" fp_name="divider6">
-      <obj_property name="label">core_config</obj_property>
-      <obj_property name="DisplayName">label</obj_property>
-      <obj_property name="BkColor">#00FF00</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/bmem_wr_enable" type="logic">
+      <obj_property name="ElementShortName">bmem_wr_enable</obj_property>
+      <obj_property name="ObjectShortName">bmem_wr_enable</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/len_feature" type="array">
-      <obj_property name="ElementShortName">len_feature[31:0]</obj_property>
-      <obj_property name="ObjectShortName">len_feature[31:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/bmem_wr_addr" type="array">
+      <obj_property name="ElementShortName">bmem_wr_addr[2:0]</obj_property>
+      <obj_property name="ObjectShortName">bmem_wr_addr[2:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/len_kernel" type="array">
-      <obj_property name="ElementShortName">len_kernel[31:0]</obj_property>
-      <obj_property name="ObjectShortName">len_kernel[31:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/bmem_rd_addr" type="array">
+      <obj_property name="ElementShortName">bmem_rd_addr[2:0]</obj_property>
+      <obj_property name="ObjectShortName">bmem_rd_addr[2:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/len_bias" type="array">
-      <obj_property name="ElementShortName">len_bias[31:0]</obj_property>
-      <obj_property name="ObjectShortName">len_bias[31:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/rmem_wr_enable" type="logic">
+      <obj_property name="ElementShortName">rmem_wr_enable</obj_property>
+      <obj_property name="ObjectShortName">rmem_wr_enable</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/len_output" type="array">
-      <obj_property name="ElementShortName">len_output[31:0]</obj_property>
-      <obj_property name="ObjectShortName">len_output[31:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/rmem_wr_addr" type="array">
+      <obj_property name="ElementShortName">rmem_wr_addr[8:0]</obj_property>
+      <obj_property name="ObjectShortName">rmem_wr_addr[8:0]</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cnt_run" type="array">
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/rmem_rd_addr" type="array">
+      <obj_property name="ElementShortName">rmem_rd_addr[8:0]</obj_property>
+      <obj_property name="ObjectShortName">rmem_rd_addr[8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cstate" type="array">
+      <obj_property name="ElementShortName">cstate[7:0]</obj_property>
+      <obj_property name="ObjectShortName">cstate[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/nstate" type="array">
+      <obj_property name="ElementShortName">nstate[7:0]</obj_property>
+      <obj_property name="ObjectShortName">nstate[7:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/seen_command" type="logic">
+      <obj_property name="ElementShortName">seen_command</obj_property>
+      <obj_property name="ObjectShortName">seen_command</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cfg_input_enable" type="logic">
+      <obj_property name="ElementShortName">cfg_input_enable</obj_property>
+      <obj_property name="ObjectShortName">cfg_input_enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cfg_output_enable" type="logic">
+      <obj_property name="ElementShortName">cfg_output_enable</obj_property>
+      <obj_property name="ObjectShortName">cfg_output_enable</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cfg_is_skip" type="logic">
+      <obj_property name="ElementShortName">cfg_is_skip</obj_property>
+      <obj_property name="ObjectShortName">cfg_is_skip</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cfg_stride" type="logic">
+      <obj_property name="ElementShortName">cfg_stride</obj_property>
+      <obj_property name="ObjectShortName">cfg_stride</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cfg_padding" type="logic">
+      <obj_property name="ElementShortName">cfg_padding</obj_property>
+      <obj_property name="ObjectShortName">cfg_padding</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/size_w" type="array">
+      <obj_property name="ElementShortName">size_w[5:0]</obj_property>
+      <obj_property name="ObjectShortName">size_w[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/size_h" type="array">
+      <obj_property name="ElementShortName">size_h[5:0]</obj_property>
+      <obj_property name="ObjectShortName">size_h[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/size_c" type="array">
+      <obj_property name="ElementShortName">size_c[5:0]</obj_property>
+      <obj_property name="ObjectShortName">size_c[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fw" type="array">
+      <obj_property name="ElementShortName">fw[5:0]</obj_property>
+      <obj_property name="ObjectShortName">fw[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fc" type="array">
+      <obj_property name="ElementShortName">fc[5:0]</obj_property>
+      <obj_property name="ObjectShortName">fc[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kw" type="array">
+      <obj_property name="ElementShortName">kw[5:0]</obj_property>
+      <obj_property name="ObjectShortName">kw[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kc" type="array">
+      <obj_property name="ElementShortName">kc[5:0]</obj_property>
+      <obj_property name="ObjectShortName">kc[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ow" type="array">
+      <obj_property name="ElementShortName">ow[5:0]</obj_property>
+      <obj_property name="ObjectShortName">ow[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/oc" type="array">
+      <obj_property name="ElementShortName">oc[5:0]</obj_property>
+      <obj_property name="ObjectShortName">oc[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/nw" type="array">
+      <obj_property name="ElementShortName">nw[5:0]</obj_property>
+      <obj_property name="ObjectShortName">nw[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/nc" type="array">
+      <obj_property name="ElementShortName">nc[5:0]</obj_property>
+      <obj_property name="ObjectShortName">nc[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/conv_ow" type="array">
+      <obj_property name="ElementShortName">conv_ow[5:0]</obj_property>
+      <obj_property name="ObjectShortName">conv_ow[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fw_n" type="array">
+      <obj_property name="ElementShortName">fw_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">fw_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fc_n" type="array">
+      <obj_property name="ElementShortName">fc_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">fc_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kw_n" type="array">
+      <obj_property name="ElementShortName">kw_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">kw_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kc_n" type="array">
+      <obj_property name="ElementShortName">kc_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">kc_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ow_n" type="array">
+      <obj_property name="ElementShortName">ow_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">ow_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/oc_n" type="array">
+      <obj_property name="ElementShortName">oc_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">oc_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/dec_ph" type="array">
+      <obj_property name="ElementShortName">dec_ph[1:0]</obj_property>
+      <obj_property name="ObjectShortName">dec_ph[1:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/sq_f" type="array">
+      <obj_property name="ElementShortName">sq_f[12:0]</obj_property>
+      <obj_property name="ObjectShortName">sq_f[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/sq_k" type="array">
+      <obj_property name="ElementShortName">sq_k[12:0]</obj_property>
+      <obj_property name="ObjectShortName">sq_k[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/sq_o" type="array">
+      <obj_property name="ElementShortName">sq_o[12:0]</obj_property>
+      <obj_property name="ObjectShortName">sq_o[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cc" type="array">
+      <obj_property name="ElementShortName">cc[12:0]</obj_property>
+      <obj_property name="ObjectShortName">cc[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/sq_f32" type="array">
+      <obj_property name="ElementShortName">sq_f32[31:0]</obj_property>
+      <obj_property name="ObjectShortName">sq_f32[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/sq_f_1" type="array">
+      <obj_property name="ElementShortName">sq_f_1[12:0]</obj_property>
+      <obj_property name="ObjectShortName">sq_f_1[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/sq_k_1" type="array">
+      <obj_property name="ElementShortName">sq_k_1[12:0]</obj_property>
+      <obj_property name="ObjectShortName">sq_k_1[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/sq_o_1" type="array">
+      <obj_property name="ElementShortName">sq_o_1[12:0]</obj_property>
+      <obj_property name="ObjectShortName">sq_o_1[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cc_1" type="array">
+      <obj_property name="ElementShortName">cc_1[12:0]</obj_property>
+      <obj_property name="ObjectShortName">cc_1[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/feature_count_2" type="array">
+      <obj_property name="ElementShortName">feature_count_2[24:0]</obj_property>
+      <obj_property name="ObjectShortName">feature_count_2[24:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kernel_count_2" type="array">
+      <obj_property name="ElementShortName">kernel_count_2[24:0]</obj_property>
+      <obj_property name="ObjectShortName">kernel_count_2[24:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/tap_count_2" type="array">
+      <obj_property name="ElementShortName">tap_count_2[24:0]</obj_property>
+      <obj_property name="ObjectShortName">tap_count_2[24:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/output_count_2" type="array">
+      <obj_property name="ElementShortName">output_count_2[24:0]</obj_property>
+      <obj_property name="ObjectShortName">output_count_2[24:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/p_feature" type="array">
+      <obj_property name="ElementShortName">p_feature[24:0]</obj_property>
+      <obj_property name="ObjectShortName">p_feature[24:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/p_kernel" type="array">
+      <obj_property name="ElementShortName">p_kernel[24:0]</obj_property>
+      <obj_property name="ObjectShortName">p_kernel[24:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/p_tap" type="array">
+      <obj_property name="ElementShortName">p_tap[24:0]</obj_property>
+      <obj_property name="ObjectShortName">p_tap[24:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/p_output" type="array">
+      <obj_property name="ElementShortName">p_output[24:0]</obj_property>
+      <obj_property name="ObjectShortName">p_output[24:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/len_feature" type="array">
+      <obj_property name="ElementShortName">len_feature[23:0]</obj_property>
+      <obj_property name="ObjectShortName">len_feature[23:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/len_kernel" type="array">
+      <obj_property name="ElementShortName">len_kernel[23:0]</obj_property>
+      <obj_property name="ObjectShortName">len_kernel[23:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/len_bias" type="array">
+      <obj_property name="ElementShortName">len_bias[23:0]</obj_property>
+      <obj_property name="ObjectShortName">len_bias[23:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/len_output" type="array">
+      <obj_property name="ElementShortName">len_output[23:0]</obj_property>
+      <obj_property name="ObjectShortName">len_output[23:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/rem_output" type="array">
+      <obj_property name="ElementShortName">rem_output[23:0]</obj_property>
+      <obj_property name="ObjectShortName">rem_output[23:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/tap_count" type="array">
+      <obj_property name="ElementShortName">tap_count[17:0]</obj_property>
+      <obj_property name="ObjectShortName">tap_count[17:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/gap_count" type="array">
+      <obj_property name="ElementShortName">gap_count[12:0]</obj_property>
+      <obj_property name="ObjectShortName">gap_count[12:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/tap_count32" type="array">
+      <obj_property name="ElementShortName">tap_count32[31:0]</obj_property>
+      <obj_property name="ObjectShortName">tap_count32[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/gap_count32" type="array">
+      <obj_property name="ElementShortName">gap_count32[31:0]</obj_property>
+      <obj_property name="ObjectShortName">gap_count32[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/hk_feature" type="logic">
+      <obj_property name="ElementShortName">hk_feature</obj_property>
+      <obj_property name="ObjectShortName">hk_feature</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/hk_kernel" type="logic">
+      <obj_property name="ElementShortName">hk_kernel</obj_property>
+      <obj_property name="ObjectShortName">hk_kernel</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/hk_bias" type="logic">
+      <obj_property name="ElementShortName">hk_bias</obj_property>
+      <obj_property name="ObjectShortName">hk_bias</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/out_stage" type="array">
+      <obj_property name="ElementShortName">out_stage[1:0]</obj_property>
+      <obj_property name="ObjectShortName">out_stage[1:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/out_ptr" type="array">
+      <obj_property name="ElementShortName">out_ptr[8:0]</obj_property>
+      <obj_property name="ObjectShortName">out_ptr[8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/hk_output" type="logic">
+      <obj_property name="ElementShortName">hk_output</obj_property>
+      <obj_property name="ObjectShortName">hk_output</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/out_load" type="logic">
+      <obj_property name="ElementShortName">out_load</obj_property>
+      <obj_property name="ObjectShortName">out_load</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/out_rd_addr" type="array">
+      <obj_property name="ElementShortName">out_rd_addr[8:0]</obj_property>
+      <obj_property name="ObjectShortName">out_rd_addr[8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/r_kx" type="array">
+      <obj_property name="ElementShortName">r_kx[5:0]</obj_property>
+      <obj_property name="ObjectShortName">r_kx[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/r_ky" type="array">
+      <obj_property name="ElementShortName">r_ky[5:0]</obj_property>
+      <obj_property name="ObjectShortName">r_ky[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/r_ic" type="array">
+      <obj_property name="ElementShortName">r_ic[5:0]</obj_property>
+      <obj_property name="ObjectShortName">r_ic[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/r_ox" type="array">
+      <obj_property name="ElementShortName">r_ox[5:0]</obj_property>
+      <obj_property name="ObjectShortName">r_ox[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/r_oy" type="array">
+      <obj_property name="ElementShortName">r_oy[5:0]</obj_property>
+      <obj_property name="ObjectShortName">r_oy[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/r_oc" type="array">
+      <obj_property name="ElementShortName">r_oc[5:0]</obj_property>
+      <obj_property name="ObjectShortName">r_oc[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/r_lin" type="array">
+      <obj_property name="ElementShortName">r_lin[31:0]</obj_property>
+      <obj_property name="ObjectShortName">r_lin[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/issue_done" type="logic">
+      <obj_property name="ElementShortName">issue_done</obj_property>
+      <obj_property name="ObjectShortName">issue_done</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/issue" type="logic">
+      <obj_property name="ElementShortName">issue</obj_property>
+      <obj_property name="ObjectShortName">issue</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_kx" type="logic">
+      <obj_property name="ElementShortName">c_kx</obj_property>
+      <obj_property name="ObjectShortName">c_kx</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_ky" type="logic">
+      <obj_property name="ElementShortName">c_ky</obj_property>
+      <obj_property name="ObjectShortName">c_ky</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_ic" type="logic">
+      <obj_property name="ElementShortName">c_ic</obj_property>
+      <obj_property name="ObjectShortName">c_ic</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_ox" type="logic">
+      <obj_property name="ElementShortName">c_ox</obj_property>
+      <obj_property name="ObjectShortName">c_ox</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_oy" type="logic">
+      <obj_property name="ElementShortName">c_oy</obj_property>
+      <obj_property name="ObjectShortName">c_oy</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_oc" type="logic">
+      <obj_property name="ElementShortName">c_oc</obj_property>
+      <obj_property name="ObjectShortName">c_oc</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/tap_end" type="logic">
+      <obj_property name="ElementShortName">tap_end</obj_property>
+      <obj_property name="ObjectShortName">tap_end</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/pix_end" type="logic">
+      <obj_property name="ElementShortName">pix_end</obj_property>
+      <obj_property name="ObjectShortName">pix_end</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/all_end" type="logic">
+      <obj_property name="ElementShortName">all_end</obj_property>
+      <obj_property name="ObjectShortName">all_end</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kx_n" type="array">
+      <obj_property name="ElementShortName">kx_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">kx_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ky_n" type="array">
+      <obj_property name="ElementShortName">ky_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">ky_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ic_n" type="array">
+      <obj_property name="ElementShortName">ic_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">ic_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ox_n" type="array">
+      <obj_property name="ElementShortName">ox_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">ox_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/oy_n" type="array">
+      <obj_property name="ElementShortName">oy_n[5:0]</obj_property>
+      <obj_property name="ObjectShortName">oy_n[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_w" type="array">
+      <obj_property name="ElementShortName">c_w[6:0]</obj_property>
+      <obj_property name="ObjectShortName">c_w[6:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_ww" type="array">
+      <obj_property name="ElementShortName">c_ww[11:0]</obj_property>
+      <obj_property name="ObjectShortName">c_ww[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_sw" type="array">
+      <obj_property name="ElementShortName">c_sw[11:0]</obj_property>
+      <obj_property name="ObjectShortName">c_sw[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/c_tap" type="array">
+      <obj_property name="ElementShortName">c_tap[11:0]</obj_property>
+      <obj_property name="ObjectShortName">c_tap[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ch_base" type="array">
+      <obj_property name="ElementShortName">ch_base[11:0]</obj_property>
+      <obj_property name="ObjectShortName">ch_base[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/oys_w" type="array">
+      <obj_property name="ElementShortName">oys_w[11:0]</obj_property>
+      <obj_property name="ObjectShortName">oys_w[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ky_w" type="array">
+      <obj_property name="ElementShortName">ky_w[11:0]</obj_property>
+      <obj_property name="ObjectShortName">ky_w[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/k_base" type="array">
+      <obj_property name="ElementShortName">k_base[11:0]</obj_property>
+      <obj_property name="ObjectShortName">k_base[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/k_off" type="array">
+      <obj_property name="ElementShortName">k_off[11:0]</obj_property>
+      <obj_property name="ObjectShortName">k_off[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/o_lin" type="array">
+      <obj_property name="ElementShortName">o_lin[11:0]</obj_property>
+      <obj_property name="ObjectShortName">o_lin[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ch_base_n" type="array">
+      <obj_property name="ElementShortName">ch_base_n[11:0]</obj_property>
+      <obj_property name="ObjectShortName">ch_base_n[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/oys_w_n" type="array">
+      <obj_property name="ElementShortName">oys_w_n[11:0]</obj_property>
+      <obj_property name="ObjectShortName">oys_w_n[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ky_w_n" type="array">
+      <obj_property name="ElementShortName">ky_w_n[11:0]</obj_property>
+      <obj_property name="ObjectShortName">ky_w_n[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/oys" type="array">
+      <obj_property name="ElementShortName">oys[9:0]</obj_property>
+      <obj_property name="ObjectShortName">oys[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/oxs" type="array">
+      <obj_property name="ElementShortName">oxs[9:0]</obj_property>
+      <obj_property name="ObjectShortName">oxs[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/iy" type="array">
+      <obj_property name="ElementShortName">iy[9:0]</obj_property>
+      <obj_property name="ObjectShortName">iy[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ix" type="array">
+      <obj_property name="ElementShortName">ix[9:0]</obj_property>
+      <obj_property name="ObjectShortName">ix[9:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/in_pad" type="logic">
+      <obj_property name="ElementShortName">in_pad</obj_property>
+      <obj_property name="ObjectShortName">in_pad</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/kern_addr" type="array">
+      <obj_property name="ElementShortName">kern_addr[11:0]</obj_property>
+      <obj_property name="ObjectShortName">kern_addr[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/out_index" type="array">
+      <obj_property name="ElementShortName">out_index[11:0]</obj_property>
+      <obj_property name="ObjectShortName">out_index[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/row_w" type="array">
+      <obj_property name="ElementShortName">row_w[11:0]</obj_property>
+      <obj_property name="ObjectShortName">row_w[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/p_ch" type="array">
+      <obj_property name="ElementShortName">p_ch[11:0]</obj_property>
+      <obj_property name="ObjectShortName">p_ch[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/p_rowix" type="array">
+      <obj_property name="ElementShortName">p_rowix[11:0]</obj_property>
+      <obj_property name="ObjectShortName">p_rowix[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/p_lin" type="array">
+      <obj_property name="ElementShortName">p_lin[11:0]</obj_property>
+      <obj_property name="ObjectShortName">p_lin[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/p_pad" type="logic">
+      <obj_property name="ElementShortName">p_pad</obj_property>
+      <obj_property name="ObjectShortName">p_pad</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/feat_addr_q" type="array">
+      <obj_property name="ElementShortName">feat_addr_q[11:0]</obj_property>
+      <obj_property name="ObjectShortName">feat_addr_q[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/feat_addr" type="array">
+      <obj_property name="ElementShortName">feat_addr[31:0]</obj_property>
+      <obj_property name="ObjectShortName">feat_addr[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/k_addr1" type="array">
+      <obj_property name="ElementShortName">k_addr1[11:0]</obj_property>
+      <obj_property name="ObjectShortName">k_addr1[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/k_addr2" type="array">
+      <obj_property name="ElementShortName">k_addr2[11:0]</obj_property>
+      <obj_property name="ObjectShortName">k_addr2[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/o_addr1" type="array">
+      <obj_property name="ElementShortName">o_addr1[11:0]</obj_property>
+      <obj_property name="ObjectShortName">o_addr1[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/o_addr2" type="array">
+      <obj_property name="ElementShortName">o_addr2[11:0]</obj_property>
+      <obj_property name="ObjectShortName">o_addr2[11:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/b_addr1" type="array">
+      <obj_property name="ElementShortName">b_addr1[5:0]</obj_property>
+      <obj_property name="ObjectShortName">b_addr1[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/b_addr2" type="array">
+      <obj_property name="ElementShortName">b_addr2[5:0]</obj_property>
+      <obj_property name="ObjectShortName">b_addr2[5:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/in_en_1" type="logic">
+      <obj_property name="ElementShortName">in_en_1</obj_property>
+      <obj_property name="ObjectShortName">in_en_1</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/in_en_2" type="logic">
+      <obj_property name="ElementShortName">in_en_2</obj_property>
+      <obj_property name="ObjectShortName">in_en_2</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/in_en_q" type="logic">
+      <obj_property name="ElementShortName">in_en_q</obj_property>
+      <obj_property name="ObjectShortName">in_en_q</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/is_zero_1" type="logic">
+      <obj_property name="ElementShortName">is_zero_1</obj_property>
+      <obj_property name="ObjectShortName">is_zero_1</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/is_zero_2" type="logic">
+      <obj_property name="ElementShortName">is_zero_2</obj_property>
+      <obj_property name="ObjectShortName">is_zero_2</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/core_wr" type="logic">
+      <obj_property name="ElementShortName">core_wr</obj_property>
+      <obj_property name="ObjectShortName">core_wr</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/core_wr_skip" type="logic">
+      <obj_property name="ElementShortName">core_wr_skip</obj_property>
+      <obj_property name="ObjectShortName">core_wr_skip</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/core_wr_addr" type="array">
+      <obj_property name="ElementShortName">core_wr_addr[8:0]</obj_property>
+      <obj_property name="ObjectShortName">core_wr_addr[8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/toggle_pending" type="logic">
+      <obj_property name="ElementShortName">toggle_pending</obj_property>
+      <obj_property name="ObjectShortName">toggle_pending</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fb_wr" type="logic">
+      <obj_property name="ElementShortName">fb_wr</obj_property>
+      <obj_property name="ObjectShortName">fb_wr</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fb_wr_addr" type="array">
+      <obj_property name="ElementShortName">fb_wr_addr[8:0]</obj_property>
+      <obj_property name="ObjectShortName">fb_wr_addr[8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/fb_rd_addr" type="array">
+      <obj_property name="ElementShortName">fb_rd_addr[8:0]</obj_property>
+      <obj_property name="ObjectShortName">fb_rd_addr[8:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cnt_feature" type="array">
+      <obj_property name="ElementShortName">cnt_feature[31:0]</obj_property>
+      <obj_property name="ObjectShortName">cnt_feature[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cnt_kernel" type="array">
+      <obj_property name="ElementShortName">cnt_kernel[31:0]</obj_property>
+      <obj_property name="ObjectShortName">cnt_kernel[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cnt_bias" type="array">
+      <obj_property name="ElementShortName">cnt_bias[31:0]</obj_property>
+      <obj_property name="ObjectShortName">cnt_bias[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cnt_run" type="array">
       <obj_property name="ElementShortName">cnt_run[31:0]</obj_property>
       <obj_property name="ObjectShortName">cnt_run[31:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/cnt_output" type="array">
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cnt_output" type="array">
       <obj_property name="ElementShortName">cnt_output[31:0]</obj_property>
       <obj_property name="ObjectShortName">cnt_output[31:0]</obj_property>
-      <obj_property name="Radix">UNSIGNEDDECRADIX</obj_property>
    </wvobject>
-   <wvobject fp_name="/tb_axi_bottleneck_toy/dut/u_top_bottleneck/u_controller/core_out_f_addr" type="array">
-      <obj_property name="ElementShortName">core_out_f_addr[8:0]</obj_property>
-      <obj_property name="ObjectShortName">core_out_f_addr[8:0]</obj_property>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/cnt_dma_output" type="array">
+      <obj_property name="ElementShortName">cnt_dma_output[31:0]</obj_property>
+      <obj_property name="ObjectShortName">cnt_dma_output[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/CONFIG_BITWIDTH" type="array">
+      <obj_property name="ElementShortName">CONFIG_BITWIDTH[31:0]</obj_property>
+      <obj_property name="ObjectShortName">CONFIG_BITWIDTH[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/CONFIG_DATA_BITWIDTH" type="array">
+      <obj_property name="ElementShortName">CONFIG_DATA_BITWIDTH[31:0]</obj_property>
+      <obj_property name="ObjectShortName">CONFIG_DATA_BITWIDTH[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/BITWIDTH_MAC_ITERATION" type="array">
+      <obj_property name="ElementShortName">BITWIDTH_MAC_ITERATION[31:0]</obj_property>
+      <obj_property name="ObjectShortName">BITWIDTH_MAC_ITERATION[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/BITWIDTH_POOLING_ITERATION" type="array">
+      <obj_property name="ElementShortName">BITWIDTH_POOLING_ITERATION[31:0]</obj_property>
+      <obj_property name="ObjectShortName">BITWIDTH_POOLING_ITERATION[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/BITWIDTH_GAP_ITERATION" type="array">
+      <obj_property name="ElementShortName">BITWIDTH_GAP_ITERATION[31:0]</obj_property>
+      <obj_property name="ObjectShortName">BITWIDTH_GAP_ITERATION[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/BRAM_FEATRE_CAPACITY" type="array">
+      <obj_property name="ElementShortName">BRAM_FEATRE_CAPACITY[31:0]</obj_property>
+      <obj_property name="ObjectShortName">BRAM_FEATRE_CAPACITY[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/BRAM_KERNEL_CAPACITY" type="array">
+      <obj_property name="ElementShortName">BRAM_KERNEL_CAPACITY[31:0]</obj_property>
+      <obj_property name="ObjectShortName">BRAM_KERNEL_CAPACITY[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/BRAM_BIAS_CAPACITY" type="array">
+      <obj_property name="ElementShortName">BRAM_BIAS_CAPACITY[31:0]</obj_property>
+      <obj_property name="ObjectShortName">BRAM_BIAS_CAPACITY[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/ADDR_BITWIDTH" type="array">
+      <obj_property name="ElementShortName">ADDR_BITWIDTH[31:0]</obj_property>
+      <obj_property name="ObjectShortName">ADDR_BITWIDTH[31:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/RESP_IDLE" type="array">
+      <obj_property name="ElementShortName">RESP_IDLE[3:0]</obj_property>
+      <obj_property name="ObjectShortName">RESP_IDLE[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/RESP_DONE" type="array">
+      <obj_property name="ElementShortName">RESP_DONE[3:0]</obj_property>
+      <obj_property name="ObjectShortName">RESP_DONE[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/RESP_INPUT" type="array">
+      <obj_property name="ElementShortName">RESP_INPUT[3:0]</obj_property>
+      <obj_property name="ObjectShortName">RESP_INPUT[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/RESP_RUN" type="array">
+      <obj_property name="ElementShortName">RESP_RUN[3:0]</obj_property>
+      <obj_property name="ObjectShortName">RESP_RUN[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/RESP_OUTPUT" type="array">
+      <obj_property name="ElementShortName">RESP_OUTPUT[3:0]</obj_property>
+      <obj_property name="ObjectShortName">RESP_OUTPUT[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/RESP_ERROR" type="array">
+      <obj_property name="ElementShortName">RESP_ERROR[3:0]</obj_property>
+      <obj_property name="ObjectShortName">RESP_ERROR[3:0]</obj_property>
+   </wvobject>
+   <wvobject fp_name="/tb_axi_bottleneck_conv3x3/dut/u_top_bottleneck/u_controller/AW" type="array">
+      <obj_property name="ElementShortName">AW[31:0]</obj_property>
+      <obj_property name="ObjectShortName">AW[31:0]</obj_property>
    </wvobject>
 </wave_config>

@@ -10,10 +10,20 @@ module axi_bottleneck #(
     // AXI4-Lite  
     parameter integer  AXI_LITE_ADDR_WIDTH        = 32,
     parameter integer AXI_LITE_DATA_WIDTH         = 32,
+    // Hyunkeon (2026.12.16)
+    parameter [31:0]   CONFIG_DEFAULT             = 32'h60000000,
+    /* Origin : Jihye (2026.12.14)
     parameter [31:0]   CONFIG_DEFAULT             = 32'h40000000,
+    */
+    // end Hyunkeon
     // Buffer address widths. Each RAM stores 2**width words.
     parameter integer BRAM_FEATRE_CAPACITY        = 14,
+    // Hyunkeon (2026.12.16)
+    parameter integer BRAM_KERNEL_CAPACITY        = 16,
+    /* Origin : Jihye (2026.12.14)
     parameter integer BRAM_KERNEL_CAPACITY        = 14,
+    */
+    // end Hyunkeon
     parameter integer BRAM_BIAS_CAPACITY          = 6,
     parameter integer ADDR_BITWIDTH              = 3
 )(

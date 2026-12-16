@@ -1,14 +1,14 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
--------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2022.2 (win64) Build 3671981 Fri Oct 14 05:00:03 MDT 2022
-| Date         : Mon Dec  7 10:15:35 2026
+| Date         : Wed Dec 16 17:42:06 2026
 | Host         : dongtan76 running 64-bit major release  (build 9200)
-| Command      : report_methodology -file C:/Users/idec/Desktop/chohyunkeon/github/resnet20-accelerator/resnet20-accelerator/hw/report/methodology.rpt
+| Command      : report_methodology -file C:/Users/idec/Desktop/workspace/resnet20-accelerator/resnet20-accelerator/hw/report/methodology.rpt
 | Design       : block_design_wrapper
 | Device       : xc7z020clg484-1
 | Speed File   : -1
 | Design State : Fully Routed
--------------------------------------------------------------------------------------------------------------------------------------------------------
+----------------------------------------------------------------------------------------------------------------------------------------------
 
 Report Methodology
 
@@ -23,76 +23,15 @@ Table of Contents
           Floorplan: design_1
       Design limits: <entire design considered>
              Max violations: <unlimited>
-             Violations found: 15
+             Violations found: 3
 +---------+----------+------------------------------+------------+
 | Rule    | Severity | Description                  | Violations |
 +---------+----------+------------------------------+------------+
-| DPIR-1  | Warning  | Asynchronous driver check    | 12         |
 | LUTAR-1 | Warning  | LUT drives async reset alert | 3          |
 +---------+----------+------------------------------+------------+
 
 2. REPORT DETAILS
 -----------------
-DPIR-1#1 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/D[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#2 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/D[1] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#3 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/D[2] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#4 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/D[3] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#5 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/D[4] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#6 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_kernel1/D[5] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#7 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/D[0] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#8 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/D[1] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#9 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/D[2] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#10 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/D[3] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#11 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/D[4] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
-DPIR-1#12 Warning
-Asynchronous driver check  
-DSP block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1 input pin block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_controller/len_output1/D[5] is connected to registers with an asynchronous reset. This is preventing the possibility of merging these registers in to the DSP Block since the DSP block registers only possess synchronous reset capability.  It is suggested to recode or change these registers to remove the reset or use a synchronous reset to get the best optimization for performance, power and area.
-Related violations: <none>
-
 LUTAR-1#1 Warning
 LUT drives async reset alert  
 LUT cell block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/rstblk/gpregsm1.curr_fwft_state[1]_i_2, with 2 or more inputs, drives asynchronous preset/clear pin(s) block_design_i/axi_mem_intercon/m00_couplers/auto_pc/inst/gen_axi4_axi3.axi3_conv_inst/USE_READ.USE_SPLIT_R.read_addr_inst/USE_R_CHANNEL.cmd_queue/inst/fifo_gen_inst/inst_fifo_gen/gconvfifo.rf/grf.rf/gntv_or_sync_fifo.gl0.rd/rpntr/gc0.count_reg[0]/PRE,

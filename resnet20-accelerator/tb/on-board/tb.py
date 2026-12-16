@@ -15,7 +15,7 @@ COMMAND_PREFIX = b";"
 
 def load_images():
     images = []
-    for path in sorted((ROOT / "img").glob("*.png")):
+    for path in sorted((ROOT / "img_1000").glob("*.png")):
         label, separator, sample = path.stem.partition("_")
         if len(label) != 1 or label not in "0123456789" or (separator and not sample.isdigit()):
             raise ValueError(f"Expected a CIFAR-10 label filename: {path.name}")
@@ -25,7 +25,7 @@ def load_images():
             payload = b"".join(channel.tobytes() for channel in image.convert("RGB").split())
         images.append((path.name, int(label), payload))
     if not images:
-        raise ValueError(f"No PNG images in {ROOT / 'img'}")
+        raise ValueError(f"No PNG images in {ROOT / 'img_1000'}")
     return images
 
 

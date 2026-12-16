@@ -42,7 +42,7 @@ module tb_axi_bottleneck_toy;
         .PARALLEL_PF                (1),
         .AXI_LITE_ADDR_WIDTH        (32),
         .AXI_LITE_DATA_WIDTH        (32),
-        .CONFIG_DEFAULT             ('0),
+        .CONFIG_DEFAULT             (32'h60000000),
         .BRAM_FEATRE_CAPACITY       (9),
         .BRAM_KERNEL_CAPACITY       (12),
         .BRAM_BIAS_CAPACITY         (3),
