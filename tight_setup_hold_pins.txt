@@ -1,8 +1,0 @@
-+====================+===================+===========================================================================================================+
-| Launch Setup Clock | Launch Hold Clock | Pin                                                                                                       |
-+====================+===================+===========================================================================================================+
-| clk_fpga_0         | clk_fpga_0        | block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/g_lane[0].uut_mac/uut_mac/data_out_reg[47]/D |
-| clk_fpga_0         | clk_fpga_0        | block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/g_lane[0].uut_mac/uut_mac/data_out_reg[43]/D |
-| clk_fpga_0         | clk_fpga_0        | block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/g_lane[0].uut_mac/uut_mac/data_out_reg[39]/D |
-| clk_fpga_0         | clk_fpga_0        | block_design_i/axi_bottleneck_0/inst/u_top_bottleneck/u_core/g_lane[0].uut_mac/uut_mac/data_out_reg[35]/D |
-+--------------------+-------------------+-----------------------------------------------------------------------------------------------------------+

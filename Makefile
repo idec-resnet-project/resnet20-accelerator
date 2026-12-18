@@ -2,6 +2,7 @@
 # Setup
 ################################
 UART_COM ?= COM3
+img ?= 100
 
 # PATH
 PATH_TASK ?= $(CURDIR)/utiles
@@ -44,6 +45,7 @@ bd_generate_bitstream: clean_pre
 ################################
 
 .PHONY: vitis_open vitis_debug vitis_boot
+
 vitis_open: clean_pre
 	cmd.exe /d /c call xsct.bat "$(PATH_TASK)/vitis_open.tcl"
 	${MAKE} clean_post
@@ -53,15 +55,16 @@ vitis_boot: clean_pre
 	${MAKE} clean_post
 
 vitis_debug: clean_pre
-	cmd.exe /d /c call "$(PATH_TASK)/uart_open.bat" "$(or $(PORT),$(UART_COM))"
+	cmd.exe /d /c call "$(PATH_TASK)/uart_open.bat" "$(or $(PORT),$(UART_COM))" --count "$(img)"
 	cmd.exe /d /c call xsct.bat "$(PATH_TASK)/vitis_debug.tcl"
 	${MAKE} clean_post
-	
+
 ################################
 # ALL
 ################################
 
 .PHONY: all
+
 all:
 	$(MAKE) bd_generate_bitstream
 	$(MAKE) vitis_boot

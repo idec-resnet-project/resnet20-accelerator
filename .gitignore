@@ -32,9 +32,7 @@ out/
 make db_open
 
 *.jou
-*.log
 *.dcp
-*.bit
 *.ltx
 *.wdb
 !/resnet20-accelerator/hw/block_design.bit

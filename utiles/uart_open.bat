@@ -2,7 +2,7 @@
 setlocal
 
 if "%~1"=="" (
-    echo Usage: %~nx0 COM3 [--baud 115200] [--output resnet20-accelerator/tb/on-board/tb.log]
+    echo Usage: %~nx0 COM3 [--count 100] [--baud 115200] [--output resnet20-accelerator/tb/on-board/tb.log]
     exit /b 1
 )
 

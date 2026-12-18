@@ -31,6 +31,7 @@ set DIRS=^
     "%PROJECT_DIR%\pre\core\golden_ref\__pycache__" ^
     "%PROJECT_DIR%\pre\models\resnet20\__pycache__" ^
     "%PROJECT_DIR%\pre\models\toy\__pycache__" ^
+    "%PROJECT_DIR%\tb\on-board\img_10000" ^
     "%PROJECT_DIR%\tb\on-board\__pycache__"
 
 set FILES=^
